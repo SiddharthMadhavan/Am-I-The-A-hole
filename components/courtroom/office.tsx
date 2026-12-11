@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Play, RotateCcw } from "lucide-react";
-import { officePrologue } from "../../lib/courtroom/mock-trial";
+import { spareKeyPrologue } from "../../lib/courtroom/spare-key";
 import { DialoguePanel, StageFrame, useCourtRuntime } from "./stage";
 
 export default function OfficePreview() {
@@ -12,8 +12,8 @@ export default function OfficePreview() {
   const update = (show=showActor, px=x, py=y, s=scale) => {
     runtime?.setDebugPlacement(show?{actor:"phoenix",placement:{x:px,y:py,scale:s},background:"office",foreground:"none",checker:false}:undefined);
   };
-  const start = () => { if(!runtime)return;setShowActor(false);runtime.setDebugPlacement();void runtime.runScript(officePrologue,{reset:false}); };
-  const scene = (to:"office"|"judge") => { if(!runtime)return;setShowActor(false);runtime.setDebugPlacement();void runtime.runScript([{type:"SCENE_CHANGE",payload:{scene:to==="office"?"office":"courtroom",to,duration:1100}}],{reset:false}); };
+  const start = () => { if(!runtime)return;setShowActor(false);runtime.setDebugPlacement();void runtime.runScript(spareKeyPrologue,{reset:false,courtroomMusic:true}); };
+  const scene = (to:"office"|"judge") => { if(!runtime)return;setShowActor(false);runtime.setDebugPlacement();void runtime.runScript([{type:"SCENE_CHANGE",payload:{scene:to==="office"?"office":"courtroom",to,duration:1100}}],{reset:false,courtroomMusic:true}); };
   return <div className="court-office"><header className="lab-header"><Link href="/courtroom"><ArrowLeft size={18}/> Courtroom</Link><div><span>DEVELOPMENT / 02</span><h1>Office environment</h1></div><Link href="/debug/assets">Asset playground ↗</Link></header>
     <StageFrame canvasRef={canvasRef} onAdvance={()=>runtime?.advance()}><div className="lab-stage-tag">{state.phase==="loading"?"PRELOADING "+Math.round(state.progress*100)+"%":state.perspective==="office"?"LAW OFFICE / ENVIRONMENT PREVIEW":"COURTROOM / TRANSITION COMPLETE"}</div><DialoguePanel view={state.dialogue}/></StageFrame>
     <div className="office-controls"><button className="court-gold" disabled={state.phase==="loading"} onClick={start}><Play size={18}/> Play office prologue</button><button className="court-outline" disabled={state.phase==="loading"} onClick={()=>scene("judge")}>Fade to courtroom</button><button className="court-outline" disabled={state.phase==="loading"} onClick={()=>scene("office")}><RotateCcw size={17}/> Return to office</button><button className="court-outline" onClick={()=>runtime?.advance()}>Advance dialogue</button>

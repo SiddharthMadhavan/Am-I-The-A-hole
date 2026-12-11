@@ -1,4 +1,4 @@
-import { ConversationSchema, VisionResultSchema, type BoundingBox, type Conversation, type Message, type OCRLine, type OCRResult, type Platform, type Screenshot, type SpeakerId, type VisionResult } from "./schema";
+import { ConversationSchema, VisionResultSchema, participantIds, type BoundingBox, type Conversation, type Message, type OCRLine, type OCRResult, type Platform, type Screenshot, type SpeakerId, type SpeakerNames, type VisionResult } from "./schema";
 
 export const LOW_CONFIDENCE = 75;
 const timePattern = /(?:\b(?:[01]?\d|2[0-3]):[0-5]\d(?:\s?[AP]M)?\b)/i;
@@ -70,7 +70,7 @@ export function reconstructScreenshot(screenshot: Screenshot, ocr: OCRResult, hi
     if (top && (b.y < height * .035 || content.toLowerCase() === platform || /^(?:[\d:]+\s*(?:AM|PM)?|\d+%|back)$/i.test(content))) continue;
     if (bottom && /^(?:\+|send|message|type a message|write a message|attachment)$/i.test(content)) continue;
     if (platform === "discord") {
-      const header = content.match(/^(.{1,60}?)\s+(?:(?:today|yesterday)\s+at\s+|[—–]\s*)(\d{1,2}:\d{2}(?:\s?[AP]M)?)$/i);
+      const header = content.match(/^(.{1,60}?)\s+(?:(?:today|yesterday)\s+at\s+|[\u2014–]\s*)(\d{1,2}:\d{2}(?:\s?[AP]M)?)$/i);
       if (header && line.confidence >= LOW_CONFIDENCE && b.x < width * .4) {
         discordHeader = { name: header[1].trim(), timestamp: header[2], y: b.y + b.height };
         continue;
@@ -173,10 +173,33 @@ function sameScrollGeometry(a: Message[], b: Message[]) {
 }
 // Only compare adjacent suffix/prefix. Require a sequence with distinct text and no competing
 // match lengths; a one-message match or a run of "OK" could be a real repeat, so retain it.
-export function stitch(extractions: ScreenshotExtraction[], platformHint: Platform = "unknown"): Conversation {
+export function stitch(extractions: ScreenshotExtraction[], platformHint: Platform = "unknown", speakerNames: SpeakerNames = {}): Conversation {
   const messages: Message[] = [], warnings = new Set<string>();
   const screenshotIds = new Set<string>();
-  const namedSpeakers = new Map<string, { id: SpeakerId; displayName: string }>();
+  const namesGiven = participantIds.filter(id => speakerNames[id]);
+  const normalized = (name: string) => name.trim().normalize("NFC").toLowerCase();
+  const labeledAuthors = new Map<string, SpeakerId>();
+  for (const id of namesGiven) {
+    const name = normalized(speakerNames[id]!);
+    labeledAuthors.set(name, labeledAuthors.has(name) ? "unknown" : id);
+  }
+  const discordLabels = new Set<string>();
+  for (const extraction of extractions) {
+    if (extraction.platform !== "discord" && platformHint !== "discord") continue;
+    for (const message of extraction.messages) {
+      if (message.visibleSenderName?.trim()) discordLabels.add(normalized(message.visibleSenderName));
+    }
+  }
+  const discordAuthors = new Map(labeledAuthors);
+  if (!namesGiven.length) {
+    [...discordLabels].slice(0, 2).forEach((label, index) => discordAuthors.set(label, participantIds[index]));
+  } else if (namesGiven.length === 1 && discordLabels.size === 2) {
+    // The other label can occupy the free slot only if the named participant is visible too.
+    const known = normalized(speakerNames[namesGiven[0]]!);
+    if (discordLabels.has(known)) {
+      for (const label of discordLabels) if (label !== known) discordAuthors.set(label, namesGiven[0] === "speaker-a" ? "speaker-b" : "speaker-a");
+    }
+  }
   const seenNames = new Map<SpeakerId, Set<string>>();
   let previous: Message[] = [];
   for (const extraction of extractions) {
@@ -188,15 +211,15 @@ export function stitch(extractions: ScreenshotExtraction[], platformHint: Platfo
       for (const m of next) {
         const name = m.visibleSenderName?.trim();
         if (!name) { m.speakerId = "unknown"; m.uncertain = true; continue; }
-        const key = name.toLocaleLowerCase();
-        if (!namedSpeakers.has(key) && namedSpeakers.size < 2)
-          namedSpeakers.set(key, { id: namedSpeakers.size === 0 ? "speaker-a" : "speaker-b", displayName: name });
-        m.speakerId = namedSpeakers.get(key)?.id ?? "unknown";
-        if (m.speakerId === "unknown") warnings.add("More than two visible Discord sender labels were found. Review the participant assignments.");
+        m.speakerId = discordAuthors.get(normalized(name)) ?? "unknown";
+        if (m.speakerId === "unknown") warnings.add("A visible sender label could not be matched to a participant. Review the speaker assignment.");
         m.uncertain = true;
       }
     }
     for (const m of next) {
+      if (m.speakerId === "unknown" && m.visibleSenderName?.trim()) {
+        m.speakerId = labeledAuthors.get(normalized(m.visibleSenderName)) ?? "unknown";
+      }
       if (m.speakerId !== "unknown" && m.visibleSenderName?.trim()) {
         const names = seenNames.get(m.speakerId) ?? new Set<string>();
         names.add(m.visibleSenderName.trim()); seenNames.set(m.speakerId, names);
@@ -231,7 +254,7 @@ export function stitch(extractions: ScreenshotExtraction[], platformHint: Platfo
     platform: platformHint !== "unknown" ? platformHint : detected.length === 1 ? detected[0] : "unknown",
     speakers: ([["speaker-a", "left"], ["speaker-b", "right"]] as const).map(([id, alignment]) => {
       const names = seenNames.get(id);
-      return { id, alignment, displayName: names?.size === 1 ? [...names][0] : null };
+      return { id, alignment, displayName: speakerNames[id] ?? (names?.size === 1 ? [...names][0] : null) };
     }),
     messages, warnings: [...warnings], screenshots: extractions.filter((e, i) => extractions.findIndex(x => x.screenshot.id === e.screenshot.id) === i).map(e => e.screenshot),
     verificationStatus: "draft", verifiedAt: null,

@@ -1,6 +1,6 @@
-# Standalone courtroom prototype
+# Courtroom
 
-Two fictional cases run on the same scripted courtroom engine. The visual and audio resources are the authorized assets supplied in `assets/`. The original game art is credited to Capcom, with sprite extraction credits in `assets/courtroom-complete-hd/README.md`.
+Verified conversations and the scripted Spare Key example run on the same courtroom engine. The visual and audio resources are the authorized assets supplied in `assets/`. The original game art is credited to Capcom, with sprite extraction credits in `assets/courtroom-complete-hd/README.md`.
 
 ## Launch
 
@@ -11,13 +11,13 @@ npm run dev
 
 | Route | Purpose |
 | --- | --- |
-| `/courtroom` | **The Projector Promise** follows Morgan and Riley's dispute over a missed return. |
+| `/courtroom` | Play **The Spare Key**, the local example. |
 | `/courtroom/the-spare-key` | **The Spare Key** follows Tess and Max's dispute over a birthday dinner. The entire record consists of their ten texts. |
 | `/debug/assets` | Inspect every character clip, frame, camera, bench, sound, dialogue, objection, and placement. |
 | `/debug/office` | Preview the office, position a character and test scene fades. |
-| `/` | Existing, independent evidence extraction application (unchanged). |
+| `/` | Upload, extract and verify a conversation, select a participant, then generate their trial. |
 
-The courtroom and debug routes are static Next.js pages. The browser loads the scripts, evidence and audiovisual assets locally. Each trial has its own office prologue and court record. You can switch cases at the title or after the verdict.
+The example and debug routes use local assets. The generated courtroom is opened from a verified transcript. All hearings start with a black episode card. Click it or press Space to continue early.
 
 ## Playing the trial
 
@@ -25,11 +25,11 @@ Click **Start trial**. Dialogue uses the supplied Ace Attorney font and auto-adv
 
 Choose **Options → Original conversation** to read both participants' complete text thread in timestamp order. The trial and soundtrack pause while you read. Close the conversation or press Escape to return to the same moment. A trial you paused manually stays paused.
 
-**The Projector Promise** takes about **5 minutes 46 seconds** with default autoplay, excluding its optional office prologue. Five chat messages establish the return-time dispute. A hold slip, dispatch book and fault tag introduce a second question about a backup projector. Both attorneys can interrupt, and each of the three disputed interpretations receives a ruling.
-
 In **The Spare Key**, Tess authorizes Max to water her basil. On Saturday he texts from her home during a birthday dinner. Phoenix and Edgeworth examine what Tess allowed after the guests arrived and why Max expected her to let them stay. Default autoplay takes about **2 minutes 50 seconds** from the opening at the judge's bench. The judge cites the message IDs that support the ruling. Restarting restores that case's messages to their initial status.
 
-The Start or Office button unlocks audio. The same voiced text beat selects the mouth frame and starts the speaker's blip. Between beats the mouth closes on the registered body. Skipping or interrupting a page settles the pose immediately. In the asset playground, **Play dialogue** exercises the selected speaking pose.
+In Wright’s office, the first interaction starts *Beginning Overture*. It loops through screenshot intake and review. **Options → Mute** carries into court, and returning to the office restores its theme. On a direct courtroom visit, **Start trial** or **Office prologue** unlocks audio.
+
+The same voiced text beat selects the mouth frame and starts the speaker's blip. Between beats the mouth closes on the registered body. Skipping or interrupting a page settles the pose immediately. In the asset playground, **Play dialogue** exercises the selected speaking pose.
 
 | Scene or action | Local score |
 | --- | --- |
@@ -37,8 +37,8 @@ The Start or Office button unlocks audio. The same voiced text beat selects the 
 | Court enters session | Original trial music |
 | Reading the messages or reconstructing the timeline | Logic and Trick |
 | Edgeworth's first cross-examination | Pressing Pursuit ~ Cross-Examine |
-| The backup reservation appears | Suspense |
-| Phoenix challenges the equipment number | Pressing Pursuit ~ Cornered |
+| A disputed timeline comes into focus | Suspense |
+| Phoenix presents Max’s reply | Pressing Pursuit ~ Cornered |
 | The court weighs the evidence and gives its verdict | Telling the Truth 2001 |
 
 Add a cue with `{ type: "SET_MUSIC", payload: { cue: "suspense" } }`. The score registry specifies the file, first audible attack and loop boundaries in seconds. The boundaries join matching beats across repeated passages in each supplied recording, before its captured fade-out. The runtime can decode the upcoming cue during dialogue. The old cue stays active until the new one is ready, then the two gain envelopes crossfade over 850 ms. Pause suspends the audio clock. Mute, music volume, restart and route cleanup act on the complete mix.
@@ -58,9 +58,10 @@ The rendering flow is: **validated script → event runner → scene/camera/spri
 | `lib/courtroom/audio.ts` | Lazy Web Audio context, cached decoded sounds, independent gain buses, character blip profiles, music and cleanup. |
 | `lib/courtroom/events.ts` | Zod-validated discriminated event payloads, evidence record and sequential/parallel script contract. |
 | `lib/courtroom/runtime.ts` | Shared state, cancellable event executor, playback settings, evidence rulings, objection sequencing and completion callback. |
-| `lib/courtroom/mock-trial.ts` | Original case, fictional evidence, optional office prologue and scripted proceedings. |
+| `lib/courtroom/agents.ts` | Phoenix and Edgeworth each argue and rebut. The judge weighs all four submissions against the verified record. |
+| `lib/courtroom/generated-case.ts` | Compiles the submissions into local courtroom events and a perspective-specific verdict. |
 | `lib/courtroom/spare-key.ts` | Original Tess–Max text thread, office prologue and trial. |
-| `lib/courtroom/cases.ts` | Maps each playable case to its script, prologue, and initial court record. Both scripts use the event helpers in `script-cues.ts`. |
+| `lib/courtroom/cases.ts` | Defines the playable case contract and local Spare Key case. Scripted and generated hearings use the event helpers in `script-cues.ts`. |
 | `components/courtroom/` | Thin React stage and playback controls; dialogue/evidence are DOM overlays. Debug routes use the same engines. |
 
 The stage is always **1280 × 720** internally. A ResizeObserver proportionally scales the whole stage and letterboxes at other aspect ratios. Cropped PC sprites retain a 768 × 480 logical registered canvas (equivalent to the previous 384 × 240 playfield), with source origins and optional density in `origins.json`. Each is drawn at a character-specific anchor and uniform scale; the 2× density of selected native crops does not change their on-screen proportions. Desk poses have a fixed pose-level hand-contact offset, not per-frame automatic cropping. The dedicated Phoenix face clip is deliberately framed as a close-up. Panoramic shots render the supplied wall as a continuous world with the attorneys and their benches at fixed world positions; judge, office and evidence shots use separate background layers. Crossfades use an offscreen snapshot. React never advances a frame timer or re-renders the Canvas per animation frame.
@@ -88,7 +89,7 @@ public/assets/
   audio/              # supplied dialogue/sound/music files, including trial-music.mp3
 ```
 
-The renderer uses the source textures with nine-slice dialogue-panel borders, a restrained navy tint, and proportional placement. The supplied `Ace-Attorney.ttf` is bundled locally under `public/assets/pc/fonts/`; it is a retro pixel-style typeface rather than the serif face in the HD screenshot reference. The dialogue uses the supplied font at 50px with a 49px line height and the nameplate uses it at 35px. The runtime waits for it to load before calculating pagination; Georgia is only a load-failure fallback. Text line ranges are measured using the same family, weight and size as the panel and fixed before the typewriter starts. The original art, audio and previous extraction assets are preserved.
+The renderer uses the source textures with nine-slice dialogue-panel borders, a restrained navy tint, and proportional placement. The supplied `Ace-Attorney.ttf` is bundled locally under `public/assets/pc/fonts/`; the office, courtroom, verdict, records and debug views all use this pixel-style typeface. The dialogue uses the supplied font at 50px with a 49px line height and the nameplate uses it at 35px. The runtime waits for it to load before calculating pagination; the canvas measures dialogue with the same font family as the stage. Text line ranges are measured using the same family, weight and size as the panel and fixed before the typewriter starts. The original art, audio and previous extraction assets are preserved.
 
 To add a clip, put transparent registered WebP or PNG crops under the appropriate actor directory in `public/assets/pc/characters` and extend its `animations.json` with:
 
@@ -159,7 +160,7 @@ const example = [
 
 An interrupt can be immediate or scheduled by elapsed milliseconds, character, word, or sentence. Interruption freezes the revealed position, records the partial line in history, stops the speaker's blips and transitions to a resting animation. Explicit preservation permits a later `RESUME_DIALOGUE`; an ordinary counterargument does not resume automatically. The `OBJECTION` event is independent: pause, cut, graphic, voice, flash, shake, one-shot pose, then the next scripted line. For `ANIMATION`, looping events complete immediately so a dialogue can follow; one-shot events can wait for completion or play concurrently.
 
-Supported event types are declared in `CourtEventSchema`: scene changes, camera cuts/moves/zooms, dialogue/interrupt/resume, animations, objections, present/hide/accept/reject evidence, sound, flash, shake, wait and verdict. New event producers can use this boundary without knowing Canvas implementation details. AI integration is deliberately not part of this phase.
+Supported event types are declared in `CourtEventSchema`: scene changes, camera cuts/moves/zooms, dialogue/interrupt/resume, animations, objections, present/hide/accept/reject evidence, sound, flash, shake, wait and verdict. New event producers can use this boundary without knowing Canvas implementation details. The judge speaks the verdict code before the final gavel, and the verdict card cites the supporting messages.
 
 ## Verification
 
@@ -172,7 +173,7 @@ npx playwright install chromium
 npm run test:e2e -- tests/e2e/courtroom.spec.ts
 ```
 
-The browser suite launches the production build on port 3100 and plays both cases through their verdicts. It checks speaker framing during dialogue, every manifest clip in the asset playground, interruption history, evidence rulings, case switching, restart, pause, fullscreen, office entry and mobile letterboxing. Web Audio probes identify each decoded track actually started, measure the live music bus, and check loop settings, crossfade timing, mute and volume. Headless verification covers the digital audio signal. Physical speaker output requires local listening. Selected screenshots are in [dialogue-review](artifacts/courtroom-pc/dialogue-review/). To run the full default-speed walkthrough on Windows, use the following settings.
+The browser suite launches the production build on port 3100 and plays the local and generated cases through their verdicts. It checks speaker framing during dialogue, every manifest clip in the asset playground, interruption history, evidence rulings, case switching, restart, pause, fullscreen, office entry and mobile letterboxing. Web Audio probes identify each decoded track actually started, measure the live music bus, and check loop settings, crossfade timing, mute and volume. Headless verification covers the digital audio signal. Physical speaker output requires local listening. Selected screenshots are in [dialogue-review](artifacts/courtroom-pc/dialogue-review/). To run the full default-speed walkthrough on Windows, use the following settings.
 
 ```powershell
 $env:PLAYWRIGHT_CHANNEL = "chrome" # optionally use installed Chrome
@@ -184,4 +185,4 @@ The unit suite also deterministically exercises every frame duration, one-shot t
 
 ## Deployment
 
-Import the repository as a normal Next.js project on Vercel. The courtroom and debug routes require only static asset serving and ordinary React client hydration. No server game engine, Python process, database, or additional external service is introduced. Keep the supplied assets within the authorized project; the source artwork and audio are not relicensed by the application.
+Import the repository as a normal Next.js project on Vercel. The courtroom and debug routes require only static asset serving and ordinary React client hydration. The consented generation route calls Sarvam from the server. Playback and the example run locally. Keep the supplied assets within the authorized project; the source artwork and audio are not relicensed by the application.

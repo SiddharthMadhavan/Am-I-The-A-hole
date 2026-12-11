@@ -13,13 +13,18 @@ describe("optional Sarvam endpoint", () => {
   it("uses the documented endpoint, auth, inline image, reasoning config and schema output", async () => {
     const mock = vi.fn<typeof fetch>().mockResolvedValue(modelResponse(JSON.stringify(validResult)));
     const handle = createExtractHandler(new SarvamVisionProvider("test-only-key", mock), () => true);
-    const response = await handle(request());
+    const speakerNames = {"speaker-a":"Alex", "speaker-b":"Jamie"};
+    const response = await handle(request({...requestBody, speakerNames}));
     expect(response.status).toBe(200);
     const c = ConversationSchema.parse(await response.json());
     expect(c.messages[0].correctedText).toBe(validResult.messages[0].text);
     expect(c.verificationStatus).toBe("draft");
+    expect(c.speakers.map(s => s.displayName)).toEqual(["Alex","Jamie"]);
     const [url, init] = mock.mock.calls[0];
     expect(url).toBe(SARVAM_ENDPOINT);
+    const prompt = JSON.parse(String(init?.body)).messages;
+    expect(JSON.parse(prompt[1].content[0].text).speakerNames).toEqual(speakerNames);
+    expect(prompt[0].content).not.toContain("Jamie");
     expect(init?.headers).toMatchObject({ "api-subscription-key":"test-only-key" });
     expect(JSON.parse(String(init?.body))).toMatchObject({ model:SARVAM_MODEL,reasoning_effort:"none",response_format:{type:"json_schema",json_schema:{strict:true}},messages:[{role:"system"},{role:"user",content:[{type:"text"},{type:"image_url",image_url:{url:requestBody.screenshots[0].image}}]}] });
   });
@@ -27,6 +32,14 @@ describe("optional Sarvam endpoint", () => {
     const mock = vi.fn<typeof fetch>();
     const r = await createExtractHandler(new SarvamVisionProvider("test",mock),() => true)(request({...requestBody,consent:false}));
     expect(r.status).toBe(400); expect(mock).not.toHaveBeenCalled();
+  });
+  it("rejects invalid speaker hints before contacting the model", async () => {
+    const mock = vi.fn<typeof fetch>();
+    const handle = createExtractHandler(new SarvamVisionProvider("test", mock), () => true);
+    for (const speakerNames of [{"speaker-a": "x".repeat(101)}, {"speaker-b": 42}, {unknown: "Jo"}]) {
+      expect((await handle(request({...requestBody, speakerNames}))).status).toBe(400);
+    }
+    expect(mock).not.toHaveBeenCalled();
   });
   it("returns a safe no-key response", async () => {
     expect((await createExtractHandler(null)(request())).status).toBe(503);

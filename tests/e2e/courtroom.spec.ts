@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { expectGameFont } from "./game-font";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 // Long-running Canvas animation is verified with explicit screenshots rather
 // than continuous Playwright tracing (which captures thousands of frames).
@@ -65,12 +66,12 @@ test("the entire original mock trial plays, interrupts, rules on evidence and re
       if (!seen.has(label)) { seen.add(label); await save(page, "02-" + current.perspective); }
     }
     if(current.perspective==="phoenix" && current.name==="Phoenix" && current.complete==="true" && current.text.length>65 && !seen.has("phoenix-complete")){seen.add("phoenix-complete");await save(page,"02-phoenix-complete");}
-    if(current.name==="Edgeworth" && current.text.includes("My client had invited") && current.complete==="true" && !seen.has("confident-complete")){seen.add("confident-complete");await save(page,"02-edgeworth-complete");}
+    if(current.name==="Edgeworth" && current.text.includes("In fairness to Max") && current.complete==="true" && !seen.has("confident-complete")){seen.add("confident-complete");await save(page,"02-edgeworth-complete");}
     if (current.event === "OBJECTION" && current.dramatic === "true" && !seen.has("objection-" + current.step)) {
       seen.add("objection-" + current.step); await page.waitForTimeout(390); await save(page, "03-objection-" + current.step);
     }
-    if(current.name==="Edgeworth" && current.text.length>60 && current.text.includes("My client had invited") && !seen.has("confident")){seen.add("confident");await save(page,"02-edgeworth-confident");}
-    if(current.name==="Judge" && current.text.length>60 && current.text.includes("claim of an unconditional") && !seen.has("judge-ruling")){seen.add("judge-ruling"); await save(page,"02-judge-ruling");}
+    if(current.name==="Edgeworth" && current.text.length>60 && current.text.includes("In fairness to Max") && !seen.has("confident")){seen.add("confident");await save(page,"02-edgeworth-confident");}
+    if(current.name==="Judge" && current.text.length>60 && current.text.includes("accept the whole text") && !seen.has("judge-ruling")){seen.add("judge-ruling"); await save(page,"02-judge-ruling");}
     if (current.evidence && current.status && !seen.has(current.evidence + "-" + current.status)) {
       seen.add(current.evidence + "-" + current.status); await save(page, "04-" + current.evidence + "-" + current.status);
     }
@@ -84,27 +85,26 @@ test("the entire original mock trial plays, interrupts, rules on evidence and re
   }
   const seconds = (Date.now() - started) / 1000;
   console.log("Trial playback:", seconds.toFixed(1), "seconds; captured", seen.size, "distinct scene/evidence states");
-  if (realtime) { expect(seconds).toBeGreaterThan(300); expect(seconds).toBeLessThan(700); }
+  if (realtime) { expect(seconds).toBeGreaterThan(140); expect(seconds).toBeLessThan(260); }
   const score = await readMusic();
-  expect(score.tracks).toEqual(["trial-music", "logic-and-trick", "cross-examine", "suspense", "cornered", "logic-and-trick", "telling-the-truth"]);
-  expect(score.fades).toHaveLength(6);
+  expect(score.tracks).toEqual(["trial-music", "logic-and-trick", "cross-examine", "suspense", "cornered", "telling-the-truth"]);
+  expect(score.fades).toHaveLength(5);
   for (const fade of score.fades) expect(fade).toBeCloseTo(.85, 1);
   expect(score.musicalLoops).toBe(true);
-  await expect(page.getByRole("heading", { name: "A communication failure" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "NTA (Not the asshole)" })).toBeVisible();
   await save(page, "07-verdict");
-  await expect(page.getByText("8 exhibits accepted")).toBeVisible();
-  await expect(page.getByText("3 claims rejected")).toBeVisible();
-  expect([...seen].filter(s => s.startsWith("objection-")).length).toBe(3);
+  await expect(page.getByText("10 messages accepted")).toBeVisible();
+  expect([...seen].filter(s => s.startsWith("objection-")).length).toBe(2);
   expect(seen.has("gavel")).toBe(true);
   for (const p of actors) expect(seen.has("perspective-" + p),p).toBe(true);
   await option(page,"Dialogue history");
   const interrupted = page.locator(".court-history-item").filter({ hasText: "INTERRUPTED" });
-  await expect(interrupted).toHaveCount(3);
+  await expect(interrupted).toHaveCount(2);
   await save(page, "08-history");
   await page.getByRole("button", { name: "Close history" }).click();
   await page.getByRole("button", { name: "Review court record" }).click();
-  await expect(page.locator(".court-record-item .status-rejected")).toHaveCount(3);
-  await expect(page.locator(".court-record-item .status-accepted")).toHaveCount(8);
+  await expect(page.locator(".court-record-item .status-rejected")).toHaveCount(0);
+  await expect(page.locator(".court-record-item .status-accepted")).toHaveCount(10);
   await save(page, "09-record");
   expect(errors).toEqual([]); expect(outside).toEqual([]);
 });
@@ -112,10 +112,14 @@ test("the entire original mock trial plays, interrupts, rules on evidence and re
 test("The Spare Key plays from the office to a message-only verdict and resets independently", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await ready(page);
-  await page.getByRole("link", { name: "Play The Spare Key" }).click();
+  await page.goto("/courtroom/the-spare-key");
   await expect(page).toHaveURL(/\/courtroom\/the-spare-key$/);
   await expect(page.getByRole("heading", { name: "The Spare Key" })).toBeVisible();
   await page.getByRole("button", { name: "Office prologue" }).click();
+  const episode = page.getByRole("button", {name:"Continue to trial"});
+  await expect(episode).toHaveText("Episode 1The Spare Key");
+  await page.waitForTimeout(450); await save(page, "episode-spare-key");
+  await episode.click();
   await expect(app(page)).toHaveAttribute("data-perspective", "office");
   await expect(page.getByTestId("dialogue-text")).toContainText("My client");
   const seen = new Set<string>();
@@ -140,7 +144,7 @@ test("The Spare Key plays from the office to a message-only verdict and resets i
   }
   expect(capturedAdmission).toBe(true);
   expect([...seen]).toEqual(["M01","M02","M03","M04","M05","M06","M07","M08","M09","M10"]);
-  await expect(page.getByRole("heading", { name: "Max was the asshole here" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "NTA (Not the asshole)" })).toBeVisible();
   await expect(page.getByText("10 messages accepted")).toBeVisible();
   await save(page, "spare-key-verdict");
   await page.getByRole("button", { name: "Review court record" }).click();
@@ -155,15 +159,11 @@ test("The Spare Key plays from the office to a message-only verdict and resets i
   await expect(items.locator(".status-unreviewed")).toHaveCount(10);
   await page.getByRole("button", { name: "Close court record" }).click();
   await option(page, "Return to title");
-  await page.getByRole("link", { name: "Play The Projector Promise" }).click();
-  await expect(page.getByRole("heading", { name: "The Projector Promise" })).toBeVisible();
-  await option(page, "Court record");
-  await expect(items.first()).toContainText("E01 · Morgan");
-  await expect(items.filter({ hasText: "M09" })).toHaveCount(0);
+  await page.getByRole("link", { name: "Use your conversation" }).click();
+  await expect(page.getByRole("main", { name: "Wright’s office" })).toBeVisible();
 });
 
 for (const scenario of [
-  { path: "/courtroom", thread: "Morgan & Riley", count: 5, first: "Can I have the projector back by six?", last: "I wish you'd told me earlier." },
   { path: "/courtroom/the-spare-key", thread: "Tess & Max", count: 10, first: "Can you water the basil on Saturday?", last: "Please bring my key back tomorrow." },
 ]) {
   test("Original conversation pauses and restores the trial for " + scenario.thread, async ({ page }) => {
@@ -224,9 +224,9 @@ test("pause, resume, keyboard skip, restart, fullscreen and proportional scaling
   await page.locator(".court-dialogue").click();
   await expect(page.locator(".court-dialogue")).toHaveAttribute("data-complete", "true");
   await page.keyboard.press("Enter");
-  await expect.poll(() => app(page).getAttribute("data-step")).not.toBe("2");
+  await expect.poll(() => app(page).getAttribute("data-step")).not.toBe("3");
   await option(page,"Restart trial");
-  await expect.poll(() => app(page).getAttribute("data-step")).toBe("2");
+  await expect.poll(() => app(page).getAttribute("data-step")).toBe("3");
   await page.setViewportSize({ width: 390, height: 844 });
   await expect.poll(async () => (await page.locator(".court-stage-box").boundingBox())?.width ?? 0).toBeLessThanOrEqual(390);
   const stage = await page.locator(".court-stage-box").boundingBox();
@@ -383,7 +383,8 @@ async function probeMusic(page:Page){
         if (!meter) {
           meter=this.context.createAnalyser();
           const envelope=connections.get(this), bus=envelope && connections.get(envelope);
-          if(bus) Reflect.apply(connect,bus,[meter]);
+          const master=bus && connections.get(bus);
+          if(master) Reflect.apply(connect,master,[meter]);
         }
       }
       return result;
@@ -413,6 +414,41 @@ async function probeMusic(page:Page){
   });
   return ()=>page.evaluate(()=> (window as unknown as {__readTrialMusic:()=>MusicReading}).__readTrialMusic());
 }
+
+test("intake office plays its overture through OCR, yields to court, and resumes on return", async ({page}) => {
+  const read = await probeMusic(page);
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  expect(await read()).toMatchObject({ total: 0 });
+  const options = page.getByRole("button", { name: "Options", exact: true });
+  await options.click();
+  await expect.poll(async () => (await read()).signalRms).toBeGreaterThan(.001);
+  expect(await read()).toMatchObject({ active: 1, tracks: ["beginning-overture"], musicalLoops: true });
+  await page.getByRole("button", { name: "Try a sample conversation" }).click();
+  await page.getByRole("button", { name: "Extract conversation", exact: true }).click();
+  await page.getByRole("button", { name: "Read locally" }).click();
+  await expect(page.getByLabel("Choose message")).toBeVisible({ timeout: 90_000 });
+  await expect.poll(async () => (await read()).elapsed).toBeGreaterThan(.5);
+  expect((await read()).total).toBe(1);
+  await options.click();
+  await page.getByRole("button", { name: "Mute", exact: true }).click();
+  await expect.poll(async () => (await read()).signalRms).toBeLessThan(.0001);
+  await page.getByRole("button", { name: "Play The Spare Key" }).click();
+  await expect(page.getByRole("button", { name: "Start trial", exact: true })).toBeEnabled();
+  expect((await read()).active).toBe(0);
+  await page.getByRole("button", { name: "Start trial", exact: true }).click();
+  await page.getByRole("button", { name: "Continue to trial" }).click();
+  await expect.poll(async () => (await read()).tracks).toEqual(["beginning-overture", "trial-music"]);
+  expect((await read()).master).toBeLessThan(.02);
+  await option(page, "Pause trial");
+  await option(page, "Return to office");
+  await expect(page.getByLabel("Choose message")).toBeVisible();
+  await expect.poll(async () => (await read()).tracks).toEqual(["beginning-overture", "trial-music", "beginning-overture"]);
+  await options.click();
+  await page.getByRole("button", { name: "Unmute", exact: true }).click();
+  await expect.poll(async () => (await read()).signalRms).toBeGreaterThan(.001);
+  expect(await read()).toMatchObject({ active: 1, peakLoops: 1, context: "running" });
+});
 
 test("the supplied OST decodes, advances beneath dialogue, responds to volume/mute and never stacks",async({page})=>{
   const read=await probeMusic(page);
@@ -461,7 +497,7 @@ test("switching music during a crossfade retires the old loop before admitting t
   const selector = page.getByLabel("Sound asset"), play = page.getByRole("button",{name:"Play sound",exact:true});
   for (const [cue, name] of [["court","trial-music"], ["logic","logic-and-trick"], ["suspense","suspense"]]) {
     await selector.selectOption(cue); await play.click();
-    await expect.poll(async ()=>(await read()).tracks.at(-1)).toBe(name);
+    await expect.poll(async ()=>(await read()).tracks.at(-1), { timeout: 22000 }).toBe(name);
   }
   await expect.poll(async ()=>(await read()).active).toBe(1);
   expect((await read()).peakLoops).toBe(2);
@@ -476,11 +512,7 @@ test("the rendered dialogue uses the supplied Ace Attorney font and reserves lin
   await expect(panel).toBeVisible();await expect.poll(()=>lines.count()).toBeGreaterThan(1);
   const layout=()=>lines.evaluateAll(elements=>elements.map(el=>({start:el.getAttribute("data-start"),end:el.getAttribute("data-end"),y:el.getBoundingClientRect().y})));
   const before=await layout();await page.getByRole("button",{name:"Skip dialogue"}).click();await expect(panel).toHaveAttribute("data-complete","true");expect(await layout()).toEqual(before);
-  const session=await page.context().newCDPSession(page);
-  await session.send("DOM.enable");await session.send("CSS.enable");
-  const root=await session.send("DOM.getDocument");const node=await session.send("DOM.querySelector",{nodeId:root.root.nodeId,selector:".court-dialogue-line"});
-  const fonts=await session.send("CSS.getPlatformFontsForNode",{nodeId:node.nodeId});console.log("Rendered dialogue font:",fonts.fonts);
-  expect(fonts.fonts.some(font=>font.isCustomFont&&font.glyphCount>0)).toBe(true);await session.detach();
+  await expectGameFont(page, ".court-dialogue-line", ".court-options-toggle");
   expect(await page.locator(".court-app .court-dialogue").evaluate(el=>el.getBoundingClientRect().height)).toBeCloseTo(214,0);
   await save(page,"19-dialogue-font");
   await page.goto("/debug/assets");await expect(page.getByRole("button",{name:"Play selected animation"})).toBeEnabled({timeout:30000});

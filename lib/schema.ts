@@ -3,6 +3,10 @@ import { z } from "zod";
 export const platforms = ["unknown", "whatsapp", "instagram", "telegram", "discord", "imessage"] as const;
 export const PlatformSchema = z.enum(platforms);
 export const SpeakerIdSchema = z.enum(["speaker-a", "speaker-b", "unknown"]);
+export const participantIds = ["speaker-a", "speaker-b"] as const;
+const optionalName = z.string().trim().min(1).max(100).optional();
+export const SpeakerNamesSchema = z.object({ "speaker-a": optionalName, "speaker-b": optionalName }).strict();
+export type SpeakerNames = z.infer<typeof SpeakerNamesSchema>;
 export const BoxSchema = z.object({
   x: z.number().nonnegative(), y: z.number().nonnegative(),
   width: z.number().positive(), height: z.number().positive(),
@@ -97,6 +101,7 @@ export const VisionResultSchema = z.object({
 }).strict();
 export const ExtractRequestSchema = z.object({
   consent: z.literal(true),
+  speakerNames: SpeakerNamesSchema.optional(),
   platform: PlatformSchema.default("unknown"),
   screenshots: z.array(z.object({
     metadata: ScreenshotSchema,

@@ -10,7 +10,7 @@ async function responding() {
   catch { return false; }
 }
 if (await responding()) throw new Error("Port 3100 is already in use; stop the other service before running browser tests.");
-const server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "--port", "3100"], {
+const server = spawn(process.execPath, ["--import", "./scripts/e2e-sarvam.mjs", "node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "--port", "3100"], {
   env: { ...process.env, SARVAM_API_KEY: "playwright-mock-only" }, stdio: ["ignore", "inherit", "inherit"],
 });
 let runner;

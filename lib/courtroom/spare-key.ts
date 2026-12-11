@@ -98,6 +98,6 @@ export const spareKeyTrial: ScriptStepInput[] = [
   accepted("M10"), hide,
   cut("judge", 280), zoom(1.08, 380),
   dialogue("judge", "Tess gave a clear answer. Max repeated it back, did the opposite, then tried to make her responsible for the guests' disappointment.", "verdict_talk"),
-  dialogue("judge", "The fault is Max's. He owes Tess her key and an apology. If Mae wants an explanation, Max can give her an honest one himself.", "verdict_talk"),
-  { type: "VERDICT", payload: { title: "Max was the asshole here", summary: "Tess refused the dinner (M03). Max agreed to plants only (M04), then admitted he counted on Tess giving in once everyone was inside (M09). She was justified in asking the guests to leave (M06) and requesting her key back (M10)." } },
+  dialogue("judge", "Tess, my verdict is NTA. Max owes you your key and an apology. If Mae wants an explanation, Max can give her an honest one himself.", "verdict_talk"),
+  { type: "VERDICT", payload: { code: "NTA", title: "NTA (Not the asshole)", summary: "Tess refused the dinner (M03). Max agreed to plants only (M04), then admitted he counted on Tess giving in once everyone was inside (M09). She was justified in asking the guests to leave (M06) and requesting her key back (M10)." } },
 ];

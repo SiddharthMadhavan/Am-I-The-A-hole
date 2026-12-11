@@ -76,6 +76,16 @@ describe("OCR reconstruction", () => {
     expect(c.speakers.map(s => s.displayName)).toEqual(["Alex", "Jamie"]);
     expect(c.messages.map(m => m.speakerId)).toEqual(["speaker-a", "speaker-b", "speaker-b"]);
     expect(c.messages[2].timestamp).toBe("10:17 AM");
+
+    // The named B appears first. Changing the input order must not swap identities.
+    for (const names of [{"speaker-a":"Jamie","speaker-b":"Alex"}, {"speaker-a":"Jamie"}]) {
+      const named = stitch([first, second], "discord", names);
+      expect(named.speakers.map(s=>s.displayName)).toEqual(["Jamie","Alex"]);
+      expect(named.messages.map(m=>m.speakerId)).toEqual(["speaker-b","speaker-a","speaker-a"]);
+    }
+    for (const names of [{"speaker-a":"Alex","speaker-b":"alex"}, {"speaker-a":"Unseen name"}]) {
+      expect(stitch([first], "discord", names).messages.every(m=>m.speakerId==="unknown" && m.uncertain)).toBe(true);
+    }
   });
   it("verifies explicitly, preserves edits and reverts to draft after a change", () => {
     const c = stitch([extraction("one", [line("Hi", 25, 150, 70)])]);

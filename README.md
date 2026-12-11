@@ -1,8 +1,8 @@
 # Am I the A-hole?
 
-Created for the CSEA Induction Tasks. Phase 01 turns conversation screenshots into a reviewed, structured evidence record. The standalone, scripted Phase 02 courtroom is available at `/courtroom` and is **not connected** to this module.
+Upload conversation screenshots, verify the local OCR transcript, then choose whose actions the court should evaluate. Phoenix and Edgeworth argue opposing readings of the same texts. The judge delivers NTA, YTA, ESH or NAH from the selected participant’s perspective.
 
-**Courtroom prototype.** Play *The Projector Promise* at `/courtroom` or *The Spare Key* at `/courtroom/the-spare-key`. The second case uses only the ten text messages between Tess and Max. The [courtroom guide](COURTROOM.md) covers both cases, the debug routes, assets, event engine and tests.
+Play **The Spare Key** at `/courtroom` for the local example, or start your own trial from the verified transcript on `/`. See the [courtroom guide](COURTROOM.md).
 
 ## Run locally
 
@@ -13,23 +13,23 @@ npm ci
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Select **Try a sample conversation** to exercise real browser OCR using a synthetic screenshot, or upload your own images.
+Open [http://localhost:3000](http://localhost:3000). In the office, select **Options → Try a sample conversation** to exercise real browser OCR using a synthetic screenshot, or upload your own images.
 
-The app works without any API key. To optionally enable vision assistance, copy `.env.example` to `.env.local` and set:
+The app works without any API key. To enable the trial agents and optional vision assistance, copy `.env.example` to `.env.local` and set:
 
 ```dotenv
 SARVAM_API_KEY=your_key_here
 ```
 
-Restart the development server after changing the environment. Never add a `NEXT_PUBLIC_` prefix to this key, commit it, or enter it in the browser. The UI receives only a boolean indicating whether vision is configured.
+Restart the development server after changing the environment. Never add a `NEXT_PUBLIC_` prefix to this key, commit it, or enter it in the browser. The UI receives only a boolean indicating whether Sarvam is configured.
 
 ## Workflow
 
-1. Drag in, browse for, or paste PNG, JPEG or WebP screenshots (up to 30, 15 MiB each; up to 12,000 pixels on either side and 40 megapixels). Identical files are detected. Drag to reorder or use the up/down buttons; put the oldest screenshot first.
-2. Choose a platform hint if known. Auto detection is conservative and may return unknown. Extract with local OCR, or opt into vision and explicitly consent before transmitting any source images and OCR results.
-3. Review the messages against the original screenshots. Clicking a message highlights its source bounding box. Alternate screenshot references appear for overlapping messages.
-4. Edit text/timestamps, assign or rename speakers, reorder, delete, merge with the next message, or place the text cursor inside a message and select **Split**. Add missing messages using **Add missing message**. Unknown speakers and unreadable content can be kept explicitly rather than guessed.
-5. Use **Verify conversation**, inspect the confirmation, and attest that the evidence was reviewed. Export the validated JSON. Draft exports are also available and clearly marked. Further edits invalidate verification.
+1. Drag in, browse for, or paste PNG, JPEG or WebP screenshots (up to 30, 15 MiB each; up to 12,000 pixels on either side and 40 megapixels). Identical files are detected. Open **Screenshots** to arrange the files from oldest to newest.
+2. Choose **Extract conversation** to optionally enter Speaker A and Speaker B. In two-sided chats A is on the left and B is on the right. Choose **Read locally**, or select **Check OCR with DeepSeek** and confirm **Send to DeepSeek** to send eligible screenshots, OCR text and entered names to Sarvam. You choose again on each extraction. The result reports how many screenshots used DeepSeek. Platform hints are in **Options → OCR settings**.
+3. Read each message in the office dialogue box. The gold arrow advances through the transcript and the page selector jumps to another message. Its source is highlighted on the screenshot. Select the screenshot to enlarge it inside the office.
+4. Use **Edit** or **Review** to change the current message, speaker, timestamp or order, split at the text cursor, merge, or inspect alternate sources. **Options** also includes speaker names, adding messages and extraction notes. Unknown speakers and unreadable content can be kept explicitly rather than guessed.
+5. Choose **Verify**, inspect the confirmation, and attest that the evidence was reviewed. Select a participant and consent to prepare the trial, or close the prompt and export JSON from **Options**. Draft exports are also available and clearly marked. Further edits invalidate verification.
 6. **Clear session** discards the images, object URLs, reconstruction, and edits from this app. Refreshing also discards the session. Downloaded JSON must be deleted separately if no longer needed.
 
 ## Architecture
@@ -37,6 +37,7 @@ Restart the development server after changing the environment. Never add a `NEXT
 | Path | Responsibility |
 | --- | --- |
 | `app/page.tsx` | Server-rendered entry point; passes only vision availability to the client. |
+| `components/office.tsx` | Office scene and in-session handoff to and from court. |
 | `components/use-evidence.ts` | In-memory upload orchestration, consent, OCR progress, cancellation, per-image vision fallback. |
 | `components/sources.tsx`, `components/review.tsx` | Original-image preview and source-linked editable transcript. |
 | `lib/ocr.ts` | `OCRProcessor` interface and Tesseract.js implementation. A browser worker extracts text, word/line boxes, and confidence. Scaling and contrast/dark-theme normalization operate on a temporary canvas; coordinates are mapped back to the original image. |
@@ -150,6 +151,10 @@ npm run test:e2e
 
 The unit tests exercise pure reconstruction, multiline grouping, missing timestamps, repeated and overlapping messages, uncertain OCR, explicit verification, and mocked Sarvam failures/invalid JSON/missing API key/limits. Browser tests build and run the production app on an isolated port (3100), perform real OCR against synthetic light- and dark-mode images, paste/drop/reorder inputs, edit and verify the transcript, validate the exported JSON, and intercept the optional vision endpoint to verify consent and failure fallback. The isolated test server uses a non-secret dummy availability key, never a real credential. No automated test calls the live Sarvam API or uses real conversation data. Synthetic image fixtures are included in `public/fixtures/`; regenerate them with `npm run fixtures` (requires Next's optional Sharp dependency).
 
-## Phase boundary
+## Trial generation
 
-The evidence extraction module has no attorney agents or behavioural classification. Its verified JSON export remains its only integration output. The separate Phase 02 courtroom is scripted and uses fictional evidence, without consuming OCR output or calling an LLM. The original GPL license is unchanged.
+Choose a participant after verification and consent to sharing the verified texts, names, timestamps and uncertainty flags with Sarvam. Phoenix argues for the selected participant and Edgeworth argues for the other. Phoenix challenges a message Edgeworth cited, then Edgeworth answers a message from that rebuttal. The judge weighs all four submissions against the verified conversation. The browser presents the cited messages in the courtroom and the judge announces the verdict from the chosen participant's perspective.
+
+`POST /api/trial` accepts up to 100 messages and 16,000 message characters. Consent includes the five-request budget (`maxRequests: 5`). A generation makes at most five sequential calls, each capped at 384 output tokens, with a 52-second overall provider deadline. An invalid citation, incomplete response, or provider error stops the remaining calls. The endpoint permits two trials per client and twelve across clients per minute, per server instance. No automatic retries run.
+
+Returning to evidence preserves the generated hearing in memory for replay. Editing the record requires fresh verification. Reloading or clearing the session discards the hearing. The full workflow is exercised by a browser test that runs local OCR and the production trial handler with a mock Sarvam transport.

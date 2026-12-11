@@ -1,0 +1,79 @@
+/* The office and courtroom use the same 16:9 composition and PC artwork. */
+.office-screen { position: fixed; inset: 0; display: grid; place-items: center; overflow: hidden; background: #08090b; }
+.office-screen[hidden] { display: none; }
+.office-scene { position: relative; isolation: isolate; container-type: inline-size; width: min(100%, 177.77778dvh); aspect-ratio: 16/9; overflow: hidden; background-position: center; background-size: cover; background-repeat: no-repeat; color: #fff; }
+.office-scene button { color: inherit; }
+.office-dialogue { position: absolute; inset: auto 0 4.86%; height: 29.72%; isolation: isolate; }
+.office-dialogue::before { content: ""; position: absolute; inset: 0; z-index: -1; border: .55cqw solid transparent; border-image: url('/assets/pc/ui/talk_bg.png') 10 fill stretch; opacity: .84; }
+.office-dialogue::after { content: ""; position: absolute; inset: 2px 0; z-index: -1; background: #101d3b38; }
+.office-name { position: absolute; left: 8.59%; top: -7%; width: 16.17%; height: 18.22%; display: grid; place-items: center; background: url('/assets/pc/ui/name_bg.png') center/100% 100% no-repeat; font: 400 2.73cqw/1 var(--game-font); text-shadow: 0 1px 2px #24536b; }
+.office-name span { max-width: 85%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.office-line { position: absolute; inset: 14.5% 13% 8% 20%; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; color: #fff; font: 400 3.91cqw/.98 var(--game-font); text-shadow: 0 1px 2px #0009; scrollbar-width: thin; }
+.office-line small { display: block; font: 400 .6em/1.3 var(--game-font); margin-top: .5em; }
+.office-text-action { display: inline; padding: 0; font: inherit; text-decoration: underline; text-underline-offset: .12em; text-decoration-thickness: 1px; }
+.office-arrow { position: absolute; right: 6.25%; top: 34%; width: 4.5%; height: 30%; }
+.office-arrow::after { content: ""; display: block; margin: auto; width: 74%; aspect-ratio: 42/39.4; background: url('/assets/pc/ui/select_arrow.png') center bottom/100% 200% no-repeat; transform: scaleX(-1); }
+.office-arrow:hover::after { filter: brightness(1.2); }
+.office-tools, .office-options { position: absolute; bottom: 0; min-height: 4.65%; color: #fff; text-shadow: 0 1px 3px #000, 0 1px 4px #000; font: 400 clamp(12px,1.43cqw,23px)/1.15 var(--game-font); }
+.office-tools { right: calc(1.8% + 5.85em); display: flex; align-items: stretch; gap: .45cqw; }
+.office-options { right: 1.8%; width: 5.5em; }
+.office-tools button, .office-options, .office-page-picker { background: #0b101996; padding: 1px .8em; border: 0; }
+.office-page-picker { color: #fff; min-width: 4em; }
+.office-page-picker option, .office-dialog option { background: #142333; color: #fff; }
+.office-tools button:hover:enabled, .office-options:hover, .office-text-action:hover { color: #ffe294; }
+.office-exhibit { position: absolute; inset: 3% 6% 38%; display: grid; place-items: center; container-type: size; }
+.office-print { position: relative; display: block; padding: 0; cursor: zoom-in; box-shadow: 0 0 0 1px #dae0e6d9, 0 3px 18px #0009; }
+.office-print img { display: block; width: auto; height: auto; max-width: 100cqw; max-height: 100cqh; }
+.office-box { position: absolute; pointer-events: none; outline: 2px solid #ffcb46; background: #ffcb4624; }
+.office-dragging { outline: 3px solid #e6b84c; outline-offset: -3px; }
+.office-notice { position: absolute; top: 2%; left: 50%; transform: translateX(-50%); max-width: 91%; width: max-content; padding: .55em 1em; background: #111a2cf5; border: 1px solid #cadae3; font-size: clamp(14px,1.35cqw,20px); }
+.office-dialog { position: fixed; inset: 0; margin: auto; width: min(32rem, 92vw); max-height: 88dvh; max-height: min(88dvh, 49vw); overflow: auto; padding: 0; color: #fff; color-scheme: dark; background: #141e2b url('/assets/pc/ui/talk_bg.png') center/cover; border: 1px solid #afb7c5; box-shadow: 0 5px 26px #0006; font: 400 clamp(15px,1.25vw,20px)/1.4 var(--game-font); }
+.office-dialog::backdrop { background: #050a144d; }
+.office-dialog header { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: .75em; min-height: 2.4em; padding: .35em 1em; background: #121e2e; border-bottom: 1px solid #647c90; }
+.office-dialog h2 { margin: 0; overflow-wrap: anywhere; font: inherit; font-size: 1.12em; }
+.office-dialog header button { font: 24px/1 var(--game-font); min-width: 30px; min-height: 30px; }
+.office-dialog-body { display: grid; gap: .85em; padding: 1em; }
+.office-dialog-body > label, .office-fields label { display: grid; gap: .22em; }
+.office-dialog p { margin: 0; }
+.office-dialog :is(select, textarea, input:not([type=checkbox])) { display: block; width: 100%; min-width: 0; border: 1px solid #7891a4; background: #0e1723; color: #fff; border-radius: 0; padding: .4em .55em; }
+.office-dialog textarea { resize: vertical; }
+.office-dialog input[type=checkbox] { margin-top: .18em; }
+.office-checks, .office-actions, .office-files li { display: flex; align-items: center; flex-wrap: wrap; gap: .5em; }
+.office-checks { gap: 1.2em; }
+.office-dialog .office-check { display: flex; align-items: flex-start; gap: .5em; }
+.office-fields { display: grid; grid-template-columns: 1fr 1fr; gap: .75em; }
+.office-extraction-form { display: grid; gap: .85em; }
+.office-dialog-body button { padding: .25em .65em; text-align: left; border: 1px solid #61798b; }
+.office-dialog-body button:enabled:hover, .office-dialog-body button:focus-visible { background: #235779; }
+.office-dialog-body .office-primary { justify-self: end; background: #245c80; border-color: #b4d6e4; }
+.office-menu-items { display: grid; gap: 2px; }
+.office-menu-items button { border-color: transparent; padding: .35em .7em; }
+.office-dialog:has(.office-menu-items) { width: min(21rem, 90vw); }
+.office-dialog-body:has(.office-menu-items) { padding: .4em; }
+.office-files { list-style: none; padding: 0; margin: 0; }
+.office-files li { flex-wrap: nowrap; gap: .25em; padding: .25em 0; }
+.office-files .office-filename { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-color: transparent; }
+.office-filename[aria-pressed=true] { background: #235779; }
+.office-files svg { width: 1em; height: 1em; }
+.office-detail, .office-dialog summary { color: #cbdfed; }
+.office-dialog-wide { width: fit-content; max-width: min(95vw,90rem); max-height: 94dvh; }
+.office-dialog-wide .office-dialog-body { display: block; padding: 0; }
+.office-full-original { position: relative; width: fit-content; margin: auto; }
+.office-full-original img { display: block; width: auto; max-width: min(94vw,90rem); height: auto; }
+@media (max-aspect-ratio: 1/1) {
+  .office-scene { width: 100%; height: 100dvh; aspect-ratio: auto; background-position: 49% center; }
+  .office-dialogue { bottom: 8%; height: 28%; min-height: 130px; }
+  .office-name { left: 6%; width: 34%; height: 30px; top: -11px; font-size: 25px; }
+  .office-line { inset: 26px 14% 12px 8%; font-size: clamp(25px, 6.3vw, 40px); line-height: 1.12; }
+  .office-arrow { right: 3%; width: 9%; }
+  .office-exhibit { inset: 5% 7% 40%; }
+  .office-tools, .office-options { bottom: 1%; min-height: 5.8%; font-size: 14px; }
+  .office-tools { max-width: calc(96% - 5.85em); flex-wrap: wrap; align-content: center; gap: 3px; }
+  .office-tools button, .office-page-picker { min-height: 30px; padding: 2px .4em; }
+  .office-options { min-height: 36px; bottom: 1.8%; }
+  .office-dialog { max-height: 90dvh; }
+}
+@media (max-height: 530px) and (orientation: landscape) {
+  .office-dialog { max-height: 93dvh; }
+  .office-tools, .office-options { font-size: 12px; }
+}

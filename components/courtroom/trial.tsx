@@ -3,18 +3,13 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { BookOpen, FastForward, Maximize, MessageSquareText, Minimize, Pause, Play, RotateCcw, Settings2, ScrollText, Volume2, VolumeX, X, LogOut } from "lucide-react";
 import { cast } from "../../lib/courtroom/assets";
-import { trialCases, type CaseId } from "../../lib/courtroom/cases";
+import { spareKey, type PlayableCase } from "../../lib/courtroom/cases";
 import type { CourtRuntime, CourtState } from "../../lib/courtroom/runtime";
+import type { CourtAudio } from "../../lib/courtroom/audio";
 import { DialoguePanel, EvidenceCard, RecordPanel, StageFrame, useCourtRuntime } from "./stage";
 import OriginalConversation from "./original-conversation";
 
 type Drawer = "record" | "conversation" | "history" | "settings" | null;
-function OtherCaseLinks({ caseId }: { caseId: CaseId }) {
-  return Object.values(trialCases).filter(entry => entry !== trialCases[caseId]).map(entry =>
-    <Link key={entry.href} className="court-outline" href={entry.href}>Play {entry.title}</Link>
-  );
-}
-
 export function AudioControls({ runtime, state }: { runtime: CourtRuntime | null; state: CourtState }) {
   return <div className="court-audio-controls">
     {(["master", "dialogue", "effects", "music"] as const).map(key => <label key={key} className="court-slider"><span>{key === "effects" ? "Sound effects" : key[0].toUpperCase() + key.slice(1)} <b>{Math.round(state.audio[key] * 100)}%</b></span><input aria-label={key + " volume"} type="range" min="0" max="1" step=".01" value={state.audio[key]} onChange={e => runtime?.setAudio({ [key]: Number(e.target.value) })}/></label>)}
@@ -22,9 +17,10 @@ export function AudioControls({ runtime, state }: { runtime: CourtRuntime | null
     <label className="court-check"><input type="checkbox" checked={state.audio.musicOn} onChange={e => runtime?.setAudio({ musicOn: e.target.checked })}/> Background music</label>
   </div>;
 }
-export default function Trial({ caseId = "projector" }: { caseId?: CaseId }) {
-  const {runtime,state,canvasRef}=useCourtRuntime("judge", caseId);
-  const currentCase = trialCases[caseId];
+export default function Trial({ currentCase = spareKey, onReturn, audio }: { currentCase?: PlayableCase; onReturn?: () => void; audio?: CourtAudio }) {
+  const {runtime,state,canvasRef}=useCourtRuntime("judge", currentCase, audio);
+  const exit = onReturn ? <button className="court-outline" onClick={onReturn}>Return to office</button> : <Link className="court-outline" href="/">Use your conversation</Link>;
+  const episode = state.event === "EPISODE" && state.phase === "playing";
   const [drawer,setDrawer]=useState<Drawer>(null),[options,setOptions]=useState(false),[fullscreen,setFullscreen]=useState(false),[notice,setNotice]=useState("");
   const resumeOnClose=useRef(false),shellRef=useRef<HTMLDivElement>(null);
   const active=state.phase==="playing"||state.phase==="paused",initial=state.phase==="ready"||state.phase==="loading",paused=state.phase==="paused";
@@ -38,22 +34,23 @@ export default function Trial({ caseId = "projector" }: { caseId?: CaseId }) {
   useEffect(()=>{
     const key=(e:KeyboardEvent)=>{
       if(drawer==="conversation")return;
+      if(episode && e.code==="Escape") return;
       if(e.code==="Escape"){
         if(drawer){setDrawer(null);if(resumeOnClose.current)runtime?.pause(false);resumeOnClose.current=false;}else setOptions(v=>!v);return;
       }
       if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.target instanceof HTMLElement&&["INPUT","SELECT","TEXTAREA","BUTTON","A"].includes(e.target.tagName))return;
       if((e.code==="Space"||e.code==="Enter")&&!drawer&&!options){e.preventDefault();if(state.phase==="ready")void runtime?.startTrial();else runtime?.advance();}
     };window.addEventListener("keydown",key);return()=>window.removeEventListener("keydown",key);
-  },[runtime,drawer,options,state.phase]);
+  },[runtime,drawer,options,state.phase,episode]);
   return <div className="court-app" ref={shellRef} data-phase={state.phase} data-perspective={state.perspective} data-event={state.event} data-step={state.step} data-dramatic={state.dramatic}>
     <StageFrame canvasRef={canvasRef} onAdvance={()=>{if(!drawer&&!options&&state.phase==="playing")runtime?.advance();}}>
       {initial&&<div className="court-intro" onClick={e=>e.stopPropagation()}><section className="court-start-card">
         <h1>{currentCase.title}</h1><p className="court-intro-subtitle">{currentCase.subtitle}</p>
-        {state.phase==="loading"?<div className="court-loading"><span>Loading… {Math.round(state.progress*100)}%</span><progress value={state.progress} max={1}/></div>:<div className="court-intro-buttons"><button className="court-gold" onClick={()=>start()}><Play size={20}/> Start trial</button><button className="court-outline" onClick={()=>start(true)}>Office prologue</button></div>}
-        <nav className="court-case-links" aria-label="Other cases"><OtherCaseLinks caseId={caseId}/></nav>
-        <div className="court-intro-links"><Link href="/debug/assets">Asset playground</Link><Link href="/debug/office">Office preview</Link></div>
+        {state.phase==="loading"?<div className="court-loading"><span>Loading… {Math.round(state.progress*100)}%</span><progress value={state.progress} max={1}/></div>:<div className="court-intro-buttons"><button className="court-gold" onClick={()=>start()}><Play size={20}/> Start trial</button>{currentCase.prologue.length > 0 && <button className="court-outline" onClick={()=>start(true)}>Office prologue</button>}</div>}
+        <div className="court-case-links">{exit}</div>
       </section></div>}
-      {active&&<>
+      {episode && <button type="button" aria-label="Continue to trial" className="court-episode" onClick={e=>{e.stopPropagation();runtime?.advance();}}><span><small>Episode 1</small><strong>{currentCase.title}</strong></span></button>}
+      {active&&!episode&&<>
         {evidence&&!state.dramatic&&<EvidenceCard evidence={evidence} perspective={state.perspective} onClick={()=>openDrawer("record")}/>}
         <DialoguePanel view={state.dialogue} hidden={state.dramatic} disabled={paused||Boolean(drawer)||options} onAdvance={()=>runtime?.advance()}/>
         {paused&&!drawer&&<div className="court-paused" onClick={e=>e.stopPropagation()}><button className="court-resume" onClick={()=>{runtime?.pause(false);setOptions(false);}}><Play size={18}/> Resume trial</button></div>}
@@ -66,12 +63,12 @@ export default function Trial({ caseId = "projector" }: { caseId?: CaseId }) {
             {state.evidence.some(e=>e.kind==="interpretation") && <span><b>{state.evidence.filter(e=>e.kind==="interpretation"&&e.status==="rejected").length}</b> claims rejected</span>}
           </div>
           <div className="court-intro-buttons"><button className="court-gold" onClick={()=>start()}>Restart trial</button><button className="court-outline" onClick={()=>openDrawer("record")}>Review court record</button></div>
-          <nav className="court-case-links" aria-label="Other cases"><OtherCaseLinks caseId={caseId}/></nav>
+          <div className="court-case-links">{exit}</div>
         </section>
       </div>}
       {state.phase==="error"&&<div className="court-verdict"><section className="court-verdict-card"><p>{state.warnings.at(-1)}</p><button className="court-gold" onClick={()=>start()}>Restart trial</button></section></div>}
       {/* One unobtrusive control; the stage itself remains the gameplay screen. */}
-      {(!drawer||drawer==="conversation")&&<div className="court-options" onClick={e=>e.stopPropagation()}>
+      {!episode&&(!drawer||drawer==="conversation")&&<div className="court-options" onClick={e=>e.stopPropagation()}>
         <button className="court-options-toggle" aria-label="Options" aria-expanded={options} onClick={()=>setOptions(v=>!v)}>Options</button>
         {options&&<nav className="court-options-menu" aria-label="Courtroom options">
           {active&&<><button aria-label={paused?"Resume trial":"Pause trial"} onClick={()=>{runtime?.pause();setOptions(false);}}>{paused?<Play/>:<Pause/>}{paused?"Resume":"Pause"}</button><button aria-label="Autoplay" aria-pressed={state.autoplay} onClick={()=>runtime?.setAutoplay(!state.autoplay)}><FastForward/>Auto: {state.autoplay?"On":"Off"}</button><button aria-label="Restart trial" onClick={()=>start()}><RotateCcw/>Restart</button></>}
@@ -81,6 +78,7 @@ export default function Trial({ caseId = "projector" }: { caseId?: CaseId }) {
           <button aria-label={state.audio.muted?"Unmute":"Mute"} onClick={()=>runtime?.setAudio({muted:!state.audio.muted})}>{state.audio.muted?<VolumeX/>:<Volume2/>}{state.audio.muted?"Unmute":"Mute"}</button>
           <button aria-label="Settings" onClick={()=>openDrawer("settings")}><Settings2/>Settings</button>
           <button aria-label={fullscreen?"Exit fullscreen":"Fullscreen"} onClick={toggleFullscreen}>{fullscreen?<Minimize/>:<Maximize/>}{fullscreen?"Exit fullscreen":"Fullscreen"}</button>
+          {onReturn && <button onClick={onReturn}><LogOut/>Return to office</button>}
           {!initial&&<button onClick={returnToTitle}><LogOut/>Return to title</button>}
         </nav>}
       </div>}

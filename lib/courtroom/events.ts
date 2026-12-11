@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { VerdictCode } from "./verdict";
 import { actors, sounds, scoreIds } from "./assets";
 import { perspectives } from "./camera";
 const actor = z.enum(actors);
@@ -15,6 +16,7 @@ export const DialoguePayloadSchema = z.object({
 }).strict();
 const define = <T extends string, S extends z.ZodType>(type: T, payload: S) => z.object({ type: z.literal(type), payload }).strict();
 export const CourtEventSchema = z.discriminatedUnion("type", [
+  define("EPISODE", z.object({ title: z.string().min(1).max(100) }).strict()),
   define("SCENE_CHANGE", z.object({ scene: z.enum(["courtroom", "office"]), to: perspective, duration: ms.default(650) }).strict()),
   define("CAMERA_CUT", z.object({ to: perspective, crossfadeMs: ms.default(0) }).strict()),
   define("CAMERA_MOVE", z.object({ to: perspective, duration: ms.min(1).default(850) }).strict()),
@@ -33,7 +35,7 @@ export const CourtEventSchema = z.discriminatedUnion("type", [
   define("SCREEN_FLASH", z.object({ duration: ms.min(1).default(180), strength: z.number().min(0).max(.85).default(.65) }).strict()),
   define("SCREEN_SHAKE", z.object({ duration: ms.min(1).default(350), strength: z.number().min(0).max(22).default(12), delayMs: ms.default(0) }).strict()),
   define("WAIT", z.object({ duration: ms }).strict()),
-  define("VERDICT", z.object({ title: z.string().min(1).max(100), summary: z.string().min(1).max(800) }).strict()),
+  define("VERDICT", z.object({ code: VerdictCode, title: z.string().min(1).max(100), summary: z.string().min(1).max(800) }).strict()),
 ]);
 export const ScriptStepSchema = z.union([CourtEventSchema, z.object({ parallel: z.array(CourtEventSchema).min(2).max(10) }).strict()]);
 export const TrialScriptSchema = z.array(ScriptStepSchema).min(1).max(1000);

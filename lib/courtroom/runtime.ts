@@ -4,7 +4,7 @@ import { Camera, type Perspective } from "./camera";
 import { FrameClock, abortError } from "./clock";
 import { DialogueEngine, type DialogueView, type HistoryEntry } from "./dialogue";
 import { TrialScriptSchema, type CourtEvent, type Evidence, type ScriptStepInput } from "./events";
-import { freshEvidence, trialCases, type CaseId } from "./cases";
+import { freshEvidence, spareKey, type PlayableCase } from "./cases";
 import { SceneManager, type DebugPlacement } from "./scene";
 import { SpritePlayer } from "./sprite";
 
@@ -15,15 +15,15 @@ export interface CourtState {
   perspective: Perspective; step: number; steps: number; event: string; dramatic: boolean;
   speed: number; autoplay: boolean; audio: AudioSettings; verdict: { title: string; summary: string } | null; warnings: string[];
 }
-export function initialCourtState(perspective: Perspective = "judge", caseId: CaseId = "projector"): CourtState {
-  return { phase: "loading", progress: 0, loaded: 0, total: essentialImages.length, dialogue: null, history: [], evidence: freshEvidence(caseId), shownEvidence: null,
+export function initialCourtState(perspective: Perspective = "judge", currentCase: PlayableCase = spareKey): CourtState {
+  return { phase: "loading", progress: 0, loaded: 0, total: essentialImages.length, dialogue: null, history: [], evidence: freshEvidence(currentCase), shownEvidence: null,
     perspective, step: 0, steps: 0, event: "", dramatic: false, speed: 24, autoplay: true, audio: { ...defaultAudio }, verdict: null, warnings: [] };
 }
 export class CourtRuntime {
   readonly clock = new FrameClock();
   readonly images = new ImageLibrary();
   readonly camera = new Camera(this.clock);
-  readonly audio = new CourtAudio();
+  readonly audio: CourtAudio;
   readonly sprites: Record<Actor, SpritePlayer>;
   readonly dialogue: DialogueEngine;
   readonly scene: SceneManager;
@@ -34,14 +34,17 @@ export class CourtRuntime {
   private disposed = false;
   private ready = false;
   private started = false;
+  private episodeSkip?: AbortController;
   private courtroomMusic = false;
-  constructor(canvas: HTMLCanvasElement, initial: Perspective = "judge", private readonly caseId: CaseId = "projector") {
-    this.state = initialCourtState(initial, caseId);
+  constructor(canvas: HTMLCanvasElement, initial: Perspective = "judge", private readonly currentCase: PlayableCase = spareKey, private readonly sharedAudio?: CourtAudio) {
+    this.audio = sharedAudio ?? new CourtAudio();
+    this.state = initialCourtState(initial, currentCase);
+    this.state.audio = { ...this.audio.settings };
     this.sprites = Object.fromEntries(actors.map(actor => [actor, new SpritePlayer(actor, animations[actor], warning => this.warn(warning))])) as Record<Actor, SpritePlayer>;
     this.camera.cut(initial);
     this.scene = new SceneManager(canvas, this.images, this.camera, this.sprites);
     const measurement = document.createElement("canvas").getContext("2d");
-    if (measurement) measurement.font = '50px "Ace Attorney", Georgia, "Times New Roman", serif';
+    if (measurement) measurement.font = "50px " + getComputedStyle(canvas).fontFamily;
     this.dialogue = new DialogueEngine({
       view: view => this.patch({ dialogue: view }),
       talking: (speaker, pose) => this.talk(speaker, pose),
@@ -79,7 +82,8 @@ export class CourtRuntime {
   setSpeed(speed: number) { this.dialogue.speed = Math.max(8, Math.min(220, speed)); this.patch({ speed: this.dialogue.speed }); }
   setAutoplay(autoplay: boolean) { this.dialogue.autoplay = autoplay; this.patch({ autoplay }); }
   setAudio(patch: Partial<AudioSettings>) { void this.audio.unlock(); this.audio.configure(patch); this.patch({ audio: { ...this.audio.settings } }); }
-  advance() { if (this.state.phase === "playing" || this.state.phase === "ready") this.dialogue.advance(); }
+  advance() { if (this.state.phase === "playing" && this.episodeSkip) this.episodeSkip.abort();
+    else if (this.state.phase === "playing" || this.state.phase === "ready") this.dialogue.advance(); }
   pause(force?: boolean) {
     if (this.state.phase !== "playing" && this.state.phase !== "paused") return;
     const pause = force ?? this.state.phase !== "paused";
@@ -99,13 +103,14 @@ export class CourtRuntime {
     this.dialogue.reset(); this.audio.stopAll(); this.audio.pause(false); this.clock.paused = false;
     this.scene.clearEffects(); this.camera.reset("judge");
     for (const sprite of Object.values(this.sprites)) void sprite.play("idle", { restart: true });
-    this.patch({ phase: "playing", dialogue: null, history: [], evidence: freshEvidence(this.caseId), shownEvidence: null,
+    this.patch({ phase: "playing", dialogue: null, history: [], evidence: freshEvidence(this.currentCase), shownEvidence: null,
       perspective: "judge", step: 0, steps: 0, event: "", dramatic: false, verdict: null });
   }
   startTrial(withOffice = false) {
     if (!this.ready || this.disposed) return Promise.resolve(false);
-    const { trial, prologue } = trialCases[this.caseId];
-    return this.runScript(withOffice ? [...prologue, ...trial] : trial, { reset: true, endPhase: "ended", courtroomMusic: true });
+    const { title, trial, prologue } = this.currentCase;
+    const episode: ScriptStepInput = { type: "EPISODE", payload: { title } };
+    return this.runScript([episode, ...(withOffice ? prologue : []), ...trial], { reset: true, endPhase: "ended", courtroomMusic: true });
   }
   async runScript(input: ScriptStepInput[], options: { reset?: boolean; endPhase?: "ready" | "ended"; courtroomMusic?: boolean; onComplete?: (event: CourtEvent) => void } = {}) {
     if (!this.ready || this.disposed) return false;
@@ -120,8 +125,8 @@ export class CourtRuntime {
     // Set scene intent after the reset (which stops the old source), and
     // unlock synchronously from the Start / Office prologue user gesture.
     this.courtroomMusic = options.courtroomMusic ?? false;
-    const first = parsed.data[0];
-    const startsInOffice = "type" in first && first.type === "SCENE_CHANGE" && first.payload.scene === "office";
+    const first = parsed.data.find(step => !("type" in step && step.type === "EPISODE"));
+    const startsInOffice = first && "type" in first && first.type === "SCENE_CHANGE" && first.payload.scene === "office";
     this.audio.requestMusic(this.courtroomMusic ? (startsInOffice ? "lobby" : "court") : undefined);
     void this.audio.unlock();
     const controller = this.controller = new AbortController();
@@ -161,6 +166,13 @@ export class CourtRuntime {
     if (signal.aborted) throw abortError();
     const camera = this.camera, clock = this.clock;
     switch (event.type) {
+      case "EPISODE": {
+        const skip = this.episodeSkip = new AbortController();
+        try { await clock.wait(2400, AbortSignal.any([signal, skip.signal])); }
+        catch (error) { if (!skip.signal.aborted || signal.aborted) throw error; }
+        finally { if (this.episodeSkip === skip) this.episodeSkip = undefined; }
+        break;
+      }
       case "SCENE_CHANGE": {
         const { to, duration, scene } = event.payload;
         if ((scene === "office") !== (to === "office")) throw new Error("Scene and camera perspective mismatch");
@@ -216,7 +228,7 @@ export class CourtRuntime {
       case "VERDICT":
         this.dialogue.hide(); this.patch({ dramatic: true });
         this.scene.showGraphic("gavel", 1200);
-        await clock.wait(260, signal); camera.screenFlash(160, .5); camera.screenShake(260, 7); void this.audio.play("desk-slam");
+        await clock.wait(260, signal); camera.screenFlash(160, .5); camera.screenShake(260, 7); void this.audio.play("gavel");
         await clock.wait(1000, signal); this.patch({ dramatic: false, verdict: event.payload, shownEvidence: null }); break;
       default: { const exhaustive: never = event; throw new Error("Unknown event " + exhaustive); }
     }
@@ -242,6 +254,9 @@ export class CourtRuntime {
   dispose() {
     this.disposed = true; this.generation++; this.controller?.abort(); this.dialogue.reset();
     this.clock.stop(); for (const sprite of Object.values(this.sprites)) sprite.stop();
-    this.images.dispose(); this.audio.dispose(); this.listeners.clear();
+    this.images.dispose();
+    if (this.sharedAudio) this.audio.stopAll();
+    else this.audio.dispose();
+    this.listeners.clear();
   }
 }

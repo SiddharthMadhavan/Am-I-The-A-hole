@@ -5,19 +5,20 @@ import { cast } from "../../lib/courtroom/assets";
 import { WIDTH, HEIGHT, type Perspective } from "../../lib/courtroom/camera";
 import type { DialogueView } from "../../lib/courtroom/dialogue";
 import type { Evidence } from "../../lib/courtroom/events";
-import type { CaseId } from "../../lib/courtroom/cases";
+import { spareKey, type PlayableCase } from "../../lib/courtroom/cases";
 import { CourtRuntime, initialCourtState, type CourtState } from "../../lib/courtroom/runtime";
+import type { CourtAudio } from "../../lib/courtroom/audio";
 
-export function useCourtRuntime(initial: Perspective = "judge", caseId: CaseId = "projector") {
-  const [state, setState] = useState<CourtState>(() => initialCourtState(initial, caseId));
+export function useCourtRuntime(initial: Perspective = "judge", currentCase: PlayableCase = spareKey, audio?: CourtAudio) {
+  const [state, setState] = useState<CourtState>(() => initialCourtState(initial, currentCase));
   const [runtime, setRuntime] = useState<CourtRuntime | null>(null);
   const canvasRef = useCallback((canvas: HTMLCanvasElement | null) => {
     if (!canvas) return;
-    const instance = new CourtRuntime(canvas, initial, caseId);
+    const instance = new CourtRuntime(canvas, initial, currentCase, audio);
     const unsubscribe = instance.subscribe(setState);
     setRuntime(instance); void instance.initialize();
     return () => { unsubscribe(); instance.dispose(); };
-  }, [initial, caseId]);
+  }, [initial, currentCase, audio]);
   return { runtime, state, canvasRef };
 }
 export function StageFrame({ canvasRef, children, className = "", onAdvance }: {

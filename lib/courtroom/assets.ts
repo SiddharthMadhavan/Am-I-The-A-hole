@@ -45,7 +45,7 @@ export const effects = {
   gavel: pcAsset("effects/gavel.png"),
 } as const;
 export const sounds = {
-  blip: asset("audio/blip.wav"), "phoenix-objection": asset("audio/phoenix-objection.mp3"), "phoenix-hold-it": asset("audio/phoenix-hold-it.mp3"),
+  gavel: asset("audio/gavel.wav"), blip: asset("audio/blip.wav"), "phoenix-objection": asset("audio/phoenix-objection.mp3"), "phoenix-hold-it": asset("audio/phoenix-hold-it.mp3"),
   "phoenix-take-that": asset("audio/phoenix-take-that.mp3"), "edgeworth-objection": asset("audio/edgeworth-objection.mp3"),
   "edgeworth-hold-it": asset("audio/edgeworth-hold-it.wav"), "edgeworth-take-that": asset("audio/edgeworth-take-that.wav"), "edgeworth-eureka": asset("audio/edgeworth-eureka.wav"),
   "desk-slam": asset("audio/desk-slam.wav"), evidence: asset("audio/evidence.wav"), ruling: asset("audio/ruling.wav"), gallery: asset("audio/gallery.wav"),

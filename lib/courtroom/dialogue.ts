@@ -147,7 +147,7 @@ export class DialogueEngine {
   private delay(character: string, index: number) {
     const a = this.active;
     const explicit = a?.payload.pauses?.find(p => p.after === index)?.ms ?? 0;
-    return 1000 / this.speed + (/[.!?…]/u.test(character) ? 180 : /[,;:—]/u.test(character) ? 80 : 0) + explicit;
+    return 1000 / this.speed + (/[.!?…]/u.test(character) ? 180 : /[,;:\u2014]/u.test(character) ? 80 : 0) + explicit;
   }
   tick(dt: number) {
     const a = this.active;

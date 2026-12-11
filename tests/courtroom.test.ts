@@ -10,8 +10,8 @@ import { FrameClock } from "../lib/courtroom/clock";
 import { Camera, cameraPositions, WIDTH, PANORAMA_WIDTH } from "../lib/courtroom/camera";
 import { DialogueEngine, interruptionIndex, paginate, parseEmphasis, type DialogueView, type HistoryEntry } from "../lib/courtroom/dialogue";
 import { CourtEventSchema, TrialScriptSchema } from "../lib/courtroom/events";
-import { fictionalEvidence, mockTrial } from "../lib/courtroom/mock-trial";
-import { freshEvidence, trialCases } from "../lib/courtroom/cases";
+
+import { freshEvidence, spareKey } from "../lib/courtroom/cases";
 
 describe("courtroom asset contract", () => {
   it("has valid files and positive per-frame durations for all 51 clips", () => {
@@ -215,7 +215,7 @@ describe("dialogue playback", () => {
 });
 describe("typed trial script", () => {
   it("hears only the Tess–Max texts, in order, and cites them in the verdict", () => {
-    const { evidence, prologue, trial } = trialCases.spareKey;
+    const { evidence, prologue, trial } = spareKey;
     const events = TrialScriptSchema.parse([...prologue, ...trial]).flatMap(step => "parallel" in step ? step.parallel : [step]);
     const ids = evidence.map(item => item.id);
     expect(new Set(ids).size).toBe(10);
@@ -228,7 +228,7 @@ describe("typed trial script", () => {
     const verdict = events.at(-1);
     expect(verdict?.type).toBe("VERDICT");
     if (verdict?.type === "VERDICT") {
-      expect(verdict.payload.title).toContain("Max");
+      expect(verdict.payload.code).toBe("NTA");
       const citations = verdict.payload.summary.match(/M\d{2}/g) ?? [];
       expect(citations).toContain("M09");
       expect(citations.every(id => ids.includes(id))).toBe(true);
@@ -236,19 +236,17 @@ describe("typed trial script", () => {
   });
 
   it("sets up a separate, fresh court record for each run", () => {
-    const first = freshEvidence("spareKey");
+    const first = freshEvidence(spareKey);
     first[0].status = "accepted";
-    expect(freshEvidence("spareKey").every(item => item.status === "unreviewed")).toBe(true);
-    const firstCaseIds = new Set(freshEvidence("projector").map(item => item.id));
-    expect(first.some(item => firstCaseIds.has(item.id))).toBe(false);
+    expect(freshEvidence(spareKey).every(item => item.status === "unreviewed")).toBe(true);
   });
 
   it("validates the whole script and all evidence references", () => {
-    const script = TrialScriptSchema.parse(mockTrial);
+    const script = TrialScriptSchema.parse(spareKey.trial);
     const events = script.flatMap(step => "parallel" in step ? step.parallel : [step]);
     expect(events.filter(e => e.type === "INTERRUPT_DIALOGUE").length).toBeGreaterThanOrEqual(2);
     for (const event of events) if (event.type === "PRESENT_EVIDENCE" || event.type === "ACCEPT_EVIDENCE" || event.type === "REJECT_EVIDENCE") {
-      expect(fictionalEvidence.some(e=>e.id===event.payload.id)).toBe(true);
+      expect(spareKey.evidence.some(e=>e.id===event.payload.id)).toBe(true);
     }
     expect(events.at(-1)?.type).toBe("VERDICT");
     expect(CourtEventSchema.safeParse({type:"CAMERA_ZOOM",payload:{factor:0}}).success).toBe(false);

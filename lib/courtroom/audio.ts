@@ -23,7 +23,7 @@ export class CourtAudio {
   private readonly cancellation = new AbortController();
   private paused = false;
   readonly warnings = new Set<string>();
-  async unlock() {
+  async unlock({ preloadEffects = true } = {}) {
     if (this.closed) return;
     try {
       if (!this.ctx) {
@@ -33,6 +33,8 @@ export class CourtAudio {
         this.effects = ctx.createGain(); this.effects.connect(this.master);
         this.music = ctx.createGain(); this.music.connect(this.master);
         this.apply();
+      }
+      if (preloadEffects && !this.buffers.has("blip")) {
         for (const key of ["blip", "phoenix-objection", "edgeworth-objection", "desk-slam", "evidence", "ruling", "transition", "shock"] as const) void this.buffer(key);
       }
       if (!this.paused && this.ctx.state === "suspended") await this.ctx.resume();
