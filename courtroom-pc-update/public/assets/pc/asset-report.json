@@ -1,0 +1,11 @@
+{
+  "clips": 51,
+  "frameReferences": 201,
+  "uniqueFrames": 150,
+  "repairedPixels": 0,
+  "mattePixels": 0,
+  "warnings": [
+    "PC sheet details aligned to the existing mobile poses. Regions without a verified match retain the previous artwork.",
+    "The judge uses the grey-bearded character only. Existing clip timing is preserved."
+  ]
+}
