@@ -12,6 +12,9 @@ export const placements: Record<Actor, Placement> = {
   judge: { x: 640, y: 585, scale: 2.54 },
 };
 const ATTORNEY_DESK_Y = 610;
+// The prosecution torso crops finish higher than the defense crops. The back
+// edge of its sloped foreground must cover the bottom-left corner of the coat.
+const PROSECUTION_DESK_Y = 582;
 export type BackgroundKey = keyof typeof backgrounds;
 export type ForegroundKey = keyof typeof foregrounds | "none";
 export interface DebugPlacement {
@@ -101,7 +104,7 @@ export class SceneManager {
     }
     if (b > -650 && b < WIDTH + 650) {
       this.sprite("edgeworth", { ...placements.edgeworth, x: b + placements.edgeworth.x - WIDTH / 2 });
-      this.bench("right", b, ATTORNEY_DESK_Y, WIDTH);
+      this.bench("right", b, PROSECUTION_DESK_Y, WIDTH);
     }
   }
   private debugScene(settings: DebugPlacement) {
@@ -113,7 +116,8 @@ export class SceneManager {
     else this.cover(backgrounds[settings.background], settings.background === "judge" ? 1 : .5);
     if (settings.actor === "phoenix" && this.players.phoenix.name === "intense_talk" && !settings.checker) { this.closeUp(settings.placement); return; }
     this.sprite(settings.actor, settings.placement);
-    this.bench(settings.foreground, WIDTH / 2, settings.foreground === "judge" ? HEIGHT - (270 * WIDTH / 1920) : ATTORNEY_DESK_Y, WIDTH);
+    const benchY = settings.foreground === "right" ? PROSECUTION_DESK_Y : ATTORNEY_DESK_Y;
+    this.bench(settings.foreground, WIDTH / 2, settings.foreground === "judge" ? HEIGHT - (270 * WIDTH / 1920) : benchY, WIDTH);
   }
   render() {
     const ctx = this.ctx, { position, transition, fade, flashOpacity, shakeOffset } = this.camera;

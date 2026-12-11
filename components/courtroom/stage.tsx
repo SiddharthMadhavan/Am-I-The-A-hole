@@ -5,18 +5,19 @@ import { cast } from "../../lib/courtroom/assets";
 import { WIDTH, HEIGHT, type Perspective } from "../../lib/courtroom/camera";
 import type { DialogueView } from "../../lib/courtroom/dialogue";
 import type { Evidence } from "../../lib/courtroom/events";
+import type { CaseId } from "../../lib/courtroom/cases";
 import { CourtRuntime, initialCourtState, type CourtState } from "../../lib/courtroom/runtime";
 
-export function useCourtRuntime(initial: Perspective = "judge") {
-  const [state, setState] = useState<CourtState>(() => initialCourtState(initial));
+export function useCourtRuntime(initial: Perspective = "judge", caseId: CaseId = "projector") {
+  const [state, setState] = useState<CourtState>(() => initialCourtState(initial, caseId));
   const [runtime, setRuntime] = useState<CourtRuntime | null>(null);
   const canvasRef = useCallback((canvas: HTMLCanvasElement | null) => {
     if (!canvas) return;
-    const instance = new CourtRuntime(canvas, initial);
+    const instance = new CourtRuntime(canvas, initial, caseId);
     const unsubscribe = instance.subscribe(setState);
     setRuntime(instance); void instance.initialize();
     return () => { unsubscribe(); instance.dispose(); };
-  }, [initial]);
+  }, [initial, caseId]);
   return { runtime, state, canvasRef };
 }
 export function StageFrame({ canvasRef, children, className = "", onAdvance }: {
@@ -68,7 +69,7 @@ export const statusText: Record<Evidence["status"], string> = { unreviewed: "In 
 export function EvidenceCard({ evidence, perspective, onClick }: { evidence: Evidence; perspective: Perspective; onClick?: () => void }) {
   return <aside className={"court-evidence " + (perspective === "edgeworth" ? "evidence-left" : perspective === "evidence" ? "evidence-center" : "evidence-right")} aria-label="Presented evidence" data-evidence-id={evidence.id} data-status={evidence.status} onClick={e => { e.stopPropagation(); onClick?.(); }}>
     <div className="court-evidence-head"><FileText size={19}/><span>COURT RECORD</span><b>{evidence.id}</b></div>
-    <div className="court-evidence-body"><small>{evidence.kind === "message" ? "EXHIBIT · MESSAGE" : "DISPUTED INTERPRETATION"}</small><h3>{evidence.speaker}</h3>{evidence.time && <time>{evidence.time}</time>}
+    <div className="court-evidence-body"><small>{{ message: "EXHIBIT · MESSAGE", record: "EXHIBIT · LOAN RECORD", interpretation: "DISPUTED INTERPRETATION" }[evidence.kind]}</small><h3>{evidence.speaker}</h3>{evidence.time && <time>{evidence.time}</time>}
       <blockquote>“{evidence.message}”</blockquote>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {evidence.image && <img src={evidence.image} alt="Evidence attachment"/>}

@@ -64,7 +64,7 @@ export function interruptionIndex(text: string, trigger: Interruption) {
 }
 type Active = {
   payload: DialoguePayload; text: string; emphasis: Emphasis[]; pages: Page[];
-  page: number; index: number; elapsed: number; credit: number; complete: boolean; held: number;
+  page: number; index: number; elapsed: number; credit: number; complete: boolean; held: number; lastBeat: number;
   resolve: (value: "advanced" | "interrupted") => void;
   reject: (error: Error) => void; cleanup: () => void;
 };
@@ -101,7 +101,7 @@ export class DialogueEngine {
     return new Promise((resolve, reject) => {
       const cancel = () => this.cancel();
       const cleanup = () => signal?.removeEventListener("abort", cancel);
-      this.active = { payload, text, emphasis, pages, page: resume?.page ?? 0, index: resume?.index ?? 0, elapsed: resume?.elapsed ?? 0, credit: 0, complete: false, held: 0, resolve, reject, cleanup };
+      this.active = { payload, text, emphasis, pages, page: resume?.page ?? 0, index: resume?.index ?? 0, elapsed: resume?.elapsed ?? 0, credit: 0, complete: false, held: 0, lastBeat: -Infinity, resolve, reject, cleanup };
       signal?.addEventListener("abort", cancel, { once: true });
       this.callbacks.talking(payload.speaker, payload.talkPose);
       this.publish();
@@ -165,8 +165,12 @@ export class DialogueEngine {
     while (a.index < p.end && a.credit >= this.delay(a.text[a.index - 1] ?? "", a.index)) {
       a.credit -= this.delay(a.text[a.index - 1] ?? "", a.index);
       const char = a.text[a.index]; a.index++; changed = true;
-      if (/[\p{L}\p{N}]/u.test(char)) this.callbacks.blip(a.payload.speaker);
       if (this.checkInterrupt()) return;
+      const interval = a.payload.speaker === "judge" ? 130 : a.payload.speaker === "edgeworth" ? 108 : 96;
+      if (a.elapsed - a.lastBeat >= interval && /[\p{L}\p{N}]/u.test(char)) {
+        a.lastBeat = a.elapsed;
+        this.callbacks.blip(a.payload.speaker);
+      }
     }
     if (a.index >= p.end) this.finishPage();
     else if (changed) this.publish();
@@ -187,7 +191,7 @@ export class DialogueEngine {
       a.index = end; this.finishPage(); return;
     }
     if (a.page + 1 < a.pages.length) {
-      a.page++; a.index = a.pages[a.page].start; a.complete = false; a.credit = 0; a.held = 0;
+      a.page++; a.index = a.pages[a.page].start; a.complete = false; a.credit = 0; a.held = 0; a.lastBeat = -Infinity;
       this.callbacks.talking(a.payload.speaker, a.payload.talkPose); this.publish(); return;
     }
     if (this.pending) { this.interrupt(this.pending.preserve); return; }

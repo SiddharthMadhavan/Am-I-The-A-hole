@@ -28,7 +28,8 @@ async function closeOptions(page: Page) {
 async function save(page: Page, name: string) { await page.screenshot({ path: screenshots + name + ".png" }); }
 
 test("the entire original mock trial plays, interrupts, rules on evidence and reaches a verdict", async ({ page }) => {
-  test.setTimeout(360000);
+  test.setTimeout(720000);
+  const readMusic = await probeMusic(page);
   const errors: string[] = [], outside: string[] = [];
   page.on("pageerror", e => errors.push(e.message));
   page.on("response", r => { if (r.status() >= 400 && r.url().includes("/assets/")) errors.push(r.status() + " " + r.url()); });
@@ -36,7 +37,7 @@ test("the entire original mock trial plays, interrupts, rules on evidence and re
   await page.setViewportSize({width:1280,height:720}); await ready(page);
   await save(page, "01-title");
   // Normal CI accelerates typing through the same event runner. The optional
-  // real-time check verifies the intended 3–5-minute pacing at 24 cps.
+  // real-time check measures the expanded case at the default 24 cps.
   const realtime = process.env.COURTROOM_REALTIME === "1";
   if (!realtime) {
     await option(page,"Settings");
@@ -56,6 +57,9 @@ test("the entire original mock trial plays, interrupts, rules on evidence and re
     }));
     if (current.phase === "error") throw new Error("Script entered error state");
     if (current.phase === "ended") break;
+    if (current.event?.includes("DIALOGUE") && current.name) {
+      expect(current.perspective).toBe(current.name.toLowerCase());
+    }
     if (current.event?.includes("DIALOGUE") && current.text.length > 65) {
       const label = "perspective-" + current.perspective;
       if (!seen.has(label)) { seen.add(label); await save(page, "02-" + current.perspective); }
@@ -80,25 +84,128 @@ test("the entire original mock trial plays, interrupts, rules on evidence and re
   }
   const seconds = (Date.now() - started) / 1000;
   console.log("Trial playback:", seconds.toFixed(1), "seconds; captured", seen.size, "distinct scene/evidence states");
-  if (realtime) { expect(seconds).toBeGreaterThanOrEqual(175); expect(seconds).toBeLessThanOrEqual(310); }
+  if (realtime) { expect(seconds).toBeGreaterThan(300); expect(seconds).toBeLessThan(700); }
+  const score = await readMusic();
+  expect(score.tracks).toEqual(["trial-music", "logic-and-trick", "cross-examine", "suspense", "cornered", "logic-and-trick", "telling-the-truth"]);
+  expect(score.fades).toHaveLength(6);
+  for (const fade of score.fades) expect(fade).toBeCloseTo(.85, 1);
+  expect(score.musicalLoops).toBe(true);
   await expect(page.getByRole("heading", { name: "A communication failure" })).toBeVisible();
   await save(page, "07-verdict");
-  await expect(page.getByText("5 exhibits accepted")).toBeVisible();
-  await expect(page.getByText("2 claims rejected")).toBeVisible();
+  await expect(page.getByText("8 exhibits accepted")).toBeVisible();
+  await expect(page.getByText("3 claims rejected")).toBeVisible();
   expect([...seen].filter(s => s.startsWith("objection-")).length).toBe(3);
   expect(seen.has("gavel")).toBe(true);
-  for (const p of ["judge","phoenix","edgeworth","wide","evidence"]) expect(seen.has("perspective-" + p),p).toBe(true);
+  for (const p of actors) expect(seen.has("perspective-" + p),p).toBe(true);
   await option(page,"Dialogue history");
   const interrupted = page.locator(".court-history-item").filter({ hasText: "INTERRUPTED" });
-  await expect(interrupted).toHaveCount(2);
+  await expect(interrupted).toHaveCount(3);
   await save(page, "08-history");
   await page.getByRole("button", { name: "Close history" }).click();
   await page.getByRole("button", { name: "Review court record" }).click();
-  await expect(page.locator(".court-record-item .status-rejected")).toHaveCount(2);
-  await expect(page.locator(".court-record-item .status-accepted")).toHaveCount(5);
+  await expect(page.locator(".court-record-item .status-rejected")).toHaveCount(3);
+  await expect(page.locator(".court-record-item .status-accepted")).toHaveCount(8);
   await save(page, "09-record");
   expect(errors).toEqual([]); expect(outside).toEqual([]);
 });
+
+test("The Spare Key plays from the office to a message-only verdict and resets independently", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await ready(page);
+  await page.getByRole("link", { name: "Play The Spare Key" }).click();
+  await expect(page).toHaveURL(/\/courtroom\/the-spare-key$/);
+  await expect(page.getByRole("heading", { name: "The Spare Key" })).toBeVisible();
+  await page.getByRole("button", { name: "Office prologue" }).click();
+  await expect(app(page)).toHaveAttribute("data-perspective", "office");
+  await expect(page.getByTestId("dialogue-text")).toContainText("My client");
+  const seen = new Set<string>();
+  let capturedAdmission = false;
+  while (true) {
+    const scene = await app(page).evaluate(node => ({
+      phase: node.getAttribute("data-phase"),
+      message: node.querySelector(".court-evidence")?.getAttribute("data-evidence-id"),
+      speaker: node.querySelector(".court-nameplate")?.textContent,
+      complete: node.querySelector(".court-dialogue")?.getAttribute("data-complete") === "true",
+    }));
+    expect(scene.phase).not.toBe("error");
+    if (scene.phase === "ended") break;
+    if (scene.message) seen.add(scene.message);
+    if (!capturedAdmission && scene.message === "M09" && scene.speaker === "Phoenix" && scene.complete) {
+      await expect(page.getByRole("complementary", { name: "Presented evidence" })).toContainText("I figured once we were inside");
+      await save(page, "spare-key-admission");
+      capturedAdmission = true;
+    }
+    await page.keyboard.press("Space");
+    await page.waitForTimeout(100);
+  }
+  expect(capturedAdmission).toBe(true);
+  expect([...seen]).toEqual(["M01","M02","M03","M04","M05","M06","M07","M08","M09","M10"]);
+  await expect(page.getByRole("heading", { name: "Max was the asshole here" })).toBeVisible();
+  await expect(page.getByText("10 messages accepted")).toBeVisible();
+  await save(page, "spare-key-verdict");
+  await page.getByRole("button", { name: "Review court record" }).click();
+  const items = page.locator(".court-record-item");
+  await expect(items).toHaveCount(10);
+  await expect(items.locator(".status-accepted")).toHaveCount(10);
+  await expect(items.locator("b")).toHaveText(Array(10).fill(/^M\d\d · (Tess|Max)$/));
+  await page.getByRole("button", { name: "Close court record" }).click();
+  await page.getByRole("button", { name: "Restart trial" }).click();
+  await expect(page.getByTestId("dialogue-text")).toContainText("Tess and Max");
+  await option(page, "Court record");
+  await expect(items.locator(".status-unreviewed")).toHaveCount(10);
+  await page.getByRole("button", { name: "Close court record" }).click();
+  await option(page, "Return to title");
+  await page.getByRole("link", { name: "Play The Projector Promise" }).click();
+  await expect(page.getByRole("heading", { name: "The Projector Promise" })).toBeVisible();
+  await option(page, "Court record");
+  await expect(items.first()).toContainText("E01 · Morgan");
+  await expect(items.filter({ hasText: "M09" })).toHaveCount(0);
+});
+
+for (const scenario of [
+  { path: "/courtroom", thread: "Morgan & Riley", count: 5, first: "Can I have the projector back by six?", last: "I wish you'd told me earlier." },
+  { path: "/courtroom/the-spare-key", thread: "Tess & Max", count: 10, first: "Can you water the basil on Saturday?", last: "Please bring my key back tomorrow." },
+]) {
+  test("Original conversation pauses and restores the trial for " + scenario.thread, async ({ page }) => {
+    const readAudio = await probeMusic(page);
+    await page.goto(scenario.path);
+    await page.getByRole("button", { name: "Start trial", exact: true }).click();
+    const line = page.getByTestId("dialogue-text");
+    await expect(line).toHaveText(/\w/);
+    await expect.poll(async () => (await readAudio()).context).toBe("running");
+    await option(page, "Original conversation");
+    const dialog = page.getByRole("dialog", { name: "Original conversation" });
+    const messages = dialog.getByRole("listitem");
+    await expect(dialog.getByText(scenario.thread)).toBeVisible();
+    await expect(messages).toHaveCount(scenario.count);
+    await expect(messages.first()).toContainText(scenario.first);
+    await expect(messages.last()).toContainText(scenario.last);
+    await expect(app(page)).toHaveAttribute("data-phase", "paused");
+    await expect.poll(async () => (await readAudio()).context).toBe("suspended");
+    const step = await app(page).getAttribute("data-step");
+    const pausedLine = await line.textContent();
+    const audioTime = (await readAudio()).elapsed;
+    await page.keyboard.press("Space");
+    await messages.last().scrollIntoViewIfNeeded();
+    await page.waitForTimeout(350);
+    expect((await readAudio()).elapsed).toBe(audioTime);
+    expect(await line.textContent()).toBe(pausedLine);
+    if (scenario.count === 10) {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await save(page, "spare-key-original-conversation-mobile");
+    }
+    await page.keyboard.press("Escape");
+    await expect(dialog).not.toBeVisible();
+    await expect(app(page)).toHaveAttribute("data-phase", "playing");
+    expect(await app(page).getAttribute("data-step")).toBe(step);
+    await expect.poll(async () => (await readAudio()).context).toBe("running");
+    await expect.poll(() => line.textContent()).not.toBe(pausedLine);
+    await option(page, "Pause trial");
+    await option(page, "Original conversation");
+    await dialog.getByRole("button", { name: "Close original conversation" }).click();
+    await expect(app(page)).toHaveAttribute("data-phase", "paused");
+  });
+}
 
 test("pause, resume, keyboard skip, restart, fullscreen and proportional scaling", async ({ page }) => {
   await ready(page);
@@ -197,7 +304,10 @@ test("Web Audio dialogue blips start after interaction and stop on pause or skip
     Object.defineProperty(window,"__courtAudioProbe",{value:state});
     for (const prototype of [AudioBufferSourceNode.prototype, OscillatorNode.prototype]) {
       const start = prototype.start, stop = prototype.stop;
-      Object.defineProperty(prototype,"start",{value:function(this:AudioBufferSourceNode|OscillatorNode,...args: number[]){state.starts++; Reflect.apply(start,this,args);}});
+      Object.defineProperty(prototype,"start",{value:function(this:AudioBufferSourceNode|OscillatorNode,...args: number[]){
+        if(this instanceof OscillatorNode || (args[2]>0 && args[2]<=.045))state.starts++;
+        Reflect.apply(start,this,args);
+      }});
       Object.defineProperty(prototype,"stop",{value:function(this:AudioBufferSourceNode|OscillatorNode,...args: number[]){state.stops++; Reflect.apply(stop,this,args);}});
     }
   });
@@ -224,11 +334,13 @@ test("Web Audio dialogue blips start after interaction and stop on pause or skip
   const decoded = await page.evaluate(async files=>{
     const context = new AudioContext();
     try {
-      return await Promise.all(files.map(async file=>{
+      const results=[];
+      for(const file of files) {
         const response=await fetch("/assets/audio/"+file);
         const buffer=await context.decodeAudioData(await response.arrayBuffer());
-        return {file,duration:buffer.duration,channels:buffer.numberOfChannels};
-      }));
+        results.push({file,duration:buffer.duration,channels:buffer.numberOfChannels});
+      }
+      return results;
     } finally {await context.close();}
   },audioFiles);
   expect(decoded).toHaveLength(audioFiles.length);
@@ -236,30 +348,66 @@ test("Web Audio dialogue blips start after interaction and stop on pause or skip
   console.log("Decoded",decoded.length,"supplied sound assets, including music");
 });
 
-interface MusicReading { active:number; total:number; elapsed:number; duration:number; rms:number; master:number; music:number; context:string }
+interface MusicReading { active:number; peakLoops:number; total:number; elapsed:number; duration:number; rms:number; master:number; music:number; context:string; tracks:string[]; fades:number[]; musicalLoops:boolean; signalRms:number }
 async function probeMusic(page:Page){
   await page.addInitScript(()=>{
     const connections=new Map<AudioNode,AudioNode>();
-    const loops:Array<{node:AudioBufferSourceNode;started:number;stopped:boolean}>=[];
+    const bytes = new WeakMap<ArrayBuffer,string>(), names = new WeakMap<AudioBuffer,string>();
+    const arrayBuffer = Response.prototype.arrayBuffer, decode = AudioContext.prototype.decodeAudioData;
+    Response.prototype.arrayBuffer = async function() {
+      const result = await arrayBuffer.call(this);
+      bytes.set(result, this.url.split("/").at(-1)?.replace(/\.mp3$/, "") ?? "");
+      return result;
+    };
+    AudioContext.prototype.decodeAudioData = async function(data, success, failure) {
+      const result = await decode.call(this, data, success, failure);
+      names.set(result, bytes.get(data) ?? "");
+      return result;
+    };
+    const loops:Array<{node:AudioBufferSourceNode;started:number;stopped:boolean;stopAt?:number}>=[];
+    // The audio clock can retire a source before its main-thread ended listener runs.
+    const activeLoops = () => loops.filter(loop => !loop.stopped && loop.node.context.currentTime < (loop.stopAt ?? Infinity));
+    const fades:number[]=[];
+    let peakLoops=0;
+    let meter:AnalyserNode | undefined;
     const connect=AudioNode.prototype.connect, start=AudioBufferSourceNode.prototype.start, stop=AudioBufferSourceNode.prototype.stop;
     Object.defineProperty(AudioNode.prototype,"connect",{value:function(this:AudioNode,...args:unknown[]){
       if(args[0] instanceof AudioNode)connections.set(this,args[0]);return Reflect.apply(connect,this,args);
     }});
     Object.defineProperty(AudioBufferSourceNode.prototype,"start",{value:function(this:AudioBufferSourceNode,...args:number[]){
       const result=Reflect.apply(start,this,args);
-      if(this.loop){loops.push({node:this,started:this.context.currentTime,stopped:false});this.addEventListener("ended",()=>{const l=loops.find(e=>e.node===this);if(l)l.stopped=true;});}
+      if(this.loop){
+        loops.push({node:this,started:this.context.currentTime,stopped:false});
+        peakLoops=Math.max(peakLoops,activeLoops().length);
+        this.addEventListener("ended",()=>{const l=loops.find(e=>e.node===this);if(l)l.stopped=true;},{capture:true});
+        if (!meter) {
+          meter=this.context.createAnalyser();
+          const envelope=connections.get(this), bus=envelope && connections.get(envelope);
+          if(bus) Reflect.apply(connect,bus,[meter]);
+        }
+      }
       return result;
     }});
     Object.defineProperty(AudioBufferSourceNode.prototype,"stop",{value:function(this:AudioBufferSourceNode,...args:number[]){
-      const loop=loops.find(e=>e.node===this);if(loop)loop.stopped=true;return Reflect.apply(stop,this,args);
+      const loop=loops.find(e=>e.node===this);
+      const result = Reflect.apply(stop,this,args);
+      if(loop) {
+        loop.stopAt = args[0] ?? this.context.currentTime;
+        if(loop.stopAt > this.context.currentTime) fades.push(loop.stopAt-this.context.currentTime);
+      }
+      return result;
     }});
     Object.defineProperty(window,"__readTrialMusic",{value:()=>{
-      const active=loops.filter(e=>!e.stopped),entry=active.at(-1);
-      if(!entry)return {active:0,total:loops.length,elapsed:0,duration:0,rms:0,master:0,music:0,context:"none"};
-      const source=entry.node,bus=connections.get(source) as GainNode,master=connections.get(bus) as GainNode;
+      const active=activeLoops(),entry=active.at(-1);
+      const tracks=loops.map(l=>l.node.buffer ? names.get(l.node.buffer) : "");
+      const musicalLoops=loops.every(({node})=>node.loopStart>0 && node.loopEnd>node.loopStart+10 && node.loopEnd<(node.buffer?.duration??0)-2);
+      const pcm=new Float32Array(meter?.fftSize??0);meter?.getFloatTimeDomainData(pcm);
+      const signalRms=Math.sqrt(pcm.reduce((sum,value)=>sum+value*value,0)/Math.max(1,pcm.length));
+      if(!entry)return {active:0,total:loops.length,elapsed:0,duration:0,rms:0,master:0,music:0,context:"none",tracks};
+      const source=entry.node, envelope=connections.get(source) as GainNode, bus=connections.get(envelope) as GainNode,master=connections.get(bus) as GainNode;
       const samples=source.buffer?.getChannelData(0);let energy=0,n=0;
       if(samples)for(let i=0;i<samples.length;i+=256){energy+=samples[i]*samples[i];n++;}
-      return {active:active.length,total:loops.length,elapsed:source.context.currentTime-entry.started,duration:source.buffer?.duration??0,
+      return {active:active.length,peakLoops,total:loops.length,tracks,fades,musicalLoops,signalRms,elapsed:source.context.currentTime-entry.started,duration:source.buffer?.duration??0,
         rms:Math.sqrt(energy/Math.max(n,1)),master:master.gain.value,music:bus.gain.value,context:source.context.state};
     }});
   });
@@ -274,6 +422,7 @@ test("the supplied OST decodes, advances beneath dialogue, responds to volume/mu
   await expect.poll(async()=> (await read()).active,{timeout:10000}).toBe(1);
   await expect(page.getByTestId("dialogue-text")).toBeVisible();
   await expect.poll(async()=> (await read()).elapsed).toBeGreaterThan(.45);
+  await expect.poll(async()=> (await read()).signalRms).toBeGreaterThan(.001);
   const first=await read();expect(musicLoaded).toBe(true);expect(first.duration).toBeGreaterThan(10);expect(first.rms).toBeGreaterThan(.001);expect(first.context).toBe("running");expect(first.music).toBeCloseTo(.32,1);expect(first.master).toBeCloseTo(.75,1);
   await option(page,"Mute");await expect.poll(async()=> (await read()).master).toBeLessThan(.02);
   expect((await read()).active).toBe(1);await page.waitForTimeout(250);expect((await read()).elapsed).toBeGreaterThan(first.elapsed);
@@ -287,11 +436,11 @@ test("the supplied OST decodes, advances beneath dialogue, responds to volume/mu
   console.log("OST decoded and playing:",JSON.stringify(first));
 });
 
-test("office prologue starts the single OST loop only on entering court",async({page})=>{
+test("office overture crossfades into the trial OST on entering court",async({page})=>{
   const read=await probeMusic(page);await ready(page);
   await page.getByRole("button",{name:"Office prologue",exact:true}).click();
   await expect(app(page)).toHaveAttribute("data-perspective","office");await expect(page.getByTestId("dialogue-text")).toBeVisible();
-  expect((await read()).total).toBe(0);
+  await expect.poll(async()=> (await read()).tracks).toEqual(["beginning-overture"]);
   for(let i=0;i<30;i++){
     if(await app(page).getAttribute("data-perspective")!=="office")break;
     const arrow=page.getByRole("button",{name:"Skip dialogue"});
@@ -299,8 +448,24 @@ test("office prologue starts the single OST loop only on entering court",async({
     await page.waitForTimeout(100);
   }
   await expect(app(page)).toHaveAttribute("data-perspective","judge",{timeout:10000});await expect.poll(async()=> (await read()).active,{timeout:10000}).toBe(1);
-  await expect.poll(async()=> (await read()).elapsed).toBeGreaterThan(.3);expect((await read()).total).toBe(1);
+  await expect.poll(async()=> (await read()).tracks).toEqual(["beginning-overture","trial-music"]);
+  await expect.poll(async()=> (await read()).elapsed).toBeGreaterThan(1);
+  expect((await read()).active).toBe(1);
   await option(page,"Return to title");await expect.poll(async()=> (await read()).active).toBe(0);
+});
+
+test("switching music during a crossfade retires the old loop before admitting the next", async ({page}) => {
+  const read = await probeMusic(page);
+  await page.goto("/debug/assets");
+  await expect(page.getByRole("button",{name:"Play selected animation"})).toBeEnabled({timeout:30000});
+  const selector = page.getByLabel("Sound asset"), play = page.getByRole("button",{name:"Play sound",exact:true});
+  for (const [cue, name] of [["court","trial-music"], ["logic","logic-and-trick"], ["suspense","suspense"]]) {
+    await selector.selectOption(cue); await play.click();
+    await expect.poll(async ()=>(await read()).tracks.at(-1)).toBe(name);
+  }
+  await expect.poll(async ()=>(await read()).active).toBe(1);
+  expect((await read()).peakLoops).toBe(2);
+  expect((await read()).fades).toHaveLength(2);
 });
 
 test("the rendered dialogue uses the supplied Ace Attorney font and reserves line breaks before revealing text",async({page})=>{

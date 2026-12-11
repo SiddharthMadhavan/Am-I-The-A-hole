@@ -53,6 +53,19 @@ export const sounds = {
   "shock-2": asset("audio/shock-2.wav"), smack: asset("audio/smack.wav"), whoops: asset("audio/whoops.wav"), music: asset("audio/trial-music.mp3"),
 } as const;
 export type SoundId = keyof typeof sounds;
+export const scoreIds = ["court", "lobby", "logic", "suspense", "crossExamine", "cornered", "truth"] as const;
+export type ScoreId = typeof scoreIds[number];
+// Seconds in the supplied recordings. Each loop joins corresponding beats
+// in two performed repetitions, before the recorded fade to silence.
+export const scores: Record<ScoreId, { path: string; intro: number; loopStart: number; loopEnd: number }> = {
+  court: { path: sounds.music, intro: .58, loopStart: 25.155601, loopEnd: 73.156553 },
+  lobby: { path: asset("audio/beginning-overture.mp3"), intro: .58, loopStart: 9.478073, loopEnd: 43.078730 },
+  logic: { path: asset("audio/logic-and-trick.mp3"), intro: .58, loopStart: 8.894490, loopEnd: 78.711859 },
+  suspense: { path: asset("audio/suspense.mp3"), intro: .60, loopStart: 12.713991, loopEnd: 40.143515 },
+  crossExamine: { path: asset("audio/cross-examine.mp3"), intro: .58, loopStart: 25.217937, loopEnd: 57.219546 },
+  cornered: { path: asset("audio/cornered.mp3"), intro: .64, loopStart: 22.081519, loopEnd: 60.482268 },
+  truth: { path: asset("audio/telling-the-truth.mp3"), intro: .58, loopStart: 25.464626, loopEnd: 58.798277 },
+};
 export type Graphic = "objection" | "hold-it" | "take-that";
 export const assetReport = report;
 export const essentialImages = Array.from(new Set([

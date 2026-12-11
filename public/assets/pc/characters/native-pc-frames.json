@@ -179,8 +179,8 @@
     {
       "file": "attorney-a/coffee/001.webp",
       "source": "Phoenix",
-      "pose": "p-coffee-open",
-      "sha256": "2d4995e085d2b40168ca2b8a40cb8e6716ac0219072ade80d0d6e4042220595e"
+      "pose": "Registered PC mouth tile on attorney-a/coffee/000.webp",
+      "sha256": "6d8906e05a05e92b73b90820a4bf4eb929881c3972d214b72d8eeaceedee5a30"
     },
     {
       "file": "attorney-a/coffee/002.webp",
@@ -281,8 +281,8 @@
     {
       "file": "attorney-a/confident_talk/001.webp",
       "source": "Phoenix",
-      "pose": "previously verified PC atlas reconstruction",
-      "sha256": "a0db30cfbe9c640ddab4afa6f9a4a9390ac96363e9e2339a647ccdb092036d2c"
+      "pose": "Registered PC mouth tile on attorney-a/confident/000.webp",
+      "sha256": "8a7057728a387c482be55967b383a9737404f79a8ebd683beb6085df5431be2a"
     },
     {
       "file": "attorney-a/desk_slam/000.webp",
@@ -311,8 +311,8 @@
     {
       "file": "attorney-a/desk_talk/001.webp",
       "source": "Phoenix",
-      "pose": "previously verified PC atlas reconstruction",
-      "sha256": "ac1e1a580350537d7a664ec5d732cab686213dde916358310a0f77586ab9a2a3"
+      "pose": "Registered PC mouth tile on attorney-a/desk_talk/000.webp",
+      "sha256": "f515de210f9e9388fb7b6288c02e761201596645a9d30810d016e502ef07ca24"
     },
     {
       "file": "attorney-a/desk_talk/002.webp",
@@ -323,8 +323,8 @@
     {
       "file": "attorney-a/desk_talk/003.webp",
       "source": "Phoenix",
-      "pose": "previously verified PC atlas reconstruction",
-      "sha256": "ac1e1a580350537d7a664ec5d732cab686213dde916358310a0f77586ab9a2a3"
+      "pose": "Registered PC mouth tile on attorney-a/desk_talk/000.webp",
+      "sha256": "f515de210f9e9388fb7b6288c02e761201596645a9d30810d016e502ef07ca24"
     },
     {
       "file": "attorney-a/desk_talk/004.webp",
@@ -335,8 +335,8 @@
     {
       "file": "attorney-a/embarrassed/000.webp",
       "source": "Phoenix",
-      "pose": "p-emb-grin",
-      "sha256": "c3bb5310b268a13138d08b1f359ea184d8fbba9e1e1483a3d1aeb99b4c2371c1"
+      "pose": "Registered PC mouth tile on attorney-a/embarrassed/001.webp",
+      "sha256": "3e4fda6c214d3c331e23756ca25d4cc83ef366db0e0b6717782d66177cc78602"
     },
     {
       "file": "attorney-a/embarrassed/001.webp",
@@ -353,8 +353,8 @@
     {
       "file": "attorney-a/embarrassed/003.webp",
       "source": "Phoenix",
-      "pose": "p-emb-grin",
-      "sha256": "c3bb5310b268a13138d08b1f359ea184d8fbba9e1e1483a3d1aeb99b4c2371c1"
+      "pose": "Registered PC mouth tile on attorney-a/embarrassed/001.webp",
+      "sha256": "3e4fda6c214d3c331e23756ca25d4cc83ef366db0e0b6717782d66177cc78602"
     },
     {
       "file": "attorney-a/embarrassed/004.webp",
@@ -365,20 +365,20 @@
     {
       "file": "attorney-a/embarrassed_talk/001.webp",
       "source": "Phoenix",
-      "pose": "p-emb-open",
-      "sha256": "3bd48b230937188ff85540f77f31393c53d4a3d619d638c7b07e475d6f034a0e"
+      "pose": "Registered PC mouth tile on attorney-a/embarrassed/001.webp",
+      "sha256": "b404e954dc3e2456627ac2e7cb1d3cde0faa2bdaca2fc1343bebe3cf54c94efe"
     },
     {
       "file": "attorney-a/embarrassed_talk/002.webp",
       "source": "Phoenix",
-      "pose": "p-emb-grin",
-      "sha256": "c3bb5310b268a13138d08b1f359ea184d8fbba9e1e1483a3d1aeb99b4c2371c1"
+      "pose": "Registered PC mouth tile on attorney-a/embarrassed/001.webp",
+      "sha256": "3e4fda6c214d3c331e23756ca25d4cc83ef366db0e0b6717782d66177cc78602"
     },
     {
       "file": "attorney-a/embarrassed_talk/003.webp",
       "source": "Phoenix",
-      "pose": "p-emb-open",
-      "sha256": "3bd48b230937188ff85540f77f31393c53d4a3d619d638c7b07e475d6f034a0e"
+      "pose": "Registered PC mouth tile on attorney-a/embarrassed/001.webp",
+      "sha256": "b404e954dc3e2456627ac2e7cb1d3cde0faa2bdaca2fc1343bebe3cf54c94efe"
     },
     {
       "file": "attorney-a/evidence/000.webp",
@@ -407,8 +407,8 @@
     {
       "file": "attorney-a/evidence_talk/000.webp",
       "source": "Phoenix",
-      "pose": "previously verified PC atlas reconstruction",
-      "sha256": "277c72fbe7c913abccaca9243cc28e6c40a416275c42f71e9da82712be3f3130"
+      "pose": "Registered PC mouth tile on attorney-a/evidence/001.webp",
+      "sha256": "fcf614e66fbf7cc672d2ce4f42584f5a091408051b84f6142061aae3b28ac9e8"
     },
     {
       "file": "attorney-a/evidence_talk/001.webp",
@@ -527,8 +527,8 @@
     {
       "file": "attorney-a/nervous/003.webp",
       "source": "Phoenix",
-      "pose": "p-nervous-tight",
-      "sha256": "65e39a6e71428541b46590660d9e29f2a02b172b106a163bff4b5705d2a0b0ec"
+      "pose": "Registered PC mouth tile on attorney-a/nervous/002.webp",
+      "sha256": "cdb3a4532b48407de625b3d755a1195294e6cc25fe8d59a2a3262d335be16f9f"
     },
     {
       "file": "attorney-a/nervous/004.webp",
@@ -557,14 +557,14 @@
     {
       "file": "attorney-a/objection/002.webp",
       "source": "Phoenix",
-      "pose": "previously verified PC atlas reconstruction",
-      "sha256": "fa2fddc2423b54c3a80c25122af2e30f08a9175f197a76629e03db17be853909"
+      "pose": "Registered PC mouth tile on attorney-a/objection/001.webp",
+      "sha256": "e5b379ab7d6621c530b92aa8a7f7a477363d125ae88f7212553fe168a6276ba8"
     },
     {
       "file": "attorney-a/objection/003.webp",
       "source": "Phoenix",
-      "pose": "previously verified PC atlas reconstruction",
-      "sha256": "3e37e4377c36a810f7679d8cdfc788ecdfc9a71812fef30410be3c2ab1ea8d6d"
+      "pose": "Registered PC mouth tile on attorney-a/objection/001.webp",
+      "sha256": "e165ba3c94145a5656151b2a0899abccc04800ddc3cf726e095ae6e1cc663191"
     },
     {
       "file": "attorney-a/point_idle/001.webp",
@@ -575,26 +575,26 @@
     {
       "file": "attorney-a/point_talk/002.webp",
       "source": "Phoenix",
-      "pose": "previously verified PC atlas reconstruction",
-      "sha256": "fa2fddc2423b54c3a80c25122af2e30f08a9175f197a76629e03db17be853909"
+      "pose": "Registered PC mouth tile on attorney-a/objection/001.webp",
+      "sha256": "e5b379ab7d6621c530b92aa8a7f7a477363d125ae88f7212553fe168a6276ba8"
     },
     {
       "file": "attorney-a/point_talk/003.webp",
       "source": "Phoenix",
-      "pose": "previously verified PC atlas reconstruction",
-      "sha256": "3e37e4377c36a810f7679d8cdfc788ecdfc9a71812fef30410be3c2ab1ea8d6d"
+      "pose": "Registered PC mouth tile on attorney-a/objection/001.webp",
+      "sha256": "e165ba3c94145a5656151b2a0899abccc04800ddc3cf726e095ae6e1cc663191"
     },
     {
       "file": "attorney-a/shocked/000.webp",
       "source": "Phoenix",
-      "pose": "p-nervous-open",
-      "sha256": "e690eb314dd7e0d6ae34b211eb971742fe71535ddf295610f58b0b9857913c38"
+      "pose": "Registered PC mouth tile on attorney-a/nervous/002.webp",
+      "sha256": "cdb3a4532b48407de625b3d755a1195294e6cc25fe8d59a2a3262d335be16f9f"
     },
     {
       "file": "attorney-a/shocked/001.webp",
       "source": "Phoenix",
-      "pose": "p-nervous-open",
-      "sha256": "e690eb314dd7e0d6ae34b211eb971742fe71535ddf295610f58b0b9857913c38"
+      "pose": "Registered PC mouth tile on attorney-a/nervous/002.webp",
+      "sha256": "cdb3a4532b48407de625b3d755a1195294e6cc25fe8d59a2a3262d335be16f9f"
     },
     {
       "file": "attorney-a/shocked/002.webp",
@@ -605,14 +605,14 @@
     {
       "file": "attorney-a/talking/001.webp",
       "source": "Phoenix",
-      "pose": "previously verified PC atlas reconstruction",
-      "sha256": "09002d9e1616bfe4f2b8c754bb3939e2013eda49cb7738e655dedb5b58f1a630"
+      "pose": "Registered PC mouth tile on attorney-a/idle/000.webp",
+      "sha256": "c3eb980b79fd4066086a4672bff6df83e40ec88110ba323d3558ee1c52a2a730"
     },
     {
       "file": "attorney-a/talking/002.webp",
       "source": "Phoenix",
-      "pose": "previously verified PC atlas reconstruction",
-      "sha256": "87a88488f35c13bda5f5a9f859c658eb97d6733af9f5d5ff6e41c3d150dde1b5"
+      "pose": "Registered PC mouth tile on attorney-a/idle/000.webp",
+      "sha256": "3a91087b187a70235aaea86f2c67ac20fc56209ec2f1c51b302f32f4804d0973"
     },
     {
       "file": "attorney-a/thinking/000.webp",
@@ -641,8 +641,8 @@
     {
       "file": "attorney-a/thinking_talk/001.webp",
       "source": "Phoenix",
-      "pose": "p-think-small",
-      "sha256": "152fe6be2778debf1f932ff8477dcb4ba6a2b342ac243167d0a81b22def2bb87"
+      "pose": "Registered PC mouth tile on attorney-a/thinking/000.webp",
+      "sha256": "561852a35db7839b8ca8b99ce42582cabb1210ac30128fb628b921a14e206f20"
     },
     {
       "file": "attorney-a/thinking_talk/002.webp",
@@ -653,8 +653,8 @@
     {
       "file": "attorney-a/thinking_talk/003.webp",
       "source": "Phoenix",
-      "pose": "p-think-small",
-      "sha256": "152fe6be2778debf1f932ff8477dcb4ba6a2b342ac243167d0a81b22def2bb87"
+      "pose": "Registered PC mouth tile on attorney-a/thinking/000.webp",
+      "sha256": "561852a35db7839b8ca8b99ce42582cabb1210ac30128fb628b921a14e206f20"
     },
     {
       "file": "attorney-a/thinking_talk/004.webp",
@@ -665,8 +665,8 @@
     {
       "file": "attorney-a/thinking_talk/005.webp",
       "source": "Phoenix",
-      "pose": "p-think-small",
-      "sha256": "152fe6be2778debf1f932ff8477dcb4ba6a2b342ac243167d0a81b22def2bb87"
+      "pose": "Registered PC mouth tile on attorney-a/thinking/000.webp",
+      "sha256": "f6503f847cc46f35729dfb84219678019bebf7d9981c90956a9a69ea6f606d66"
     },
     {
       "file": "attorney-b/concede/000.webp",
@@ -707,20 +707,20 @@
     {
       "file": "attorney-b/confident_talk/001.webp",
       "source": "Edgeworth",
-      "pose": "previously verified PC atlas reconstruction",
-      "sha256": "5323fb31172fa21e845c9492b23b9eab0e6ce27d643bad36b44a0212742402e6"
+      "pose": "Registered PC mouth tile on attorney-b/confident/000.webp",
+      "sha256": "2100ba52b199e6ed8c7f828e54abfab50068083498f1bc6af0c45c1c6d62aad6"
     },
     {
       "file": "attorney-b/confident_talk/002.webp",
       "source": "Edgeworth",
-      "pose": "previously verified PC atlas reconstruction",
-      "sha256": "63aa9fca14abdf8be5b13d455792dfdf0cbdd9985c30b3b72cb73989b32b3759"
+      "pose": "Registered PC mouth tile on attorney-b/confident/000.webp",
+      "sha256": "4784d9a746ab5f691b0ffcf6e8becb73144b1d90b86d98ad869a28f6aab1c0d8"
     },
     {
       "file": "attorney-b/confident_talk/003.webp",
       "source": "Edgeworth",
-      "pose": "previously verified PC atlas reconstruction",
-      "sha256": "5323fb31172fa21e845c9492b23b9eab0e6ce27d643bad36b44a0212742402e6"
+      "pose": "Registered PC mouth tile on attorney-b/confident/000.webp",
+      "sha256": "2100ba52b199e6ed8c7f828e54abfab50068083498f1bc6af0c45c1c6d62aad6"
     },
     {
       "file": "attorney-b/desk_slam/000.webp",
@@ -749,8 +749,8 @@
     {
       "file": "attorney-b/desk_talk/001.webp",
       "source": "Edgeworth",
-      "pose": "e-desk-open",
-      "sha256": "52e0ce1de435f0611832f8cdaa105a73f483d2ec19820f9e75328c1cacabef25"
+      "pose": "Registered PC mouth tile on attorney-b/desk_talk/000.webp",
+      "sha256": "5a64d5faf70ca39f9430fa8cfab24b9286053bc3326b1ca3d2c8f1604bc14cd8"
     },
     {
       "file": "attorney-b/desk_talk/002.webp",
@@ -761,8 +761,8 @@
     {
       "file": "attorney-b/desk_talk/003.webp",
       "source": "Edgeworth",
-      "pose": "e-desk-open",
-      "sha256": "52e0ce1de435f0611832f8cdaa105a73f483d2ec19820f9e75328c1cacabef25"
+      "pose": "Registered PC mouth tile on attorney-b/desk_talk/000.webp",
+      "sha256": "5a64d5faf70ca39f9430fa8cfab24b9286053bc3326b1ca3d2c8f1604bc14cd8"
     },
     {
       "file": "attorney-b/desk_talk/004.webp",
@@ -779,8 +779,8 @@
     {
       "file": "attorney-b/evidence/001.webp",
       "source": "Edgeworth",
-      "pose": "e-evidence-open",
-      "sha256": "58ca3e40981eb55c2cee4c89eb4c2f3371b3507ec976730c7f8118497f73fceb"
+      "pose": "Registered PC mouth tile on attorney-b/evidence/000.webp",
+      "sha256": "b6d7fa02d5589664786113b787351a60e88651323afee55538c6604a682bd6d8"
     },
     {
       "file": "attorney-b/evidence_talk/002.webp",
@@ -797,14 +797,14 @@
     {
       "file": "attorney-b/idle/001.webp",
       "source": "Edgeworth",
-      "pose": "previously verified PC atlas reconstruction",
-      "sha256": "25d7c1077bdba792854b145eb0a78a16cbf92de7d2243d5fe987ce61e9cf5de0"
+      "pose": "Registered PC mouth tile on attorney-b/idle/000.webp",
+      "sha256": "9b41f5339738214d2332726460e528567d59f53dc109eb980c236ee9a3724440"
     },
     {
       "file": "attorney-b/idle/002.webp",
       "source": "Edgeworth",
-      "pose": "previously verified PC atlas reconstruction",
-      "sha256": "0f5899a87e2e68b7c062af0151fa6608ada706e2b016e4e3db0d06d86bdad18e"
+      "pose": "Registered PC mouth tile on attorney-b/idle/000.webp",
+      "sha256": "520184eb1a4b524ffb1f6a7488606eeeab0e6f45d112f22adda02cde33893342"
     },
     {
       "file": "attorney-b/idle/003.webp",
@@ -851,20 +851,20 @@
     {
       "file": "attorney-b/point_talk/001.webp",
       "source": "Edgeworth",
-      "pose": "previously verified PC atlas reconstruction",
-      "sha256": "0ede74a84103f425c3f5107d7e1ed66c5ff391e11f31a8ed7e1bfaacdbce085b"
+      "pose": "Registered PC mouth tile on attorney-b/objection/001.webp",
+      "sha256": "b39099bab08fd864efc3ef7d5674f8204014674650a71284f878d136bf7ca88c"
     },
     {
       "file": "attorney-b/point_talk/002.webp",
       "source": "Edgeworth",
-      "pose": "previously verified PC atlas reconstruction",
-      "sha256": "85e8dc11d60bc2e6bf5dcfc803e63c8783cff583a8cee4a7e820cb93a11ba5c0"
+      "pose": "Registered PC mouth tile on attorney-b/objection/001.webp",
+      "sha256": "753c3a65cb29e0b916166c0fdce62492f7042bb4a077e39c4bda92248175dd5e"
     },
     {
       "file": "attorney-b/point_talk/003.webp",
       "source": "Edgeworth",
-      "pose": "previously verified PC atlas reconstruction",
-      "sha256": "0ede74a84103f425c3f5107d7e1ed66c5ff391e11f31a8ed7e1bfaacdbce085b"
+      "pose": "Registered PC mouth tile on attorney-b/objection/001.webp",
+      "sha256": "b39099bab08fd864efc3ef7d5674f8204014674650a71284f878d136bf7ca88c"
     },
     {
       "file": "attorney-b/shocked/000.webp",
@@ -911,20 +911,20 @@
     {
       "file": "attorney-b/thinking_talk/001.webp",
       "source": "Edgeworth",
-      "pose": "e-thinking-open",
-      "sha256": "e7f40f983059e5c0ab995ac301859491340f55386d126543fd5a821c41686b08"
+      "pose": "Registered PC mouth tile on attorney-b/thinking/000.webp",
+      "sha256": "c2b18bc68ad52e4cfbbb0aa81752580771561443a9dc0762463efd15857dd8ea"
     },
     {
       "file": "attorney-b/thinking_talk/002.webp",
       "source": "Edgeworth",
-      "pose": "e-thinking-small",
-      "sha256": "27f9927561e6741ced55b3bab2c18f7ca9fb291893ea5a310de280506bd25995"
+      "pose": "Registered PC mouth tile on attorney-b/thinking/000.webp",
+      "sha256": "b2d9c10431875b4f08ababde5308a91c7277a99b405775a71f7e5b1b9de86258"
     },
     {
       "file": "attorney-b/thinking_talk/003.webp",
       "source": "Edgeworth",
-      "pose": "e-thinking-open",
-      "sha256": "e7f40f983059e5c0ab995ac301859491340f55386d126543fd5a821c41686b08"
+      "pose": "Registered PC mouth tile on attorney-b/thinking/000.webp",
+      "sha256": "c2b18bc68ad52e4cfbbb0aa81752580771561443a9dc0762463efd15857dd8ea"
     },
     {
       "file": "attorney-b/thinking_talk/004.webp",
@@ -935,8 +935,8 @@
     {
       "file": "attorney-b/thinking_talk/005.webp",
       "source": "Edgeworth",
-      "pose": "e-thinking-small",
-      "sha256": "27f9927561e6741ced55b3bab2c18f7ca9fb291893ea5a310de280506bd25995"
+      "pose": "Registered PC mouth tile on attorney-b/thinking/000.webp",
+      "sha256": "b2d9c10431875b4f08ababde5308a91c7277a99b405775a71f7e5b1b9de86258"
     },
     {
       "file": "judge/frames/r01_c02.webp",

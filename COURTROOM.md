@@ -1,6 +1,6 @@
 # Standalone courtroom prototype
 
-**The Projector Promise — Morgan v. Riley** is a fictional, fully scripted mock case. Its interface and dialogue are original. The visual and audio resources are the authorized assets supplied in `assets/`; the original game art is credited to Capcom (and the supplied sprite extraction credits are preserved in `assets/courtroom-complete-hd/README.md`). No AI or OCR is used in the courtroom.
+Two fictional cases run on the same scripted courtroom engine. The visual and audio resources are the authorized assets supplied in `assets/`. The original game art is credited to Capcom, with sprite extraction credits in `assets/courtroom-complete-hd/README.md`.
 
 ## Launch
 
@@ -11,20 +11,37 @@ npm run dev
 
 | Route | Purpose |
 | --- | --- |
-| `/courtroom` | Start the trial at the judge's bench, or include the optional office prologue. |
+| `/courtroom` | **The Projector Promise** follows Morgan and Riley's dispute over a missed return. |
+| `/courtroom/the-spare-key` | **The Spare Key** follows Tess and Max's dispute over a birthday dinner. The entire record consists of their ten texts. |
 | `/debug/assets` | Inspect every character clip, frame, camera, bench, sound, dialogue, objection, and placement. |
 | `/debug/office` | Preview the office, position a character and test scene fades. |
 | `/` | Existing, independent evidence extraction application (unchanged). |
 
-The first three routes are static Next.js pages with client-side rendering engines. They work with **no API key, database or network service** beyond serving the local application and its static assets. No interactions in the trial access screenshots, OCR output or the evidence extraction API.
+The courtroom and debug routes are static Next.js pages. The browser loads the scripts, evidence and audiovisual assets locally. Each trial has its own office prologue and court record. You can switch cases at the title or after the verdict.
 
 ## Playing the trial
 
-Click **Start trial**. The active stage contains the original supplied PC textures, a blue short-name plate, serif typewriter dialogue and the advance chevron; no persistent case header or progress strip covers the artwork. Dialogue auto-advances by default at 24 characters per second, including punctuation pauses and a short reading hold. Click the stage, press Space/Enter, or use the chevron to complete a page instantly; advance again to go to the next page/line. Open **Options** (or press Escape) for pause/resume, restart, playback, court record, dialogue history, mute, settings, fullscreen and return to title. Opening a drawer temporarily pauses active proceedings.
+Click **Start trial**. Dialogue uses the supplied Ace Attorney font and auto-advances at 24 characters per second with punctuation pauses and a reading hold. Click the stage, press Space or Enter, or use the chevron to complete a page. Advance again to turn the page. **Options** (Escape) contains playback controls, the court record, dialogue history, mute and settings. Opening a drawer pauses active proceedings.
 
-The record contains five fictional messages and two explicitly labeled disputed interpretations. The script presents and highlights individual exhibits, challenges interpretations, accepts the actual messages, rejects unsupported claims, and produces a reasoned fictional verdict. The judge intervenes at relevant evidence disputes rather than after every exchange.
+Choose **Options → Original conversation** to read both participants' complete text thread in timestamp order. The trial and soundtrack pause while you read. Close the conversation or press Escape to return to the same moment. A trial you paused manually stays paused.
 
-Audio initializes only after an interaction. The supplied dialogue blip has a different playback rate and interval for each speaker; a short synthesized electronic tone is the fallback. The supplied OST, `public/assets/audio/trial-music.mp3`, is enabled by default and loops once beneath dialogue in court. It begins only after interaction (on Start trial, or when the office prologue enters court). Master, dialogue, effects, and music gain controls are independent. Muting changes the master gain, rather than restarting the track. The original silence was caused by the music preference defaulting off and reset/scene transitions not explicitly requesting the track. Scene intent is now separate from preference; a generation guard prevents stale decode completions from stacking loops on restart. Returning to the title or leaving the route stops the source.
+**The Projector Promise** takes about **5 minutes 46 seconds** with default autoplay, excluding its optional office prologue. Five chat messages establish the return-time dispute. A hold slip, dispatch book and fault tag introduce a second question about a backup projector. Both attorneys can interrupt, and each of the three disputed interpretations receives a ruling.
+
+In **The Spare Key**, Tess authorizes Max to water her basil. On Saturday he texts from her home during a birthday dinner. Phoenix and Edgeworth examine what Tess allowed after the guests arrived and why Max expected her to let them stay. Default autoplay takes about **2 minutes 50 seconds** from the opening at the judge's bench. The judge cites the message IDs that support the ruling. Restarting restores that case's messages to their initial status.
+
+The Start or Office button unlocks audio. The same voiced text beat selects the mouth frame and starts the speaker's blip. Between beats the mouth closes on the registered body. Skipping or interrupting a page settles the pose immediately. In the asset playground, **Play dialogue** exercises the selected speaking pose.
+
+| Scene or action | Local score |
+| --- | --- |
+| Office prologue | Courtroom Lobby ~ Beginning Overture |
+| Court enters session | Original trial music |
+| Reading the messages or reconstructing the timeline | Logic and Trick |
+| Edgeworth's first cross-examination | Pressing Pursuit ~ Cross-Examine |
+| The backup reservation appears | Suspense |
+| Phoenix challenges the equipment number | Pressing Pursuit ~ Cornered |
+| The court weighs the evidence and gives its verdict | Telling the Truth 2001 |
+
+Add a cue with `{ type: "SET_MUSIC", payload: { cue: "suspense" } }`. The score registry specifies the file, first audible attack and loop boundaries in seconds. The boundaries join matching beats across repeated passages in each supplied recording, before its captured fade-out. The runtime can decode the upcoming cue during dialogue. The old cue stays active until the new one is ready, then the two gain envelopes crossfade over 850 ms. Pause suspends the audio clock. Mute, music volume, restart and route cleanup act on the complete mix.
 
 ## Engine architecture
 
@@ -42,6 +59,8 @@ The rendering flow is: **validated script → event runner → scene/camera/spri
 | `lib/courtroom/events.ts` | Zod-validated discriminated event payloads, evidence record and sequential/parallel script contract. |
 | `lib/courtroom/runtime.ts` | Shared state, cancellable event executor, playback settings, evidence rulings, objection sequencing and completion callback. |
 | `lib/courtroom/mock-trial.ts` | Original case, fictional evidence, optional office prologue and scripted proceedings. |
+| `lib/courtroom/spare-key.ts` | Original Tess–Max text thread, office prologue and trial. |
+| `lib/courtroom/cases.ts` | Maps each playable case to its script, prologue, and initial court record. Both scripts use the event helpers in `script-cues.ts`. |
 | `components/courtroom/` | Thin React stage and playback controls; dialogue/evidence are DOM overlays. Debug routes use the same engines. |
 
 The stage is always **1280 × 720** internally. A ResizeObserver proportionally scales the whole stage and letterboxes at other aspect ratios. Cropped PC sprites retain a 768 × 480 logical registered canvas (equivalent to the previous 384 × 240 playfield), with source origins and optional density in `origins.json`. Each is drawn at a character-specific anchor and uniform scale; the 2× density of selected native crops does not change their on-screen proportions. Desk poses have a fixed pose-level hand-contact offset, not per-frame automatic cropping. The dedicated Phoenix face clip is deliberately framed as a close-up. Panoramic shots render the supplied wall as a continuous world with the attorneys and their benches at fixed world positions; judge, office and evidence shots use separate background layers. Crossfades use an offscreen snapshot. React never advances a frame timer or re-renders the Canvas per animation frame.
@@ -50,7 +69,7 @@ The stage is always **1280 × 720** internally. A ResizeObserver proportionally 
 
 The runtime uses **51 clips / 200 frame references / 150 distinct transparent WebP files**. All 150 character assets are reconstructed exclusively from the supplied original PC character atlases (Phoenix Wright, Miles Edgeworth and the **grey-bearded** judge). This revision replaced the remaining 90 legacy-derived files and kept the 60 previously verified native crops. No mobile/legacy character image contributes pixels to the runtime. The historical asset directories and original PC-update guides remain unchanged.
 
-The rebuilt sprites retain the original per-frame durations, clip order, loop flags and logical 768 × 480 registration. Source assemblies use actual atlas heads, facial overlays, sleeves, hands, hair, cups, evidence paper and robe tiles. Frame hashes and the three source-atlas hashes are recorded in `characters/native-pc-frames.json`. Verified source-derived frames retain a 2× density, independently of their logical registered size. Where a complete source assembly was not verified, the nearest authentic PC pose replaces the original guide interval (see the explicit substitution list below).
+The manifest retains the original per-frame durations, clip order, loop flags and logical 768 × 480 registration for gesture playback. During dialogue, the player selects the registered mouth shapes for the current body on voiced text beats. The native atlas rectangles and their destinations are recorded in `scripts/register-dialogue-frames.mjs`. Each corrected variant shares its closed pose's origin and scale. Frame and source hashes are in `characters/native-pc-frames.json`.
 
 The browser-ready assets live in:
 
@@ -90,7 +109,7 @@ The complete machine-readable list is [pose-substitutions.json](public/assets/pc
 | Actor / motion | Nearest verified PC pose |
 | --- | --- |
 | Phoenix desk / paper talking | Actual planted-hands and vertical-paper speaking poses; verified native hand motion used in desk/evidence action clips. |
-| Phoenix thinking | Actual finger-at-chin pose and small-mouth tile; neutral holds replace unverified blink or large-mouth intervals. |
+| Phoenix thinking | The finger stays on the chin; the PC teeth and parted-lip tiles provide the speaking frames. The neutral pose covers the unverified blink. |
 | Phoenix conceding | Actual downcast standing pose instead of isolated bowed-head transitions. |
 | Phoenix embarrassed | Actual hand-behind-head neutral, grin and speaking variants. |
 | Phoenix coffee drinking | Actual mug-held pose instead of the incomplete drinking torso transition. |
@@ -153,7 +172,7 @@ npx playwright install chromium
 npm run test:e2e -- tests/e2e/courtroom.spec.ts
 ```
 
-The browser suite launches the production build on port 3100. It validates every manifest clip through the playground, frame-stepping, scene changes, interruption/rulings/verdict, restart/pause, keyboard advance, effect controls, letterboxing, fullscreen, and the office route. It checks actual Web Audio blip playback/skip synchronization, MP3 decoding and nonzero sample energy, a running AudioContext clock under dialogue, mute/unmute, volume, restart and office entry, and the locally rendered supplied Ace Attorney font and fixed line ranges. It records visual checkpoints in `test-results/courtroom/`; selected final captures are in [artifacts/courtroom-pc/rebuilt](artifacts/courtroom-pc/rebuilt/). The latest unit suite verifies all 150 file hashes and source registrations in addition to the event tests. Chrome confirmed the actual custom font family Ace Attorney and PostScript name Ace-Attorney, and decode the OST at 115.009 seconds with nonzero PCM samples and a continuously advancing playback clock. The headless environment does not provide physical speaker monitoring. The accelerated walkthrough covers the entire scripted event sequence. The prior default-speed walkthrough reached the verdict in about **3 minutes 59 seconds**. For default-speed real-time playback on Windows:
+The browser suite launches the production build on port 3100 and plays both cases through their verdicts. It checks speaker framing during dialogue, every manifest clip in the asset playground, interruption history, evidence rulings, case switching, restart, pause, fullscreen, office entry and mobile letterboxing. Web Audio probes identify each decoded track actually started, measure the live music bus, and check loop settings, crossfade timing, mute and volume. Headless verification covers the digital audio signal. Physical speaker output requires local listening. Selected screenshots are in [dialogue-review](artifacts/courtroom-pc/dialogue-review/). To run the full default-speed walkthrough on Windows, use the following settings.
 
 ```powershell
 $env:PLAYWRIGHT_CHANNEL = "chrome" # optionally use installed Chrome

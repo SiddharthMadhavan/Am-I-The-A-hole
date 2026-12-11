@@ -4,9 +4,9 @@ import { Camera, type Perspective } from "./camera";
 import { FrameClock, abortError } from "./clock";
 import { DialogueEngine, type DialogueView, type HistoryEntry } from "./dialogue";
 import { TrialScriptSchema, type CourtEvent, type Evidence, type ScriptStepInput } from "./events";
-import { fictionalEvidence, mockTrial, officePrologue } from "./mock-trial";
+import { freshEvidence, trialCases, type CaseId } from "./cases";
 import { SceneManager, type DebugPlacement } from "./scene";
-import { restingPose, SpritePlayer } from "./sprite";
+import { SpritePlayer } from "./sprite";
 
 export type Phase = "loading" | "ready" | "playing" | "paused" | "ended" | "error";
 export interface CourtState {
@@ -15,8 +15,8 @@ export interface CourtState {
   perspective: Perspective; step: number; steps: number; event: string; dramatic: boolean;
   speed: number; autoplay: boolean; audio: AudioSettings; verdict: { title: string; summary: string } | null; warnings: string[];
 }
-export function initialCourtState(perspective: Perspective = "judge"): CourtState {
-  return { phase: "loading", progress: 0, loaded: 0, total: essentialImages.length, dialogue: null, history: [], evidence: fictionalEvidence.map(e => ({ ...e })), shownEvidence: null,
+export function initialCourtState(perspective: Perspective = "judge", caseId: CaseId = "projector"): CourtState {
+  return { phase: "loading", progress: 0, loaded: 0, total: essentialImages.length, dialogue: null, history: [], evidence: freshEvidence(caseId), shownEvidence: null,
     perspective, step: 0, steps: 0, event: "", dramatic: false, speed: 24, autoplay: true, audio: { ...defaultAudio }, verdict: null, warnings: [] };
 }
 export class CourtRuntime {
@@ -35,8 +35,8 @@ export class CourtRuntime {
   private ready = false;
   private started = false;
   private courtroomMusic = false;
-  constructor(canvas: HTMLCanvasElement, initial: Perspective = "judge") {
-    this.state = initialCourtState(initial);
+  constructor(canvas: HTMLCanvasElement, initial: Perspective = "judge", private readonly caseId: CaseId = "projector") {
+    this.state = initialCourtState(initial, caseId);
     this.sprites = Object.fromEntries(actors.map(actor => [actor, new SpritePlayer(actor, animations[actor], warning => this.warn(warning))])) as Record<Actor, SpritePlayer>;
     this.camera.cut(initial);
     this.scene = new SceneManager(canvas, this.images, this.camera, this.sprites);
@@ -45,8 +45,11 @@ export class CourtRuntime {
     this.dialogue = new DialogueEngine({
       view: view => this.patch({ dialogue: view }),
       talking: (speaker, pose) => this.talk(speaker, pose),
-      resting: (speaker, pose, talkPose) => this.rest(speaker, pose, talkPose),
-      blip: speaker => this.audio.blip(speaker),
+      resting: (speaker, pose) => this.rest(speaker, pose),
+      blip: speaker => {
+        if (speaker !== "narrator") this.sprites[speaker].pulseSpeech();
+        this.audio.blip(speaker);
+      },
       history: entry => this.patch({ history: [...this.state.history, entry] }),
     }, measurement ? value => measurement.measureText(value).width : undefined);
     this.clock.subscribe(dt => {
@@ -85,23 +88,24 @@ export class CourtRuntime {
   }
   private talk(speaker: Speaker, pose?: string) {
     if (speaker === "narrator") return;
-    void this.sprites[speaker].play(pose ?? "talking");
+    this.sprites[speaker].beginSpeech(pose);
   }
-  private rest(speaker: Speaker, pose?: string, talkPose?: string) {
+  private rest(speaker: Speaker, pose?: string) {
     this.audio.stopBlips();
-    if (speaker !== "narrator") void this.sprites[speaker].play(pose ?? restingPose[talkPose ?? "talking"] ?? "idle");
+    if (speaker !== "narrator") this.sprites[speaker].settleSpeech(pose);
   }
   private reset() {
     this.controller?.abort(); this.controller = undefined;
     this.dialogue.reset(); this.audio.stopAll(); this.audio.pause(false); this.clock.paused = false;
     this.scene.clearEffects(); this.camera.reset("judge");
     for (const sprite of Object.values(this.sprites)) void sprite.play("idle", { restart: true });
-    this.patch({ phase: "playing", dialogue: null, history: [], evidence: fictionalEvidence.map(e => ({ ...e })), shownEvidence: null,
+    this.patch({ phase: "playing", dialogue: null, history: [], evidence: freshEvidence(this.caseId), shownEvidence: null,
       perspective: "judge", step: 0, steps: 0, event: "", dramatic: false, verdict: null });
   }
   startTrial(withOffice = false) {
     if (!this.ready || this.disposed) return Promise.resolve(false);
-    return this.runScript(withOffice ? [...officePrologue, ...mockTrial] : mockTrial, { reset: true, endPhase: "ended", courtroomMusic: true });
+    const { trial, prologue } = trialCases[this.caseId];
+    return this.runScript(withOffice ? [...prologue, ...trial] : trial, { reset: true, endPhase: "ended", courtroomMusic: true });
   }
   async runScript(input: ScriptStepInput[], options: { reset?: boolean; endPhase?: "ready" | "ended"; courtroomMusic?: boolean; onComplete?: (event: CourtEvent) => void } = {}) {
     if (!this.ready || this.disposed) return false;
@@ -118,7 +122,7 @@ export class CourtRuntime {
     this.courtroomMusic = options.courtroomMusic ?? false;
     const first = parsed.data[0];
     const startsInOffice = "type" in first && first.type === "SCENE_CHANGE" && first.payload.scene === "office";
-    this.audio.requestMusic(this.courtroomMusic && !startsInOffice);
+    this.audio.requestMusic(this.courtroomMusic ? (startsInOffice ? "lobby" : "court") : undefined);
     void this.audio.unlock();
     const controller = this.controller = new AbortController();
     const signal = controller.signal;
@@ -127,6 +131,13 @@ export class CourtRuntime {
       for (let index = 0; index < script.length; index++) {
         if (signal.aborted) throw abortError();
         const step = script[index];
+        if ("type" in step && step.type === "DIALOGUE" && this.courtroomMusic) {
+          const nextCue = script.slice(index + 1).find(next => "type" in next && (next.type === "SET_MUSIC" || next.type === "SCENE_CHANGE"));
+          if (nextCue && "type" in nextCue) {
+            if (nextCue.type === "SET_MUSIC") this.audio.warmNext(nextCue.payload.cue);
+            if (nextCue.type === "SCENE_CHANGE") this.audio.warmNext(nextCue.payload.scene === "office" ? "lobby" : "court");
+          }
+        }
         this.patch({ step: index + 1, event: "parallel" in step ? step.parallel.map(e => e.type).join(" + ") : step.type });
         const execute = async (event: CourtEvent) => { await this.execute(event, signal); if (!signal.aborted) options.onComplete?.(event); };
         if ("parallel" in step) await Promise.all(step.parallel.map(execute)); else await execute(step);
@@ -155,7 +166,7 @@ export class CourtRuntime {
         if ((scene === "office") !== (to === "office")) throw new Error("Scene and camera perspective mismatch");
         this.dialogue.hide(); await camera.fadeTo(1, duration / 2, signal); void this.audio.play("transition");
         camera.cut(to); this.patch({ perspective: to, shownEvidence: null });
-        if (this.courtroomMusic) this.audio.requestMusic(scene === "courtroom");
+        if (this.courtroomMusic) this.audio.requestMusic(scene === "courtroom" ? "court" : "lobby");
         await camera.fadeTo(0, duration / 2, signal); break;
       }
       case "CAMERA_CUT": {
@@ -195,6 +206,7 @@ export class CourtRuntime {
         this.patch({ shownEvidence: existing.id }); void this.audio.play("evidence"); break;
       }
       case "HIDE_EVIDENCE": this.patch({ shownEvidence: null }); break;
+      case "SET_MUSIC": this.audio.requestMusic(event.payload.cue); break;
       case "ACCEPT_EVIDENCE": this.setEvidence(event.payload.id, "accepted"); void this.audio.play("select"); break;
       case "REJECT_EVIDENCE": this.setEvidence(event.payload.id, "rejected"); void this.audio.play("ruling"); break;
       case "PLAY_SOUND": await clock.wait(event.payload.delayMs, signal); void this.audio.play(event.payload.sound); break;
@@ -224,7 +236,7 @@ export class CourtRuntime {
     this.clock.paused = false; this.audio.pause(false); this.camera.cancelMotion(); this.scene.clearEffects(); this.patch({ phase: this.ready ? "ready" : "loading", dialogue: null, dramatic: false, verdict: null, shownEvidence: null });
   }
   returnToTitle() {
-    this.generation++; this.reset(); this.audio.requestMusic(false);
+    this.generation++; this.reset(); this.audio.requestMusic();
     this.patch({ phase: "ready", steps: 0, step: 0 });
   }
   dispose() {

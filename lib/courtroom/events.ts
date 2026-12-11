@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { actors, sounds } from "./assets";
+import { actors, sounds, scoreIds } from "./assets";
 import { perspectives } from "./camera";
 const actor = z.enum(actors);
 const speaker = z.enum([...actors, "narrator"]);
@@ -26,6 +26,7 @@ export const CourtEventSchema = z.discriminatedUnion("type", [
   define("OBJECTION", z.object({ actor: z.enum(["phoenix", "edgeworth"]), graphic: z.enum(["objection", "hold-it", "take-that"]).default("objection"), duration: ms.min(200).default(900) }).strict()),
   define("PRESENT_EVIDENCE", z.object({ id, challenged: z.boolean().default(false) }).strict()),
   define("HIDE_EVIDENCE", z.object({}).strict()),
+  define("SET_MUSIC", z.object({ cue: z.enum(scoreIds) }).strict()),
   define("ACCEPT_EVIDENCE", z.object({ id }).strict()),
   define("REJECT_EVIDENCE", z.object({ id }).strict()),
   define("PLAY_SOUND", z.object({ sound: z.enum(Object.keys(sounds) as [keyof typeof sounds, ...(keyof typeof sounds)[]]), delayMs: ms.default(0) }).strict()),
@@ -46,6 +47,6 @@ export const EvidenceSchema = z.object({
   id, speaker: z.string().min(1), message: z.string().min(1), time: z.string().nullable(),
   image: z.string().startsWith("/assets/").optional(), description: z.string().min(1),
   status: z.enum(["unreviewed", "presented", "challenged", "accepted", "rejected"]),
-  kind: z.enum(["message", "interpretation"]),
+  kind: z.enum(["message", "record", "interpretation"]),
 }).strict();
 export type Evidence = z.infer<typeof EvidenceSchema>;

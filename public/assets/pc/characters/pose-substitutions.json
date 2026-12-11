@@ -46,9 +46,9 @@
         "thinking",
         "thinking_talk"
       ],
-      "frames": "thinking/001–002; thinking_talk mouth/eye intervals",
-      "substitution": "Authentic chin-in-hand PC pose and verified small-mouth patch; repeat the closest neutral pose at blink/large-mouth intervals.",
-      "reason": "The packed blink/large-mouth and hand tiles could not be joined with a verified facial alignment."
+      "frames": "thinking/001–002",
+      "substitution": "Hold the native chin-in-hand pose for the blink. The registered teeth and parted-lip tiles supply the speaking frames.",
+      "reason": "The alternate blink does not have a verified join to this pose."
     },
     {
       "actor": "Phoenix",

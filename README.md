@@ -2,7 +2,7 @@
 
 Created for the CSEA Induction Tasks. Phase 01 turns conversation screenshots into a reviewed, structured evidence record. The standalone, scripted Phase 02 courtroom is available at `/courtroom` and is **not connected** to this module.
 
-**Courtroom prototype:** [The Projector Promise](COURTROOM.md) documents the playable mock trial, `/debug/assets`, `/debug/office`, supplied assets, event engine, and independent testing workflow.
+**Courtroom prototype.** Play *The Projector Promise* at `/courtroom` or *The Spare Key* at `/courtroom/the-spare-key`. The second case uses only the ten text messages between Tess and Max. The [courtroom guide](COURTROOM.md) covers both cases, the debug routes, assets, event engine and tests.
 
 ## Run locally
 

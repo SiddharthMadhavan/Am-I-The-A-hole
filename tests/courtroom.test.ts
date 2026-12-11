@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
+import sharp from "sharp";
 import native from "../public/assets/pc/characters/native-pc-frames.json";
 import origins from "../public/assets/pc/characters/origins.json";
 import { animations, actors, essentialImages } from "../lib/courtroom/assets";
@@ -10,6 +11,7 @@ import { Camera, cameraPositions, WIDTH, PANORAMA_WIDTH } from "../lib/courtroom
 import { DialogueEngine, interruptionIndex, paginate, parseEmphasis, type DialogueView, type HistoryEntry } from "../lib/courtroom/dialogue";
 import { CourtEventSchema, TrialScriptSchema } from "../lib/courtroom/events";
 import { fictionalEvidence, mockTrial } from "../lib/courtroom/mock-trial";
+import { freshEvidence, trialCases } from "../lib/courtroom/cases";
 
 describe("courtroom asset contract", () => {
   it("has valid files and positive per-frame durations for all 51 clips", () => {
@@ -55,6 +57,29 @@ describe("courtroom asset contract", () => {
       expect(await complete).toBe(true);
     }
   });
+  it("changes only facial pixels during both pointing exchanges", async () => {
+    for (const actor of ["phoenix", "edgeworth"] as const) {
+      const load = (url: string) => sharp("public" + url).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+      const closed = await load(animations[actor].point_idle.frames[0]);
+      const { width, height } = closed.info;
+      const [left, right] = actor === "phoenix" ? [.29, .45] : [.43, .64];
+      for (const file of new Set(animations[actor].point_talk.frames)) {
+        const frame = await load(file);
+        expect(frame.info.width).toBe(width); expect(frame.info.height).toBe(height);
+        let movement = 0, outside = 0;
+        for (let k = 0; k < frame.data.length; k += 4) {
+          const x = k/4 % width, y = Math.floor(k/4/width);
+          if (frame.data[k+3] < 32 && closed.data[k+3] < 32) continue;
+          const delta = Math.max(...[0,1,2,3].map(c => Math.abs(closed.data[k+c]-frame.data[k+c])));
+          if (delta < 14) continue;
+          movement++;
+          if (x < width*left || x > width*right || y < height*.20 || y > height*.37) outside++;
+        }
+        expect(outside, file).toBe(0);
+        if (file !== animations.edgeworth.point_talk.frames[0]) expect(movement, file).toBeGreaterThan(100);
+      }
+    }
+  });
   it("interrupts an old animation and transitions a one shot to the requested pose", async () => {
     const player = new SpritePlayer("phoenix");
     const old = player.play("desk_slam", { restart: true });
@@ -65,6 +90,30 @@ describe("courtroom asset contract", () => {
     player.paused = true; const frame = player.frame; player.tick(10000);
     expect(player.frame).toBe(frame); player.step(1); expect(player.index).toBe(1);
     void player.play("unavailable", { restart: true }); expect(player.name).toBe("idle");
+  });
+  it("keeps the same body across syllables, punctuation, skip and a new gesture", () => {
+    for (const actor of ["phoenix", "edgeworth"] as const) {
+      for (const pose of ["point_talk", "desk_talk", "evidence_talk", "thinking_talk"]) {
+        const player = new SpritePlayer(actor);
+        player.beginSpeech(pose);
+        const closed = player.frame;
+        player.tick(1000);
+        expect(player.frame).toBe(closed);
+        player.pulseSpeech();
+        expect(player.frame).not.toBe(closed);
+        expect(origins[player.frame as keyof typeof origins]).toEqual(origins[closed as keyof typeof origins]);
+        player.tick(80);
+        expect(player.frame).toBe(closed);
+        player.pulseSpeech();
+        player.settleSpeech();
+        if (pose === "desk_talk" || pose === "evidence_talk") {
+          player.tick(4000);
+          expect(player.frame).toBe(closed);
+        }
+        void player.play("idle");
+        expect(player.frame).toBe(animations[actor].idle.frames[0]);
+      }
+    }
   });
 });
 describe("camera and clock", () => {
@@ -130,6 +179,29 @@ describe("dialogue playback", () => {
     const resumed=engine.resume(); engine.advance();engine.advance();
     expect(await resumed).toBe("advanced"); expect(history.at(-1)?.text).toBe("The first claim requires further explanation.");
   });
+  it("drives the mouth and blip together and holds the lips closed through a scripted pause", async () => {
+    const player = new SpritePlayer("phoenix"), beats: string[] = [];
+    const engine = new DialogueEngine({
+      talking: () => player.beginSpeech("desk_talk"), resting: () => player.settleSpeech(),
+      blip: () => { player.pulseSpeech(); beats.push(player.frame); }, history: () => {}, view: () => {},
+    });
+    engine.speed = 25;
+    const line = engine.start({ speaker: "phoenix", text: "A, B.", pauses: [{ after: 2, ms: 160 }] });
+    const closed = player.frame;
+    const step = (ms: number) => { player.tick(ms); engine.tick(ms); };
+    step(40);
+    expect(playedMouth()).toBe(true);
+    step(40); step(100);
+    expect(player.frame).toBe(closed);
+    expect(beats).toHaveLength(1);
+    step(220);
+    expect(beats).toHaveLength(2);
+    expect(playedMouth()).toBe(true);
+    engine.advance();
+    expect(player.frame).toBe(closed);
+    engine.advance(); await line;
+    function playedMouth() { return player.frame === beats.at(-1) && player.frame !== closed; }
+  });
   it("honors character, elapsed and sentence interruption points even when skipping", async () => {
     expect(interruptionIndex("One. Two! Three.",{kind:"sentence",value:2})).toBe(10);
     for (const trigger of [{kind:"character",value:7},{kind:"elapsed",value:250},{kind:"sentence",value:1}] as const) {
@@ -142,6 +214,35 @@ describe("dialogue playback", () => {
   });
 });
 describe("typed trial script", () => {
+  it("hears only the Tess–Max texts, in order, and cites them in the verdict", () => {
+    const { evidence, prologue, trial } = trialCases.spareKey;
+    const events = TrialScriptSchema.parse([...prologue, ...trial]).flatMap(step => "parallel" in step ? step.parallel : [step]);
+    const ids = evidence.map(item => item.id);
+    expect(new Set(ids).size).toBe(10);
+    expect(new Set(evidence.map(item => item.speaker))).toEqual(new Set(["Tess", "Max"]));
+    expect(evidence.every(item => item.kind === "message" && !item.image && item.time)).toBe(true);
+    expect(evidence.map(item => item.time)).toEqual(evidence.map(item => item.time).sort());
+    expect(events.filter(e => e.type === "PRESENT_EVIDENCE").map(e => e.payload.id)).toEqual(ids);
+    expect(events.filter(e => e.type === "ACCEPT_EVIDENCE").map(e => e.payload.id)).toEqual(ids);
+    expect(events.some(e => e.type === "REJECT_EVIDENCE")).toBe(false);
+    const verdict = events.at(-1);
+    expect(verdict?.type).toBe("VERDICT");
+    if (verdict?.type === "VERDICT") {
+      expect(verdict.payload.title).toContain("Max");
+      const citations = verdict.payload.summary.match(/M\d{2}/g) ?? [];
+      expect(citations).toContain("M09");
+      expect(citations.every(id => ids.includes(id))).toBe(true);
+    }
+  });
+
+  it("sets up a separate, fresh court record for each run", () => {
+    const first = freshEvidence("spareKey");
+    first[0].status = "accepted";
+    expect(freshEvidence("spareKey").every(item => item.status === "unreviewed")).toBe(true);
+    const firstCaseIds = new Set(freshEvidence("projector").map(item => item.id));
+    expect(first.some(item => firstCaseIds.has(item.id))).toBe(false);
+  });
+
   it("validates the whole script and all evidence references", () => {
     const script = TrialScriptSchema.parse(mockTrial);
     const events = script.flatMap(step => "parallel" in step ? step.parallel : [step]);

@@ -1,6 +1,5 @@
-import { EvidenceSchema, type CourtEventInput, type ScriptStepInput, type Evidence } from "./events";
-import type { Actor, Speaker } from "./assets";
-import type { Perspective } from "./camera";
+import { EvidenceSchema, type ScriptStepInput, type Evidence } from "./events";
+import { accepted, anim, cut, dialogue, hide, music, objection, pan, present, rejected, sound, wait, zoom } from "./script-cues";
 
 export const caseInfo = { number: "07–A", title: "The Projector Promise", subtitle: "Morgan v. Riley", charge: "A missed return, a canceled movie night, and a disputed promise." };
 export const fictionalEvidence: Evidence[] = [
@@ -9,22 +8,13 @@ export const fictionalEvidence: Evidence[] = [
   { id: "E03", speaker: "Morgan", time: "Friday · 14:12", message: "If it's running late, just tell me. We can move the start to seven.", description: "An explicit accommodation with a request for advance notice.", status: "unreviewed", kind: "message" },
   { id: "E04", speaker: "Riley", time: "Friday · 18:42", message: "Sorry, only just got off the train. I'll be there in twenty.", description: "The first recorded update arrived after the requested return time.", status: "unreviewed", kind: "message" },
   { id: "E05", speaker: "Morgan", time: "Friday · 18:44", message: "Everyone left. I wish you'd told me earlier.", description: "The consequence Morgan reported in the chat.", status: "unreviewed", kind: "message" },
+  { id: "E06", speaker: "Hall loan desk", time: "Friday · 17:50", message: "P-14 · Morgan · Hold until 18:15. Phone to confirm. No charge until collected.", description: "A counterfoil from the hall's equipment desk.", status: "unreviewed", kind: "record" },
+  { id: "E07", speaker: "Dispatch book", time: "Friday · 18:16", message: "P-41 · Released to chess club · Signed out 18:16.", description: "An equipment loan recorded one minute after the hold expired.", status: "unreviewed", kind: "record" },
+  { id: "E08", speaker: "Technician's tag", time: "Friday · 17:58", message: "P-14 · Lamp failed during warm-up. Remove from loan shelf. Collection suspended.", description: "The fault tag identifies the unit and the time it was withdrawn.", status: "unreviewed", kind: "record" },
   { id: "C01", speaker: "Morgan's interpretation", time: null, message: "Riley made a definite promise to return the projector by 6:00.", description: "A disputed inference, not a verbatim message from the conversation.", status: "unreviewed", kind: "interpretation" },
   { id: "C02", speaker: "Riley's interpretation", time: null, message: "Because Morgan offered seven o'clock, no earlier update was necessary.", description: "A disputed inference about the condition attached to the new time.", status: "unreviewed", kind: "interpretation" },
+  { id: "C03", speaker: "Disputed explanation", time: null, message: "Riley's silence cost Morgan a working backup projector.", description: "An inference drawn from the hold slip and the dispatch book.", status: "unreviewed", kind: "interpretation" },
 ].map(e => EvidenceSchema.parse(e));
-
-const dialogue = (speaker: Speaker, text: string, talkPose = "talking", restPose?: string): CourtEventInput => ({ type: "DIALOGUE", payload: { speaker, text, talkPose, restPose } });
-const cut = (to: Perspective, crossfadeMs = 0): CourtEventInput => ({ type: "CAMERA_CUT", payload: { to, crossfadeMs } });
-const pan = (to: Perspective, duration = 850): CourtEventInput => ({ type: "CAMERA_MOVE", payload: { to, duration } });
-const anim = (actor: Actor, pose: string, follow?: string | null, wait = true): CourtEventInput => ({ type: "ANIMATION", payload: { actor, pose, follow, wait } });
-const present = (id: string, challenged = false): CourtEventInput => ({ type: "PRESENT_EVIDENCE", payload: { id, challenged } });
-const hide: CourtEventInput = { type: "HIDE_EVIDENCE", payload: {} };
-const wait = (duration: number): CourtEventInput => ({ type: "WAIT", payload: { duration } });
-const objection = (actor: "phoenix" | "edgeworth", graphic: "objection" | "hold-it" | "take-that" = "objection"): CourtEventInput => ({ type: "OBJECTION", payload: { actor, graphic } });
-const sound = (sound: "desk-slam" | "evidence" | "shock" | "ruling" | "transition", delayMs = 0): CourtEventInput => ({ type: "PLAY_SOUND", payload: { sound, delayMs } });
-const zoom = (factor: number, duration = 450): CourtEventInput => ({ type: "CAMERA_ZOOM", payload: { factor, duration } });
-const accepted = (id: string): CourtEventInput => ({ type: "ACCEPT_EVIDENCE", payload: { id } });
-const rejected = (id: string): CourtEventInput => ({ type: "REJECT_EVIDENCE", payload: { id } });
 
 export const officePrologue: ScriptStepInput[] = [
   { type: "SCENE_CHANGE", payload: { scene: "office", to: "office", duration: 900 } },
@@ -43,15 +33,17 @@ export const mockTrial: ScriptStepInput[] = [
   cut("phoenix", 380),
   dialogue("phoenix", "Thank you, Your Honor. Riley borrowed a projector, and Morgan asked for it back by six. My client says a delayed train was never meant to become a personal insult."),
   present("E01"),
+  music("logic"),
   dialogue("phoenix", "This first message is a request. It gives us a time, a reason, and a very understandable expectation.", "evidence_talk"),
   hide,
   anim("phoenix", "thinking"),
   dialogue("phoenix", "But the next reply was qualified. Riley explained the journey and warned that the timing might be difficult. That is important context.", "thinking_talk"),
   { parallel: [
     dialogue("phoenix", "If Morgan knew that the return depended on a train, then the defense submits that there was no reason to expect a firm six o'clock deadline under any circumstances—", "confident_talk"),
-    { type: "INTERRUPT_DIALOGUE", payload: { at: { kind: "word", value: 17 }, preserve: true } },
+    { type: "INTERRUPT_DIALOGUE", payload: { at: { kind: "word", value: 17 }, preserve: false } },
   ] },
   objection("edgeworth"),
+  music("crossExamine"),
   dialogue("edgeworth", "That conclusion does not follow, Wright. An uncertain arrival is one thing. Failing to communicate a delay is another.", "point_talk"),
   present("E04"),
   dialogue("edgeworth", "The record shows the first update arrived at 6:42. By then, the projector was already forty-two minutes past the requested return time.", "evidence_talk"),
@@ -61,7 +53,7 @@ export const mockTrial: ScriptStepInput[] = [
   { parallel: [anim("phoenix", "shocked", "nervous"), sound("shock"), { type: "SCREEN_SHAKE", payload: { duration: 330, strength: 9 } }] },
   dialogue("phoenix", "Forty-two minutes...? I won't dispute the timestamp. But you have quietly changed the claim from a promise about arrival to a duty to give notice.", "nervous", "nervous"),
   present("E02"),
-  dialogue("phoenix", "Read Riley's exact words: **I'll try.** That is not 'I guarantee it.' The distinction is not a technicality. It is what the two friends actually said.", "evidence_talk"),
+  dialogue("phoenix", "Read the first two words. **I'll try!** Would anyone here put a deposit down on the strength of that reply?", "evidence_talk"),
   hide,
   cut("judge", 280),
   anim("judge", "thinking"),
@@ -82,7 +74,7 @@ export const mockTrial: ScriptStepInput[] = [
   dialogue("phoenix", "At 2:12, Morgan wrote that they could move film night to seven. The conversation allows some flexibility. It is not a rigid schedule imposed on Riley.", "evidence_talk"),
   hide,
   { parallel: [
-    dialogue("phoenix", "Given that flexibility, the defense argues Riley was entitled to take the later train, return the projector before seven, and treat the matter as settled.", "point_talk"),
+    dialogue("phoenix", "Given that flexibility, the defense argues Riley could wait for the delayed train, return the projector before seven, and treat the matter as settled.", "point_talk"),
     { type: "INTERRUPT_DIALOGUE", payload: { at: { kind: "character", value: 82 }, preserve: false } },
   ] },
   objection("edgeworth", "hold-it"),
@@ -92,26 +84,68 @@ export const mockTrial: ScriptStepInput[] = [
   dialogue("edgeworth", "If it is running late, **just tell me.** A flexible deadline requires a timely update. You cannot accept the flexibility and discard the condition that made it possible.", "evidence_talk"),
   zoom(1),
   hide,
-  { parallel: [anim("edgeworth", "desk_slam", "desk_talk"), sound("desk-slam", 110), { type: "SCREEN_SHAKE", payload: { duration: 270, strength: 8, delayMs: 110 } }] },
+  { parallel: [anim("edgeworth", "desk_slam", "desk_talk"), sound("desk-slam", 200), { type: "SCREEN_SHAKE", payload: { duration: 270, strength: 8, delayMs: 200 } }] },
   dialogue("edgeworth", "Morgan could have rescheduled the guests before they arrived. A message sent at 6:42 does not undo the confusion of the preceding hour.", "desk_talk"),
   present("E05"),
   dialogue("edgeworth", "Everyone left. The disappointment was not imaginary. It appears in the very next message.", "evidence_talk"),
   hide,
-  pan("phoenix"),
+  music("suspense"),
+  dialogue("edgeworth", "There's a pink slip in the back of Morgan's folder. Wright, turn it over. What was being held at the hall until quarter past six?", "confident_talk"),
+  present("E06"),
+  cut("phoenix", 210),
+  dialogue("phoenix", "A second projector. P-14. Morgan had already asked the loan desk for a backup at ten to six.", "evidence_talk"),
+  dialogue("phoenix", "One phone call to confirm the hold. No money at risk. Why wait for a text from Riley?", "thinking_talk"),
+  cut("edgeworth", 190),
+  dialogue("edgeworth", "Because someone would have to leave the guests, go downstairs and carry it up. Morgan had arranged a way out. They needed to know when to take it.", "thinking_talk"),
+  hide,
+  present("E07"),
+  dialogue("edgeworth", "Here's the dispatch book. Six sixteen. The chess club walked away with a projector one minute after Morgan's hold expired.", "evidence_talk"),
+  hide,
+  present("C03", true),
+  { parallel: [
+    dialogue("edgeworth", "Put those two times together, Wright. If your client had picked up the phone, the very machine that went to the chess club would have been upstairs showing the film.", "point_talk"),
+    { type: "INTERRUPT_DIALOGUE", payload: { at: { kind: "word", value: 18 } } },
+  ] },
   objection("phoenix", "take-that"),
+  music("cornered"),
+  dialogue("phoenix", "Read the number aloud. Slowly.", "point_talk"),
+  present("E07"),
+  cut("edgeworth", 160),
+  dialogue("edgeworth", "P ... forty-one.", "evidence_talk"),
+  cut("phoenix", 180),
+  present("E06"),
+  dialogue("phoenix", "And here's Morgan's carbon copy. **Fourteen.** You matched the times. You didn't match the machines.", "point_talk"),
+  hide,
+  cut("edgeworth", 180),
+  dialogue("edgeworth", "That accounts for the chess club. Fourteen might still have been sitting on the shelf. Where is its checkout entry?", "desk_talk"),
+  cut("phoenix", 200),
+  present("E08"),
+  dialogue("phoenix", "There isn't one. There's a service tag instead. At 5:58 a technician switched on fourteen. The lamp blew before the picture came up.", "evidence_talk"),
+  dialogue("phoenix", "Morgan could have phoned at six sharp and still gone downstairs for a dark screen.", "confident_talk"),
+  hide,
+  cut("judge", 250),
+  present("C03", true),
+  dialogue("judge", "The slips concern different machines. Fourteen was out of service before six. The chess club's signature tells us nothing about whether Morgan could borrow forty-one.", "talking"),
+  accepted("E06"), accepted("E07"), accepted("E08"), rejected("C03"),
+  dialogue("judge", "I'll admit all three records. I strike the claim that an earlier call would have secured Morgan's backup.", "reject_talk"),
+  hide,
+  music("logic"),
+  cut("edgeworth", 220),
+  dialogue("edgeworth", "Very well. Imagine being the one standing at the door at half past six. A broken lamp wouldn't stop you saying, 'Go get supper. Come back at seven.' Knowing about the train might have let Morgan do that.", "thinking_talk"),
+  cut("phoenix", 180),
+  dialogue("phoenix", "Yes. That's the choice Riley took away. A chance to give the guests an honest answer while they were still in the room.", "thinking_talk"),
   dialogue("phoenix", "We have no evidence that Riley meant to leave the group waiting. A late update can be inconsiderate without being a deliberate betrayal.", "point_talk"),
-  { parallel: [anim("phoenix", "desk_slam", "desk_talk"), sound("desk-slam", 100), { type: "SCREEN_SHAKE", payload: { duration: 250, strength: 6, delayMs: 100 } }] },
+  { parallel: [anim("phoenix", "desk_slam", "desk_talk"), sound("desk-slam", 95), { type: "SCREEN_SHAKE", payload: { duration: 250, strength: 6, delayMs: 95 } }] },
   dialogue("phoenix", "The defense accepts the update was too late. It does not accept that Riley intended to ruin the evening, or that apologizing was meaningless.", "desk_talk"),
   cut("edgeworth", 220),
   anim("edgeworth", "thinking"),
   dialogue("edgeworth", "Intent and impact are different. I concede that the chat does not prove a deliberate insult. It does, however, prove that a requested update arrived only after the problem had occurred.", "thinking_talk"),
   anim("edgeworth", "concede", "idle"),
-  cut("wide", 400),
-  dialogue("narrator", "For the first time, the two arguments align: the deadline was flexible, but the responsibility to communicate was not."),
-  cut("evidence", 380),
+  cut("phoenix", 260),
   present("C02", true),
   dialogue("phoenix", "Then the remaining dispute is whether the extension removed the need to tell Morgan. I cannot defend that reading of the message."),
   cut("judge", 260),
+  music("truth"),
   anim("judge", "thinking"),
   dialogue("judge", "The extension was conditional. I will reject the interpretation that no earlier update was necessary.", "talking"),
   anim("judge", "reject", "reject_talk"),

@@ -1,5 +1,7 @@
 import fs from 'node:fs';
 import sharp from 'sharp';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { installPcFrames } from './pc-sprite-plan.mjs';
 
 const [pPath,ePath,jPath] = process.argv.slice(2).filter(x=>!x.startsWith('--'));
@@ -236,4 +238,7 @@ for(const [name,buf] of variants){
 await sharp({create:{width:1400,height:Math.ceil(n/7)*200,channels:4,background:'#182732'}}).composite(cells).png().toFile(out+'variants.png');
 console.log('Created',n,'PC-only source variants');
 
-if(process.argv.includes('--apply')) await installPcFrames(variants,sources);
+if (process.argv.includes('--apply')) {
+  await installPcFrames(variants, sources);
+  execFileSync(process.execPath, [fileURLToPath(new URL('./register-dialogue-frames.mjs', import.meta.url)), pPath, ePath], { stdio: 'inherit' });
+}

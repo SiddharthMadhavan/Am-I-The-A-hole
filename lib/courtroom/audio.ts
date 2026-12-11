@@ -1,4 +1,5 @@
-import { sounds, type SoundId, type Speaker } from "./assets";
+import { scores, sounds, type ScoreId, type SoundId, type Speaker } from "./assets";
+type Voice = { cue: ScoreId; source: AudioBufferSourceNode; envelope: GainNode; start: number; fade: number };
 export interface AudioSettings { master: number; dialogue: number; effects: number; music: number; muted: boolean; musicOn: boolean }
 export const defaultAudio: AudioSettings = { master: .75, dialogue: .55, effects: .7, music: .32, muted: false, musicOn: true };
 export class CourtAudio {
@@ -12,13 +13,14 @@ export class CourtAudio {
   private decoded = new Map<SoundId, AudioBuffer>();
   private active = new Set<AudioBufferSourceNode | OscillatorNode>();
   private blips = new Set<AudioBufferSourceNode | OscillatorNode>();
-  private musicNode?: AudioBufferSourceNode;
-  private musicRequested = false;
+  private current?: Voice;
+  private voices = new Set<Voice>();
+  private prepared?: { cue: ScoreId; data: Promise<AudioBuffer | null> };
+  private requested?: ScoreId;
   private musicGeneration = 0;
   private generation = 0;
   private closed = false;
   private readonly cancellation = new AbortController();
-  private lastBlip = 0;
   private paused = false;
   readonly warnings = new Set<string>();
   async unlock() {
@@ -31,10 +33,10 @@ export class CourtAudio {
         this.effects = ctx.createGain(); this.effects.connect(this.master);
         this.music = ctx.createGain(); this.music.connect(this.master);
         this.apply();
-        for (const key of ["blip", "phoenix-objection", "edgeworth-objection", "desk-slam", "evidence", "ruling", "transition", "shock", "music"] as const) void this.buffer(key);
+        for (const key of ["blip", "phoenix-objection", "edgeworth-objection", "desk-slam", "evidence", "ruling", "transition", "shock"] as const) void this.buffer(key);
       }
       if (!this.paused && this.ctx.state === "suspended") await this.ctx.resume();
-      if (this.musicRequested && this.settings.musicOn) void this.startMusic();
+      if (this.requested && this.settings.musicOn) void this.startMusic();
     } catch { this.warnings.add("Audio could not be initialized. The trial remains playable."); }
   }
   private buffer(id: SoundId) {
@@ -56,9 +58,11 @@ export class CourtAudio {
     if (patch.musicOn === false) this.stopMusic();
   }
   /** Scene intent is independent of the user's music preference. */
-  requestMusic(on: boolean) {
-    this.musicRequested = on;
-    if (on) void this.startMusic();
+  requestMusic(cue?: ScoreId) {
+    if (this.requested === cue) return;
+    this.requested = cue;
+    this.musicGeneration++;
+    if (cue) void this.startMusic();
     else this.stopMusic();
   }
   private apply() {
@@ -94,35 +98,83 @@ export class CourtAudio {
   }
   blip(speaker: Speaker) {
     if (!this.ctx || this.ctx.state !== "running" || this.settings.muted || speaker === "narrator") return;
-    const profile = speaker === "judge" ? { rate: .65, interval: .105, frequency: 390 } : speaker === "edgeworth" ? { rate: .85, interval: .075, frequency: 610 } : { rate: 1.06, interval: .06, frequency: 770 };
-    const now = this.ctx.currentTime;
-    if (now - this.lastBlip < profile.interval) return;
-    this.lastBlip = now;
+    const profile = speaker === "judge" ? { rate: .65, frequency: 390 } : speaker === "edgeworth" ? { rate: .85, frequency: 610 } : { rate: 1.06, frequency: 770 };
     const buffer = this.decoded.get("blip");
     if (buffer && this.dialogue) this.playBuffer(buffer, this.dialogue, profile.rate, .045, true);
     else this.tone(profile.frequency, .035, this.dialogue, "triangle", true);
   }
-  stopBlips() { for (const node of this.blips) { try { node.stop(); } catch {} } this.blips.clear(); this.lastBlip = 0; }
+  stopBlips() { for (const node of this.blips) { try { node.stop(); } catch {} } this.blips.clear(); }
+  // Only the next score is cached. The source nodes own the buffers for the
+  // current track and its short fade tail; a whole trial of PCM is never retained.
+  private prepareMusic(cue: ScoreId) {
+    const ctx = this.ctx;
+    if (!ctx || this.closed || !this.settings.musicOn) return;
+    if (this.prepared?.cue !== cue) {
+      const data = (async () => {
+        try {
+          const response = await fetch(scores[cue].path, { signal: AbortSignal.any([this.cancellation.signal, AbortSignal.timeout(20000)]) });
+          if (!response.ok) throw new Error("unavailable");
+          return await ctx.decodeAudioData(await response.arrayBuffer());
+        } catch { if (!this.closed) this.warnings.add("Music unavailable: " + cue); return null; }
+      })();
+      this.prepared = { cue, data };
+    }
+    return this.prepared.data;
+  }
+  warmNext(cue: ScoreId) {
+    if (this.current?.cue === this.requested && this.current && cue !== this.requested) void this.prepareMusic(cue);
+  }
   private async startMusic() {
-    if (this.musicNode || !this.ctx || !this.musicRequested || !this.settings.musicOn || this.closed) return;
-    const generation = this.musicGeneration, buffer = await this.buffer("music");
-    if (!buffer || generation !== this.musicGeneration || this.musicNode || !this.musicRequested || !this.settings.musicOn || this.closed || !this.music || !this.ctx) return;
-    const node = this.ctx.createBufferSource();
-    node.buffer = buffer; node.loop = true; node.connect(this.music);
-    node.onended = () => { if (this.musicNode === node) this.musicNode = undefined; node.disconnect(); };
-    this.musicNode = node;
-    try { node.start(); } catch { this.stopMusic(); this.warnings.add("Trial music could not start."); }
+    const cue = this.requested, ctx = this.ctx, music = this.music;
+    if (!cue || !ctx || !music || this.current?.cue === cue || !this.settings.musicOn || this.closed || this.paused) return;
+    const token = this.musicGeneration, buffer = await this.prepareMusic(cue);
+    if (!buffer || token !== this.musicGeneration || this.current?.cue === cue || this.closed || this.paused) return;
+    // A rapid second cue is picked up when the outgoing source ends. Keep
+    // at most the foreground track and one fade tail even during fast skips.
+    if (this.voices.size > 1) return;
+    const source = ctx.createBufferSource(), envelope = ctx.createGain();
+    const now = ctx.currentTime, duration = this.current ? .85 : .12;
+    const voice: Voice = { cue, source, envelope, start: now, fade: duration };
+    source.buffer = buffer; source.loop = true;
+    source.loopStart = scores[cue].loopStart; source.loopEnd = scores[cue].loopEnd;
+    source.connect(envelope); envelope.connect(music);
+    source.onended = () => {
+      this.voices.delete(voice); source.disconnect(); envelope.disconnect();
+      if (this.current === voice) this.current = undefined;
+      if (this.requested !== this.current?.cue) void this.startMusic();
+    };
+    envelope.gain.setValueAtTime(0, now);
+    envelope.gain.linearRampToValueAtTime(1, now + duration);
+    try { source.start(now, scores[cue].intro); } catch {
+      source.disconnect(); envelope.disconnect(); this.warnings.add("Music could not start: " + cue); return;
+    }
+    if (this.current) {
+      const previous = this.current;
+      previous.envelope.gain.cancelScheduledValues(now);
+      previous.envelope.gain.setValueAtTime(Math.min(1, (now - previous.start) / previous.fade), now);
+      previous.envelope.gain.linearRampToValueAtTime(0, now + duration);
+      previous.source.stop(now + duration);
+    }
+    this.voices.add(voice); this.current = voice;
   }
   private stopMusic() {
     this.musicGeneration++;
-    const node = this.musicNode; this.musicNode = undefined;
-    if (node) { try { node.stop(); } catch {} node.disconnect(); }
+    this.current = undefined;
+    for (const voice of this.voices) {
+      try { voice.source.stop(); } catch {}
+      voice.source.disconnect(); voice.envelope.disconnect();
+    }
+    this.voices.clear();
   }
-  pause(paused: boolean) { this.paused = paused; this.stopBlips(); if (this.ctx) void (paused ? this.ctx.suspend() : this.ctx.resume()).catch(() => {}); }
+  pause(paused: boolean) {
+    this.paused = paused; this.stopBlips();
+    if (paused) void this.ctx?.suspend().catch(() => {});
+    else void this.ctx?.resume().then(() => this.startMusic()).catch(() => {});
+  }
   stopAll() {
-    this.generation++; this.musicRequested = false; this.stopBlips(); this.stopMusic();
+    this.generation++; this.requested = undefined; this.stopBlips(); this.stopMusic();
     for (const node of this.active) { try { node.stop(); } catch {} }
     this.active.clear();
   }
-  dispose() { this.closed = true; this.cancellation.abort(); this.stopAll(); this.buffers.clear(); this.decoded.clear(); void this.ctx?.close().catch(() => {}); }
+  dispose() { this.closed = true; this.cancellation.abort(); this.stopAll(); this.prepared = undefined; this.buffers.clear(); this.decoded.clear(); void this.ctx?.close().catch(() => {}); }
 }

@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Clipboard, FastForward, Pause, Play, RotateCcw, SkipBack, SkipForward } from "lucide-react";
-import { actors, animations, assetReport, backgrounds, cast, foregrounds, sounds, type Actor, type SoundId } from "../../lib/courtroom/assets";
+import { actors, animations, assetReport, backgrounds, cast, foregrounds, scores, sounds, type Actor, type ScoreId, type SoundId } from "../../lib/courtroom/assets";
 import { perspectives, type Perspective } from "../../lib/courtroom/camera";
 import { placements, type BackgroundKey, type ForegroundKey, type Placement } from "../../lib/courtroom/scene";
 import { DialoguePanel, StageFrame, useCourtRuntime } from "./stage";
@@ -16,7 +16,8 @@ export default function AssetLab() {
   const [actor, setActor] = useState<Actor>("phoenix"), [clip, setClip] = useState("idle"), [placement, setPlacement] = useState<Placement>({ ...placements.phoenix });
   const [background, setBackground] = useState<BackgroundKey>("panorama"), [foreground, setForeground] = useState<ForegroundKey>("left"), [checker, setChecker] = useState(false);
   const [speed, setSpeed] = useState(1), [camera, setCamera] = useState<Perspective>("phoenix"), [zoom, setZoom] = useState(1), [duration, setDuration] = useState(850);
-  const [frame, setFrame] = useState({ index: 0, total: 4, name: "idle", playing: true, duration: 1200 }), [sound, setSound] = useState<SoundId>("desk-slam");
+  const [frame, setFrame] = useState({ index: 0, total: 4, name: "idle", playing: true, duration: 1200 });
+  const [sound, setSound] = useState<SoundId | ScoreId>("desk-slam");
   const [line, setLine] = useState(defaultLine);
   const [copied, setCopied] = useState(false), [graphic, setGraphic] = useState<"objection"|"hold-it"|"take-that">("objection");
   useEffect(() => {
@@ -43,7 +44,16 @@ export default function AssetLab() {
     if (runtime) { runtime.playDebugClip(value, "idle", 1); runtime.debugCut(value); }
   };
   const reset = () => { selectActor("phoenix"); setChecker(false); setDuration(850); setSound("desk-slam"); setCopied(false); setGraphic("objection"); setLine(defaultLine); runtime?.setSpeed(24); runtime?.setAutoplay(true); runtime?.setAudio(defaultAudio); };
-  const playDialogue = () => void runtime?.runScript([{ type: "DIALOGUE", payload: { speaker: actor, text: line, talkPose: "talking" } }], { reset: false });
+  const playDialogue = () => {
+    const pose = clip.endsWith("_talk") || clip === "nervous" ? clip : clip === "point_idle" || clip === "objection" ? "point_talk" : clip + "_talk";
+    void runtime?.runScript([{ type: "DIALOGUE", payload: { speaker: actor, text: line, talkPose: animations[actor][pose] ? pose : "talking" } }], { reset: false });
+  };
+  const previewSound = async () => {
+    if (!runtime) return;
+    await runtime.audio.unlock();
+    if (sound in scores) runtime.audio.requestMusic(sound as ScoreId);
+    else void runtime.audio.play(sound as SoundId);
+  };
   const testObjection = () => {
     const objector = actor === "judge" ? "phoenix" : actor;
     if (actor === "judge") selectActor(objector);
@@ -92,8 +102,8 @@ export default function AssetLab() {
           <label className="court-slider"><span>Text speed <b>{state.speed} cps</b></span><input type="range" min="8" max="80" step="2" value={state.speed} onChange={e=>runtime?.setSpeed(Number(e.target.value))}/></label>
           <label>Objection graphic<select aria-label="Objection graphic" value={graphic} onChange={e=>setGraphic(e.target.value as typeof graphic)}><option value="objection">Objection</option><option value="hold-it">Hold it</option><option value="take-that">Take that</option></select></label>
           <button className="court-outline" disabled={loading} onClick={testObjection}>Test objection sequence</button>
-          <label>Sound asset<select aria-label="Sound asset" value={sound} onChange={e=>setSound(e.target.value as SoundId)}>{Object.keys(sounds).map(k=><option key={k}>{k}</option>)}</select></label>
-          <button className="court-outline" onClick={async()=>{await runtime?.audio.unlock();void runtime?.audio.play(sound);}}>Play sound</button>
+          <label>Sound asset<select aria-label="Sound asset" disabled={!runtime} value={sound} onChange={e=>setSound(e.target.value as SoundId | ScoreId)}><optgroup label="Effects">{Object.keys(sounds).filter(k=>k!=="music").map(k=><option key={k}>{k}</option>)}</optgroup><optgroup label="Score">{Object.entries(scores).map(([id,score])=><option key={id} value={id}>{score.path.split("/").at(-1)?.replace(".mp3","")}</option>)}</optgroup></select></label>
+          <button className="court-outline" disabled={!runtime} onClick={previewSound}>Play sound</button>
           <AudioControls runtime={runtime} state={state}/>
         </section>
       </div>
