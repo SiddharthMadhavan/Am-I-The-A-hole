@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { ChevronDown, FileText, BookOpen, X } from "lucide-react";
+import { FileText, BookOpen, X } from "lucide-react";
 import { cast } from "../../lib/courtroom/assets";
 import { WIDTH, HEIGHT, type Perspective } from "../../lib/courtroom/camera";
 import type { DialogueView } from "../../lib/courtroom/dialogue";
@@ -40,22 +40,28 @@ export function StageFrame({ canvasRef, children, className = "", onAdvance }: {
     </div>
   </div>;
 }
-export function DialoguePanel({ view, hidden = false }: { view: DialogueView | null; hidden?: boolean }) {
+export function DialoguePanel({ view, hidden = false, onAdvance, disabled = false }: { view: DialogueView | null; hidden?: boolean; onAdvance?: () => void; disabled?: boolean }) {
   if (!view || hidden) return null;
   const presentation = cast[view.speaker];
-  const content: ReactNode[] = [];
-  let cursor = 0;
-  for (const range of view.emphasis) {
-    const end = Math.min(view.revealed, range.end), start = Math.min(view.revealed, range.start);
-    if (start > cursor) content.push(view.text.slice(cursor, start));
-    if (end > start) content.push(<strong key={range.start}>{view.text.slice(start, end)}</strong>);
-    cursor = Math.max(cursor, end);
-  }
-  if (cursor < view.revealed) content.push(view.text.slice(cursor, view.revealed));
-  return <section className={"court-dialogue " + (view.interrupted ? "interrupted" : "")} style={{ "--speaker-color": presentation.color } as React.CSSProperties} aria-label="Dialogue panel" data-complete={view.complete} data-interrupted={view.interrupted}>
-    <div className="court-nameplate"><span>{presentation.name}</span><small>{presentation.role}</small></div>
-    <div className="court-dialogue-text" data-testid="dialogue-text">{content}{!view.complete && <span className="court-type-caret" aria-hidden="true"/>}</div>
-    <div className="court-dialogue-meta"><span>{view.interrupted ? "INTERRUPTED" : view.pages > 1 ? "PAGE " + view.page + " / " + view.pages : ""}</span>{view.complete && !view.interrupted && <span className="court-continue">CONTINUE <ChevronDown size={22}/></span>}</div>
+  const renderLine = (line: {start:number;end:number}) => {
+    const content:ReactNode[] = [];
+    const limit=Math.max(line.start,Math.min(line.end,view.revealed));
+    let cursor=line.start;
+    for(const range of view.emphasis) {
+      const start=Math.max(line.start,range.start),end=Math.min(limit,range.end);
+      if(end<=start) continue;
+      if(start>cursor)content.push(view.text.slice(cursor,start));
+      content.push(<strong key={range.start}>{view.text.slice(start,end)}</strong>);
+      cursor=end;
+    }
+    if(cursor<limit)content.push(view.text.slice(cursor,limit));
+    return <span className="court-dialogue-line" key={line.start} data-start={line.start} data-end={line.end}>{content}</span>;
+  };
+  return <section className={"court-dialogue " + (view.interrupted ? "interrupted" : "")} aria-label="Dialogue panel" data-complete={view.complete} data-interrupted={view.interrupted} data-page={view.page} data-pages={view.pages}>
+    <div className="court-nameplate"><span>{presentation.shortName}</span></div>
+    <div className="court-dialogue-text" data-testid="dialogue-text">{view.lines.map(renderLine)}</div>
+    <div className="court-dialogue-meta"><span>{view.interrupted ? "INTERRUPTED" : view.pages > 1 ? "PAGE " + view.page + " / " + view.pages : ""}</span></div>
+    {!view.interrupted && <button aria-label="Skip dialogue" title="Advance dialogue (Space / Enter)" className="court-advance-arrow" disabled={disabled} onClick={onAdvance ? e => {e.stopPropagation();onAdvance();} : undefined}/>}
   </section>;
 }
 export const statusText: Record<Evidence["status"], string> = { unreviewed: "In record", presented: "Presented", challenged: "Under dispute", accepted: "Accepted", rejected: "Rejected" };
@@ -72,7 +78,7 @@ export function EvidenceCard({ evidence, perspective, onClick }: { evidence: Evi
 }
 export function RecordPanel({ evidence, selected, close }: { evidence: Evidence[]; selected: string | null; close: () => void }) {
   return <aside className="court-drawer" role="dialog" aria-label="Court record" onClick={e => e.stopPropagation()}>
-    <header><BookOpen size={25}/><div><small>CASE 07–A</small><h2>Court record</h2></div><button className="court-icon" onClick={close} aria-label="Close court record"><X/></button></header>
+    <header><BookOpen size={25}/><div><h2>Court record</h2></div><button className="court-icon" onClick={close} aria-label="Close court record"><X/></button></header>
     <div className="court-drawer-scroll">{evidence.map(item => <article key={item.id} className={"court-record-item " + (item.id === selected ? "record-selected" : "")}>
       <div><b>{item.id} · {item.speaker}</b><span className={"record-status status-" + item.status}>{statusText[item.status]}</span></div>
       {item.time && <small>{item.time}</small>}<p>“{item.message}”</p><small>{item.description}</small>

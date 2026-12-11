@@ -1,40 +1,48 @@
-import sourceManifest from "../../public/assets/characters/animations.json";
-import report from "../../public/assets/asset-report.json";
+import sourceManifest from "../../public/assets/pc/characters/animations.json";
+import report from "../../public/assets/pc/asset-report.json";
 
 export const actors = ["phoenix", "edgeworth", "judge"] as const;
 export type Actor = typeof actors[number];
 export type Speaker = Actor | "narrator";
 export interface Clip { frames: string[]; durationMs: number[]; loop: boolean }
 const asset = (relative: string) => "/assets/" + relative;
+const pcAsset = (relative: string) => asset("pc/" + relative);
 const dirs = { phoenix: "attorney-a", edgeworth: "attorney-b", judge: "judge" } as const;
 export const cast = {
-  phoenix: { name: "Phoenix Wright", role: "Defense", color: "#4679b7" },
-  edgeworth: { name: "Miles Edgeworth", role: "Opposing counsel", color: "#ac455e" },
-  judge: { name: "The Judge", role: "Presiding", color: "#a88b53" },
-  narrator: { name: "Court record", role: "Narration", color: "#77746a" },
-} satisfies Record<Speaker, { name: string; role: string; color: string }>;
+  phoenix: { name: "Phoenix Wright", shortName: "Phoenix", role: "Defense", color: "#4679b7" },
+  edgeworth: { name: "Miles Edgeworth", shortName: "Edgeworth", role: "Opposing counsel", color: "#ac455e" },
+  judge: { name: "The Judge", shortName: "Judge", role: "Presiding", color: "#a88b53" },
+  narrator: { name: "Court record", shortName: "Narrator", role: "Narration", color: "#77746a" },
+} satisfies Record<Speaker, { name: string; shortName: string; role: string; color: string }>;
 export const animations = Object.fromEntries(actors.map(actor => [
   actor, Object.fromEntries(Object.entries(sourceManifest[dirs[actor]]).map(([name, clip]) => [
-    name, { ...clip, frames: clip.frames.map(frame => asset("characters/" + frame)) },
+    name, { ...clip, frames: clip.frames.map(frame => pcAsset("characters/" + frame)) },
   ])),
 ])) as Record<Actor, Record<string, Clip>>;
 export const backgrounds = {
-  panorama: asset("backgrounds/courtroom-panorama.png"),
-  judge: asset("backgrounds/judge-view.png"),
-  witness: asset("backgrounds/witness-view.png"),
+  wide: pcAsset("backgrounds/wide-view.png"),
+  panorama: pcAsset("backgrounds/courtroom-panorama.png"),
+  judge: pcAsset("backgrounds/judge-view.png"),
+  witness: pcAsset("backgrounds/witness-view.png"),
   office: asset("backgrounds/office.webp"),
-  gavel: asset("effects/gavel-background.png"),
-  streaks: asset("effects/speed-lines.png"),
+  gavel: pcAsset("effects/gavel-background.png"),
+  streaks: pcAsset("effects/speed-lines.png"),
 } as const;
 export const foregrounds = {
-  left: asset("foreground/attorney-desk-left.png"),
-  right: asset("foreground/attorney-desk-right.png"),
-  center: asset("foreground/center-bench.png"),
-  judge: asset("foreground/judge-bench.png"),
+  left: pcAsset("foreground/attorney-desk-left.png"),
+  right: pcAsset("foreground/attorney-desk-right.png"),
+  center: pcAsset("foreground/center-bench.png"),
+  judge: pcAsset("foreground/judge-bench.png"),
+  witness: pcAsset("foreground/witness-platform.png"),
+} as const;
+export const uiTextures = {
+  dialogue: pcAsset("ui/talk_bg.png"), tallDialogue: pcAsset("ui/talk_bgu.png"),
+  nameplate: pcAsset("ui/name_bg.png"), menu: pcAsset("ui/menu_bg.png"), arrow: pcAsset("ui/select_arrow.png"),
+  evidenceFrame: pcAsset("evidence/frame.png"), evidencePhone: pcAsset("evidence/phone.png"), evidenceDocument: pcAsset("evidence/document.png"),
 } as const;
 export const effects = {
-  objection: asset("effects/objection.png"), "hold-it": asset("effects/hold-it.png"), "take-that": asset("effects/take-that.png"),
-  gavel: asset("effects/gavel.png"),
+  objection: pcAsset("effects/objection.png"), "hold-it": pcAsset("effects/hold-it.png"), "take-that": pcAsset("effects/take-that.png"),
+  gavel: pcAsset("effects/gavel.png"),
 } as const;
 export const sounds = {
   blip: asset("audio/blip.wav"), "phoenix-objection": asset("audio/phoenix-objection.mp3"), "phoenix-hold-it": asset("audio/phoenix-hold-it.mp3"),
@@ -49,7 +57,7 @@ export type Graphic = "objection" | "hold-it" | "take-that";
 export const assetReport = report;
 export const essentialImages = Array.from(new Set([
   ...Object.values(animations).flatMap(clips => Object.values(clips).flatMap(clip => clip.frames)),
-  ...Object.values(backgrounds), ...Object.values(foregrounds), ...Object.values(effects),
+  ...Object.values(backgrounds), ...Object.values(foregrounds), ...Object.values(effects), ...Object.values(uiTextures),
 ]));
 
 export class ImageLibrary {

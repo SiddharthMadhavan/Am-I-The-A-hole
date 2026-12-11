@@ -1,0 +1,1074 @@
+{
+  "description": "All runtime character sprites are made exclusively from supplied PC atlas pixels. The original frame rasters are used only as placement/timing guides, never as texture sources. Alpha masking and resampling retain the original character artwork.",
+  "sources": [
+    {
+      "actor": "Phoenix",
+      "file": "PC _ Computer - Phoenix Wright_ Ace Attorney Trilogy - Characters - Phoenix Wright.png",
+      "sha256": "b2442d77e046414b4615e861383091ee44c5c0ba51af28cad0631e94e9c73555"
+    },
+    {
+      "actor": "Edgeworth",
+      "file": "PC _ Computer - Phoenix Wright_ Ace Attorney Trilogy - Characters - Miles Edgeworth.png",
+      "sha256": "b6a473c78b61f0f7e30bdcf300706276dcc5773f827a162f2eb5a97d23a73f0d"
+    },
+    {
+      "actor": "Grey-bearded Judge",
+      "file": "PC _ Computer - Phoenix Wright_ Ace Attorney Trilogy - Characters - The Judges.png",
+      "sha256": "2a41095e93c0010c1c830e9a35fa2a3cb124dfcaa316b21a28358032b1b8cdc9"
+    }
+  ],
+  "frames": [
+    "attorney-a/coffee/000.webp",
+    "attorney-a/coffee/001.webp",
+    "attorney-a/coffee/002.webp",
+    "attorney-a/coffee/003.webp",
+    "attorney-a/coffee_spill/000.webp",
+    "attorney-a/coffee_spill/001.webp",
+    "attorney-a/coffee_spill/002.webp",
+    "attorney-a/coffee_spill/003.webp",
+    "attorney-a/coffee_spill/004.webp",
+    "attorney-a/coffee_spill/005.webp",
+    "attorney-a/coffee_spill/006.webp",
+    "attorney-a/coffee_spill/007.webp",
+    "attorney-a/concede/000.webp",
+    "attorney-a/concede/001.webp",
+    "attorney-a/concede/002.webp",
+    "attorney-a/concede/003.webp",
+    "attorney-a/concede/004.webp",
+    "attorney-a/confident/000.webp",
+    "attorney-a/confident_talk/001.webp",
+    "attorney-a/desk_slam/000.webp",
+    "attorney-a/desk_slam/001.webp",
+    "attorney-a/desk_slam/002.webp",
+    "attorney-a/desk_talk/000.webp",
+    "attorney-a/desk_talk/001.webp",
+    "attorney-a/desk_talk/002.webp",
+    "attorney-a/desk_talk/003.webp",
+    "attorney-a/desk_talk/004.webp",
+    "attorney-a/embarrassed/000.webp",
+    "attorney-a/embarrassed/001.webp",
+    "attorney-a/embarrassed/002.webp",
+    "attorney-a/embarrassed/003.webp",
+    "attorney-a/embarrassed/004.webp",
+    "attorney-a/embarrassed_talk/001.webp",
+    "attorney-a/embarrassed_talk/002.webp",
+    "attorney-a/embarrassed_talk/003.webp",
+    "attorney-a/evidence/000.webp",
+    "attorney-a/evidence/001.webp",
+    "attorney-a/evidence/002.webp",
+    "attorney-a/evidence/003.webp",
+    "attorney-a/evidence_talk/000.webp",
+    "attorney-a/evidence_talk/001.webp",
+    "attorney-a/hair_reaction/000.webp",
+    "attorney-a/hair_reaction/001.webp",
+    "attorney-a/hair_reaction/002.webp",
+    "attorney-a/hair_reaction/003.webp",
+    "attorney-a/hair_reaction/004.webp",
+    "attorney-a/hair_reaction/005.webp",
+    "attorney-a/hair_reaction/006.webp",
+    "attorney-a/hair_reaction/007.webp",
+    "attorney-a/hair_reaction/008.webp",
+    "attorney-a/idle/000.webp",
+    "attorney-a/idle/001.webp",
+    "attorney-a/idle/002.webp",
+    "attorney-a/intense_talk/000.webp",
+    "attorney-a/intense_talk/001.webp",
+    "attorney-a/intense_talk/002.webp",
+    "attorney-a/nervous/000.webp",
+    "attorney-a/nervous/001.webp",
+    "attorney-a/nervous/002.webp",
+    "attorney-a/nervous/003.webp",
+    "attorney-a/nervous/004.webp",
+    "attorney-a/nervous/005.webp",
+    "attorney-a/objection/000.webp",
+    "attorney-a/objection/001.webp",
+    "attorney-a/objection/002.webp",
+    "attorney-a/objection/003.webp",
+    "attorney-a/point_idle/001.webp",
+    "attorney-a/point_talk/002.webp",
+    "attorney-a/point_talk/003.webp",
+    "attorney-a/shocked/000.webp",
+    "attorney-a/shocked/001.webp",
+    "attorney-a/shocked/002.webp",
+    "attorney-a/talking/001.webp",
+    "attorney-a/talking/002.webp",
+    "attorney-a/thinking/000.webp",
+    "attorney-a/thinking/001.webp",
+    "attorney-a/thinking/002.webp",
+    "attorney-a/thinking_talk/000.webp",
+    "attorney-a/thinking_talk/001.webp",
+    "attorney-a/thinking_talk/002.webp",
+    "attorney-a/thinking_talk/003.webp",
+    "attorney-a/thinking_talk/004.webp",
+    "attorney-a/thinking_talk/005.webp",
+    "attorney-b/concede/000.webp",
+    "attorney-b/concede/001.webp",
+    "attorney-b/confident/000.webp",
+    "attorney-b/confident/001.webp",
+    "attorney-b/confident/002.webp",
+    "attorney-b/confident_talk/000.webp",
+    "attorney-b/confident_talk/001.webp",
+    "attorney-b/confident_talk/002.webp",
+    "attorney-b/confident_talk/003.webp",
+    "attorney-b/desk_slam/000.webp",
+    "attorney-b/desk_slam/001.webp",
+    "attorney-b/desk_slam/002.webp",
+    "attorney-b/desk_talk/000.webp",
+    "attorney-b/desk_talk/001.webp",
+    "attorney-b/desk_talk/002.webp",
+    "attorney-b/desk_talk/003.webp",
+    "attorney-b/desk_talk/004.webp",
+    "attorney-b/evidence/000.webp",
+    "attorney-b/evidence/001.webp",
+    "attorney-b/evidence_talk/002.webp",
+    "attorney-b/idle/000.webp",
+    "attorney-b/idle/001.webp",
+    "attorney-b/idle/002.webp",
+    "attorney-b/idle/003.webp",
+    "attorney-b/nervous/000.webp",
+    "attorney-b/nervous/001.webp",
+    "attorney-b/nervous/002.webp",
+    "attorney-b/objection/001.webp",
+    "attorney-b/objection/002.webp",
+    "attorney-b/point_talk/000.webp",
+    "attorney-b/point_talk/001.webp",
+    "attorney-b/point_talk/002.webp",
+    "attorney-b/point_talk/003.webp",
+    "attorney-b/shocked/000.webp",
+    "attorney-b/shocked/001.webp",
+    "attorney-b/thinking/000.webp",
+    "attorney-b/thinking/001.webp",
+    "attorney-b/thinking/002.webp",
+    "attorney-b/thinking/003.webp",
+    "attorney-b/thinking_talk/000.webp",
+    "attorney-b/thinking_talk/001.webp",
+    "attorney-b/thinking_talk/002.webp",
+    "attorney-b/thinking_talk/003.webp",
+    "attorney-b/thinking_talk/004.webp",
+    "attorney-b/thinking_talk/005.webp",
+    "judge/frames/r01_c02.webp",
+    "judge/frames/r01_c03.webp",
+    "judge/frames/r01_c06.webp",
+    "judge/frames/r01_c08.webp",
+    "judge/frames/r03_c06.webp",
+    "judge/frames/r04_c05.webp",
+    "judge/frames/r04_c07.webp",
+    "judge/frames/r05_c01.webp",
+    "judge/frames/r05_c02.webp",
+    "judge/frames/r05_c03.webp",
+    "judge/frames/r05_c05.webp",
+    "judge/frames/r06_c03.webp",
+    "judge/frames/r06_c08.webp",
+    "judge/frames/r07_c03.webp",
+    "judge/frames/r07_c07.webp",
+    "judge/frames/r07_c08.webp",
+    "judge/frames/r08_c01.webp",
+    "judge/frames/r08_c02.webp",
+    "judge/frames/r08_c03.webp",
+    "judge/frames/r08_c04.webp",
+    "judge/frames/r08_c05.webp",
+    "judge/frames/r08_c06.webp"
+  ],
+  "provenance": [
+    {
+      "file": "attorney-a/coffee/000.webp",
+      "source": "Phoenix",
+      "pose": "p-coffee",
+      "sha256": "be77d5ab2b53c0279089dfc782553f826a162978129954393e39ae6793e5cc8d"
+    },
+    {
+      "file": "attorney-a/coffee/001.webp",
+      "source": "Phoenix",
+      "pose": "p-coffee-open",
+      "sha256": "2d4995e085d2b40168ca2b8a40cb8e6716ac0219072ade80d0d6e4042220595e"
+    },
+    {
+      "file": "attorney-a/coffee/002.webp",
+      "source": "Phoenix",
+      "pose": "p-coffee",
+      "sha256": "be77d5ab2b53c0279089dfc782553f826a162978129954393e39ae6793e5cc8d"
+    },
+    {
+      "file": "attorney-a/coffee/003.webp",
+      "source": "Phoenix",
+      "pose": "p-coffee",
+      "sha256": "be77d5ab2b53c0279089dfc782553f826a162978129954393e39ae6793e5cc8d"
+    },
+    {
+      "file": "attorney-a/coffee_spill/000.webp",
+      "source": "Phoenix",
+      "pose": "p-spill-eyes",
+      "sha256": "79653112030cb2bc4214f84aa99bc18865f4f951dcd3c3f95bcd46739e814fdb"
+    },
+    {
+      "file": "attorney-a/coffee_spill/001.webp",
+      "source": "Phoenix",
+      "pose": "p-spill-eyes",
+      "sha256": "79653112030cb2bc4214f84aa99bc18865f4f951dcd3c3f95bcd46739e814fdb"
+    },
+    {
+      "file": "attorney-a/coffee_spill/002.webp",
+      "source": "Phoenix",
+      "pose": "p-spill-eyes",
+      "sha256": "79653112030cb2bc4214f84aa99bc18865f4f951dcd3c3f95bcd46739e814fdb"
+    },
+    {
+      "file": "attorney-a/coffee_spill/003.webp",
+      "source": "Phoenix",
+      "pose": "p-spill-eyes",
+      "sha256": "79653112030cb2bc4214f84aa99bc18865f4f951dcd3c3f95bcd46739e814fdb"
+    },
+    {
+      "file": "attorney-a/coffee_spill/004.webp",
+      "source": "Phoenix",
+      "pose": "p-spill",
+      "sha256": "8d370a6150b36018782a72187d45b2816959344a860c0676e86ca1d4509a7cb8"
+    },
+    {
+      "file": "attorney-a/coffee_spill/005.webp",
+      "source": "Phoenix",
+      "pose": "p-spill",
+      "sha256": "8d370a6150b36018782a72187d45b2816959344a860c0676e86ca1d4509a7cb8"
+    },
+    {
+      "file": "attorney-a/coffee_spill/006.webp",
+      "source": "Phoenix",
+      "pose": "p-spill",
+      "sha256": "8d370a6150b36018782a72187d45b2816959344a860c0676e86ca1d4509a7cb8"
+    },
+    {
+      "file": "attorney-a/coffee_spill/007.webp",
+      "source": "Phoenix",
+      "pose": "p-spill",
+      "sha256": "8d370a6150b36018782a72187d45b2816959344a860c0676e86ca1d4509a7cb8"
+    },
+    {
+      "file": "attorney-a/concede/000.webp",
+      "source": "Phoenix",
+      "pose": "attorney-a/idle/000.webp",
+      "sha256": "28fc2579a93ed836899d42a28883575fa2d7cce73c6eb9811ecfdfd17cab3c64"
+    },
+    {
+      "file": "attorney-a/concede/001.webp",
+      "source": "Phoenix",
+      "pose": "p-down",
+      "sha256": "6b592e389e814b2448974cf151aec5d0b45f47616fecb0ec01a0ef0a5981e053"
+    },
+    {
+      "file": "attorney-a/concede/002.webp",
+      "source": "Phoenix",
+      "pose": "p-down",
+      "sha256": "6b592e389e814b2448974cf151aec5d0b45f47616fecb0ec01a0ef0a5981e053"
+    },
+    {
+      "file": "attorney-a/concede/003.webp",
+      "source": "Phoenix",
+      "pose": "p-down",
+      "sha256": "6b592e389e814b2448974cf151aec5d0b45f47616fecb0ec01a0ef0a5981e053"
+    },
+    {
+      "file": "attorney-a/concede/004.webp",
+      "source": "Phoenix",
+      "pose": "p-down",
+      "sha256": "6b592e389e814b2448974cf151aec5d0b45f47616fecb0ec01a0ef0a5981e053"
+    },
+    {
+      "file": "attorney-a/confident/000.webp",
+      "source": "Phoenix",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "39d8ae8f8a3e03d78ddbcca54dcf283bf1a7a51643ebf944376a62165023e4f6"
+    },
+    {
+      "file": "attorney-a/confident_talk/001.webp",
+      "source": "Phoenix",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "a0db30cfbe9c640ddab4afa6f9a4a9390ac96363e9e2339a647ccdb092036d2c"
+    },
+    {
+      "file": "attorney-a/desk_slam/000.webp",
+      "source": "Phoenix",
+      "pose": "p-desk-raised-fixed",
+      "sha256": "370944cdd303344f8851e414dc16d4ebee7071de4a08f900ccd78ed2575d6047"
+    },
+    {
+      "file": "attorney-a/desk_slam/001.webp",
+      "source": "Phoenix",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "96aecd9afae7ce6098ae2498ccf0e020c16e97498f46d240b7035a916091d249"
+    },
+    {
+      "file": "attorney-a/desk_slam/002.webp",
+      "source": "Phoenix",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "96aecd9afae7ce6098ae2498ccf0e020c16e97498f46d240b7035a916091d249"
+    },
+    {
+      "file": "attorney-a/desk_talk/000.webp",
+      "source": "Phoenix",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "96aecd9afae7ce6098ae2498ccf0e020c16e97498f46d240b7035a916091d249"
+    },
+    {
+      "file": "attorney-a/desk_talk/001.webp",
+      "source": "Phoenix",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "ac1e1a580350537d7a664ec5d732cab686213dde916358310a0f77586ab9a2a3"
+    },
+    {
+      "file": "attorney-a/desk_talk/002.webp",
+      "source": "Phoenix",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "96aecd9afae7ce6098ae2498ccf0e020c16e97498f46d240b7035a916091d249"
+    },
+    {
+      "file": "attorney-a/desk_talk/003.webp",
+      "source": "Phoenix",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "ac1e1a580350537d7a664ec5d732cab686213dde916358310a0f77586ab9a2a3"
+    },
+    {
+      "file": "attorney-a/desk_talk/004.webp",
+      "source": "Phoenix",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "96aecd9afae7ce6098ae2498ccf0e020c16e97498f46d240b7035a916091d249"
+    },
+    {
+      "file": "attorney-a/embarrassed/000.webp",
+      "source": "Phoenix",
+      "pose": "p-emb-grin",
+      "sha256": "c3bb5310b268a13138d08b1f359ea184d8fbba9e1e1483a3d1aeb99b4c2371c1"
+    },
+    {
+      "file": "attorney-a/embarrassed/001.webp",
+      "source": "Phoenix",
+      "pose": "p-emb",
+      "sha256": "2cadac44d67694a2678c1ea16a0467702a8c79a8b198494f93ff46812b4fa01b"
+    },
+    {
+      "file": "attorney-a/embarrassed/002.webp",
+      "source": "Phoenix",
+      "pose": "p-emb",
+      "sha256": "2cadac44d67694a2678c1ea16a0467702a8c79a8b198494f93ff46812b4fa01b"
+    },
+    {
+      "file": "attorney-a/embarrassed/003.webp",
+      "source": "Phoenix",
+      "pose": "p-emb-grin",
+      "sha256": "c3bb5310b268a13138d08b1f359ea184d8fbba9e1e1483a3d1aeb99b4c2371c1"
+    },
+    {
+      "file": "attorney-a/embarrassed/004.webp",
+      "source": "Phoenix",
+      "pose": "p-emb",
+      "sha256": "2cadac44d67694a2678c1ea16a0467702a8c79a8b198494f93ff46812b4fa01b"
+    },
+    {
+      "file": "attorney-a/embarrassed_talk/001.webp",
+      "source": "Phoenix",
+      "pose": "p-emb-open",
+      "sha256": "3bd48b230937188ff85540f77f31393c53d4a3d619d638c7b07e475d6f034a0e"
+    },
+    {
+      "file": "attorney-a/embarrassed_talk/002.webp",
+      "source": "Phoenix",
+      "pose": "p-emb-grin",
+      "sha256": "c3bb5310b268a13138d08b1f359ea184d8fbba9e1e1483a3d1aeb99b4c2371c1"
+    },
+    {
+      "file": "attorney-a/embarrassed_talk/003.webp",
+      "source": "Phoenix",
+      "pose": "p-emb-open",
+      "sha256": "3bd48b230937188ff85540f77f31393c53d4a3d619d638c7b07e475d6f034a0e"
+    },
+    {
+      "file": "attorney-a/evidence/000.webp",
+      "source": "Phoenix",
+      "pose": "p-evidence-horizontal",
+      "sha256": "537b91c101605f7b5ab9bec673c22e2aa6163fda89ded0e4e214470ee3dda9a7"
+    },
+    {
+      "file": "attorney-a/evidence/001.webp",
+      "source": "Phoenix",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "3d9ec00d3108ca05c2706ba0f8c965daaf712d75f1edb01b41df3cc4f5bf427e"
+    },
+    {
+      "file": "attorney-a/evidence/002.webp",
+      "source": "Phoenix",
+      "pose": "p-evidence-horizontal",
+      "sha256": "537b91c101605f7b5ab9bec673c22e2aa6163fda89ded0e4e214470ee3dda9a7"
+    },
+    {
+      "file": "attorney-a/evidence/003.webp",
+      "source": "Phoenix",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "3d9ec00d3108ca05c2706ba0f8c965daaf712d75f1edb01b41df3cc4f5bf427e"
+    },
+    {
+      "file": "attorney-a/evidence_talk/000.webp",
+      "source": "Phoenix",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "277c72fbe7c913abccaca9243cc28e6c40a416275c42f71e9da82712be3f3130"
+    },
+    {
+      "file": "attorney-a/evidence_talk/001.webp",
+      "source": "Phoenix",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "3d9ec00d3108ca05c2706ba0f8c965daaf712d75f1edb01b41df3cc4f5bf427e"
+    },
+    {
+      "file": "attorney-a/hair_reaction/000.webp",
+      "source": "Phoenix",
+      "pose": "attorney-a/idle/000.webp",
+      "sha256": "28fc2579a93ed836899d42a28883575fa2d7cce73c6eb9811ecfdfd17cab3c64"
+    },
+    {
+      "file": "attorney-a/hair_reaction/001.webp",
+      "source": "Phoenix",
+      "pose": "p-hair-1",
+      "sha256": "32390bfd16c0f46275ff86b74921839aa46e8bb8d7c09378a73ee374407e240d"
+    },
+    {
+      "file": "attorney-a/hair_reaction/002.webp",
+      "source": "Phoenix",
+      "pose": "attorney-a/idle/000.webp",
+      "sha256": "28fc2579a93ed836899d42a28883575fa2d7cce73c6eb9811ecfdfd17cab3c64"
+    },
+    {
+      "file": "attorney-a/hair_reaction/003.webp",
+      "source": "Phoenix",
+      "pose": "p-hair-3",
+      "sha256": "42171f6feb06eec32386fb51bf61f2d84b24c279cd923266b834ac309df3a0c2"
+    },
+    {
+      "file": "attorney-a/hair_reaction/004.webp",
+      "source": "Phoenix",
+      "pose": "p-hair-4",
+      "sha256": "8db26ca8d9d77872c482b06950540265df88b6a643e8c6956f413dec6a6ce230"
+    },
+    {
+      "file": "attorney-a/hair_reaction/005.webp",
+      "source": "Phoenix",
+      "pose": "p-hair-5",
+      "sha256": "dc85353cfaaebe9b391ced58abd751e79f7b7b69803c7907a731ce00f34245ef"
+    },
+    {
+      "file": "attorney-a/hair_reaction/006.webp",
+      "source": "Phoenix",
+      "pose": "p-hair-6",
+      "sha256": "c2a034eaafea0782884c30278a353cbf5567049a567319c4693bd2176626d264"
+    },
+    {
+      "file": "attorney-a/hair_reaction/007.webp",
+      "source": "Phoenix",
+      "pose": "p-hair-7",
+      "sha256": "dc85353cfaaebe9b391ced58abd751e79f7b7b69803c7907a731ce00f34245ef"
+    },
+    {
+      "file": "attorney-a/hair_reaction/008.webp",
+      "source": "Phoenix",
+      "pose": "attorney-a/idle/000.webp",
+      "sha256": "28fc2579a93ed836899d42a28883575fa2d7cce73c6eb9811ecfdfd17cab3c64"
+    },
+    {
+      "file": "attorney-a/idle/000.webp",
+      "source": "Phoenix",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "28fc2579a93ed836899d42a28883575fa2d7cce73c6eb9811ecfdfd17cab3c64"
+    },
+    {
+      "file": "attorney-a/idle/001.webp",
+      "source": "Phoenix",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "2e5def1b43aa59e1565126018541c5cea1e5d4975fc882d679f572f164d56089"
+    },
+    {
+      "file": "attorney-a/idle/002.webp",
+      "source": "Phoenix",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "28fc2579a93ed836899d42a28883575fa2d7cce73c6eb9811ecfdfd17cab3c64"
+    },
+    {
+      "file": "attorney-a/intense_talk/000.webp",
+      "source": "Phoenix",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "98e1be2f0f8cce16f3df5f7d252c5fcd97df5227b62c37dc10dcb4c23fcc8757"
+    },
+    {
+      "file": "attorney-a/intense_talk/001.webp",
+      "source": "Phoenix",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "5962038d992b03b12332c70a866ee3db6b13006de89879dfb855bb66bf77e8b1"
+    },
+    {
+      "file": "attorney-a/intense_talk/002.webp",
+      "source": "Phoenix",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "0e6b5175eb0336b5258b65b8f492e5143dd6eb91fe4a3322350163088a0cc468"
+    },
+    {
+      "file": "attorney-a/nervous/000.webp",
+      "source": "Phoenix",
+      "pose": "p-nervous-tight",
+      "sha256": "65e39a6e71428541b46590660d9e29f2a02b172b106a163bff4b5705d2a0b0ec"
+    },
+    {
+      "file": "attorney-a/nervous/001.webp",
+      "source": "Phoenix",
+      "pose": "p-nervous-tight",
+      "sha256": "65e39a6e71428541b46590660d9e29f2a02b172b106a163bff4b5705d2a0b0ec"
+    },
+    {
+      "file": "attorney-a/nervous/002.webp",
+      "source": "Phoenix",
+      "pose": "p-nervous",
+      "sha256": "bba0da5f84c1413346f141020c20a0c6709dd1bd25684fca6dcf70da09a2df27"
+    },
+    {
+      "file": "attorney-a/nervous/003.webp",
+      "source": "Phoenix",
+      "pose": "p-nervous-tight",
+      "sha256": "65e39a6e71428541b46590660d9e29f2a02b172b106a163bff4b5705d2a0b0ec"
+    },
+    {
+      "file": "attorney-a/nervous/004.webp",
+      "source": "Phoenix",
+      "pose": "p-nervous",
+      "sha256": "bba0da5f84c1413346f141020c20a0c6709dd1bd25684fca6dcf70da09a2df27"
+    },
+    {
+      "file": "attorney-a/nervous/005.webp",
+      "source": "Phoenix",
+      "pose": "p-nervous-tight",
+      "sha256": "65e39a6e71428541b46590660d9e29f2a02b172b106a163bff4b5705d2a0b0ec"
+    },
+    {
+      "file": "attorney-a/objection/000.webp",
+      "source": "Phoenix",
+      "pose": "p-bent",
+      "sha256": "7dd1ba4d2eaaf7eb27034dce0a8c18c6f3ccdebeb564ef3ae75e2f0374ab9852"
+    },
+    {
+      "file": "attorney-a/objection/001.webp",
+      "source": "Phoenix",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "7a6f67e19b16db1d7c601118aad2253c8aa38169283e58fbf1ad6a8caaca4fd6"
+    },
+    {
+      "file": "attorney-a/objection/002.webp",
+      "source": "Phoenix",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "fa2fddc2423b54c3a80c25122af2e30f08a9175f197a76629e03db17be853909"
+    },
+    {
+      "file": "attorney-a/objection/003.webp",
+      "source": "Phoenix",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "3e37e4377c36a810f7679d8cdfc788ecdfc9a71812fef30410be3c2ab1ea8d6d"
+    },
+    {
+      "file": "attorney-a/point_idle/001.webp",
+      "source": "Phoenix",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "7a6f67e19b16db1d7c601118aad2253c8aa38169283e58fbf1ad6a8caaca4fd6"
+    },
+    {
+      "file": "attorney-a/point_talk/002.webp",
+      "source": "Phoenix",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "fa2fddc2423b54c3a80c25122af2e30f08a9175f197a76629e03db17be853909"
+    },
+    {
+      "file": "attorney-a/point_talk/003.webp",
+      "source": "Phoenix",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "3e37e4377c36a810f7679d8cdfc788ecdfc9a71812fef30410be3c2ab1ea8d6d"
+    },
+    {
+      "file": "attorney-a/shocked/000.webp",
+      "source": "Phoenix",
+      "pose": "p-nervous-open",
+      "sha256": "e690eb314dd7e0d6ae34b211eb971742fe71535ddf295610f58b0b9857913c38"
+    },
+    {
+      "file": "attorney-a/shocked/001.webp",
+      "source": "Phoenix",
+      "pose": "p-nervous-open",
+      "sha256": "e690eb314dd7e0d6ae34b211eb971742fe71535ddf295610f58b0b9857913c38"
+    },
+    {
+      "file": "attorney-a/shocked/002.webp",
+      "source": "Phoenix",
+      "pose": "p-clutch",
+      "sha256": "1dd5b0eadcd5c98b7d9e8b59ff407fe8592a3a167283b8b57bb49a2b332a295a"
+    },
+    {
+      "file": "attorney-a/talking/001.webp",
+      "source": "Phoenix",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "09002d9e1616bfe4f2b8c754bb3939e2013eda49cb7738e655dedb5b58f1a630"
+    },
+    {
+      "file": "attorney-a/talking/002.webp",
+      "source": "Phoenix",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "87a88488f35c13bda5f5a9f859c658eb97d6733af9f5d5ff6e41c3d150dde1b5"
+    },
+    {
+      "file": "attorney-a/thinking/000.webp",
+      "source": "Phoenix",
+      "pose": "p-think",
+      "sha256": "8015acde5b0448b3c45cc1786018c0cd3daeb3c520dd9663d77828cc043df5ce"
+    },
+    {
+      "file": "attorney-a/thinking/001.webp",
+      "source": "Phoenix",
+      "pose": "p-think",
+      "sha256": "8015acde5b0448b3c45cc1786018c0cd3daeb3c520dd9663d77828cc043df5ce"
+    },
+    {
+      "file": "attorney-a/thinking/002.webp",
+      "source": "Phoenix",
+      "pose": "p-think",
+      "sha256": "8015acde5b0448b3c45cc1786018c0cd3daeb3c520dd9663d77828cc043df5ce"
+    },
+    {
+      "file": "attorney-a/thinking_talk/000.webp",
+      "source": "Phoenix",
+      "pose": "p-think",
+      "sha256": "8015acde5b0448b3c45cc1786018c0cd3daeb3c520dd9663d77828cc043df5ce"
+    },
+    {
+      "file": "attorney-a/thinking_talk/001.webp",
+      "source": "Phoenix",
+      "pose": "p-think-small",
+      "sha256": "152fe6be2778debf1f932ff8477dcb4ba6a2b342ac243167d0a81b22def2bb87"
+    },
+    {
+      "file": "attorney-a/thinking_talk/002.webp",
+      "source": "Phoenix",
+      "pose": "p-think",
+      "sha256": "8015acde5b0448b3c45cc1786018c0cd3daeb3c520dd9663d77828cc043df5ce"
+    },
+    {
+      "file": "attorney-a/thinking_talk/003.webp",
+      "source": "Phoenix",
+      "pose": "p-think-small",
+      "sha256": "152fe6be2778debf1f932ff8477dcb4ba6a2b342ac243167d0a81b22def2bb87"
+    },
+    {
+      "file": "attorney-a/thinking_talk/004.webp",
+      "source": "Phoenix",
+      "pose": "p-think",
+      "sha256": "8015acde5b0448b3c45cc1786018c0cd3daeb3c520dd9663d77828cc043df5ce"
+    },
+    {
+      "file": "attorney-a/thinking_talk/005.webp",
+      "source": "Phoenix",
+      "pose": "p-think-small",
+      "sha256": "152fe6be2778debf1f932ff8477dcb4ba6a2b342ac243167d0a81b22def2bb87"
+    },
+    {
+      "file": "attorney-b/concede/000.webp",
+      "source": "Edgeworth",
+      "pose": "attorney-b/confident/000.webp",
+      "sha256": "59e947042dfb4d673016c029a1e2614d254d615c6015a5d5cb92c17585865793"
+    },
+    {
+      "file": "attorney-b/concede/001.webp",
+      "source": "Edgeworth",
+      "pose": "e-bow",
+      "sha256": "fe202973255a994dda6493e11724082dcf03da57439516c70b1fcd228f189b03"
+    },
+    {
+      "file": "attorney-b/confident/000.webp",
+      "source": "Edgeworth",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "59e947042dfb4d673016c029a1e2614d254d615c6015a5d5cb92c17585865793"
+    },
+    {
+      "file": "attorney-b/confident/001.webp",
+      "source": "Edgeworth",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "59e947042dfb4d673016c029a1e2614d254d615c6015a5d5cb92c17585865793"
+    },
+    {
+      "file": "attorney-b/confident/002.webp",
+      "source": "Edgeworth",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "59e947042dfb4d673016c029a1e2614d254d615c6015a5d5cb92c17585865793"
+    },
+    {
+      "file": "attorney-b/confident_talk/000.webp",
+      "source": "Edgeworth",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "59e947042dfb4d673016c029a1e2614d254d615c6015a5d5cb92c17585865793"
+    },
+    {
+      "file": "attorney-b/confident_talk/001.webp",
+      "source": "Edgeworth",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "5323fb31172fa21e845c9492b23b9eab0e6ce27d643bad36b44a0212742402e6"
+    },
+    {
+      "file": "attorney-b/confident_talk/002.webp",
+      "source": "Edgeworth",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "63aa9fca14abdf8be5b13d455792dfdf0cbdd9985c30b3b72cb73989b32b3759"
+    },
+    {
+      "file": "attorney-b/confident_talk/003.webp",
+      "source": "Edgeworth",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "5323fb31172fa21e845c9492b23b9eab0e6ce27d643bad36b44a0212742402e6"
+    },
+    {
+      "file": "attorney-b/desk_slam/000.webp",
+      "source": "Edgeworth",
+      "pose": "e-desk-raised",
+      "sha256": "f3bd3e3b818374e599ea5a0e2ec722f1d3255a9dd24aac1109bbefab33ef65b0"
+    },
+    {
+      "file": "attorney-b/desk_slam/001.webp",
+      "source": "Edgeworth",
+      "pose": "e-desk-raised",
+      "sha256": "f3bd3e3b818374e599ea5a0e2ec722f1d3255a9dd24aac1109bbefab33ef65b0"
+    },
+    {
+      "file": "attorney-b/desk_slam/002.webp",
+      "source": "Edgeworth",
+      "pose": "e-desk",
+      "sha256": "b141ccedfd6990aaa87653980955a24b7a8ab72f59c888518b6ada6faf4f0c92"
+    },
+    {
+      "file": "attorney-b/desk_talk/000.webp",
+      "source": "Edgeworth",
+      "pose": "e-desk",
+      "sha256": "b141ccedfd6990aaa87653980955a24b7a8ab72f59c888518b6ada6faf4f0c92"
+    },
+    {
+      "file": "attorney-b/desk_talk/001.webp",
+      "source": "Edgeworth",
+      "pose": "e-desk-open",
+      "sha256": "52e0ce1de435f0611832f8cdaa105a73f483d2ec19820f9e75328c1cacabef25"
+    },
+    {
+      "file": "attorney-b/desk_talk/002.webp",
+      "source": "Edgeworth",
+      "pose": "e-desk",
+      "sha256": "b141ccedfd6990aaa87653980955a24b7a8ab72f59c888518b6ada6faf4f0c92"
+    },
+    {
+      "file": "attorney-b/desk_talk/003.webp",
+      "source": "Edgeworth",
+      "pose": "e-desk-open",
+      "sha256": "52e0ce1de435f0611832f8cdaa105a73f483d2ec19820f9e75328c1cacabef25"
+    },
+    {
+      "file": "attorney-b/desk_talk/004.webp",
+      "source": "Edgeworth",
+      "pose": "e-desk",
+      "sha256": "b141ccedfd6990aaa87653980955a24b7a8ab72f59c888518b6ada6faf4f0c92"
+    },
+    {
+      "file": "attorney-b/evidence/000.webp",
+      "source": "Edgeworth",
+      "pose": "e-evidence",
+      "sha256": "adacea4ae7efd248575b600b5ce7eec8fea64929501241820b8368e5e4694ff3"
+    },
+    {
+      "file": "attorney-b/evidence/001.webp",
+      "source": "Edgeworth",
+      "pose": "e-evidence-open",
+      "sha256": "58ca3e40981eb55c2cee4c89eb4c2f3371b3507ec976730c7f8118497f73fceb"
+    },
+    {
+      "file": "attorney-b/evidence_talk/002.webp",
+      "source": "Edgeworth",
+      "pose": "e-evidence",
+      "sha256": "adacea4ae7efd248575b600b5ce7eec8fea64929501241820b8368e5e4694ff3"
+    },
+    {
+      "file": "attorney-b/idle/000.webp",
+      "source": "Edgeworth",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "0815f41d2ced62822c9425ce8dd502930c3856a4274572f10fce465a363e0521"
+    },
+    {
+      "file": "attorney-b/idle/001.webp",
+      "source": "Edgeworth",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "25d7c1077bdba792854b145eb0a78a16cbf92de7d2243d5fe987ce61e9cf5de0"
+    },
+    {
+      "file": "attorney-b/idle/002.webp",
+      "source": "Edgeworth",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "0f5899a87e2e68b7c062af0151fa6608ada706e2b016e4e3db0d06d86bdad18e"
+    },
+    {
+      "file": "attorney-b/idle/003.webp",
+      "source": "Edgeworth",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "b0397479a3a7fdbf813b6942203fd87888a751d5a55ff5f064a0fc26537d9c05"
+    },
+    {
+      "file": "attorney-b/nervous/000.webp",
+      "source": "Edgeworth",
+      "pose": "e-nervous",
+      "sha256": "fbda415a8793247d1b28cb45d7762b215333a1747bfe9992af628eaa5b3cda59"
+    },
+    {
+      "file": "attorney-b/nervous/001.webp",
+      "source": "Edgeworth",
+      "pose": "e-nervous-open",
+      "sha256": "ee8648e913183126ac1cf59021a1c583945207ec3764202f611166aa022b85a9"
+    },
+    {
+      "file": "attorney-b/nervous/002.webp",
+      "source": "Edgeworth",
+      "pose": "e-nervous-small",
+      "sha256": "e972ac4eea8cb80ff496790777f19754c9b1463b83cfaeaba52d9771ef8c5179"
+    },
+    {
+      "file": "attorney-b/objection/001.webp",
+      "source": "Edgeworth",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "5a42eb15af3ae9523ba048ea308890104d74baea9e5f42f9b10f212f90aab360"
+    },
+    {
+      "file": "attorney-b/objection/002.webp",
+      "source": "Edgeworth",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "5a42eb15af3ae9523ba048ea308890104d74baea9e5f42f9b10f212f90aab360"
+    },
+    {
+      "file": "attorney-b/point_talk/000.webp",
+      "source": "Edgeworth",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "5a42eb15af3ae9523ba048ea308890104d74baea9e5f42f9b10f212f90aab360"
+    },
+    {
+      "file": "attorney-b/point_talk/001.webp",
+      "source": "Edgeworth",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "0ede74a84103f425c3f5107d7e1ed66c5ff391e11f31a8ed7e1bfaacdbce085b"
+    },
+    {
+      "file": "attorney-b/point_talk/002.webp",
+      "source": "Edgeworth",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "85e8dc11d60bc2e6bf5dcfc803e63c8783cff583a8cee4a7e820cb93a11ba5c0"
+    },
+    {
+      "file": "attorney-b/point_talk/003.webp",
+      "source": "Edgeworth",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "0ede74a84103f425c3f5107d7e1ed66c5ff391e11f31a8ed7e1bfaacdbce085b"
+    },
+    {
+      "file": "attorney-b/shocked/000.webp",
+      "source": "Edgeworth",
+      "pose": "e-surprise",
+      "sha256": "8ebc18ffdaabe54a4a748574bfbc6f8c2f8a98ca5b11d82866b74dba0a387afa"
+    },
+    {
+      "file": "attorney-b/shocked/001.webp",
+      "source": "Edgeworth",
+      "pose": "e-shock",
+      "sha256": "58844784275c98ed4a0bed59dd3c3501777fb78672ebf9523c9155df219030eb"
+    },
+    {
+      "file": "attorney-b/thinking/000.webp",
+      "source": "Edgeworth",
+      "pose": "e-thinking",
+      "sha256": "230817071319779f5c29173f2ea54225040230959b8b177332445dc7e3670755"
+    },
+    {
+      "file": "attorney-b/thinking/001.webp",
+      "source": "Edgeworth",
+      "pose": "e-thinking",
+      "sha256": "230817071319779f5c29173f2ea54225040230959b8b177332445dc7e3670755"
+    },
+    {
+      "file": "attorney-b/thinking/002.webp",
+      "source": "Edgeworth",
+      "pose": "e-thinking",
+      "sha256": "230817071319779f5c29173f2ea54225040230959b8b177332445dc7e3670755"
+    },
+    {
+      "file": "attorney-b/thinking/003.webp",
+      "source": "Edgeworth",
+      "pose": "e-thinking",
+      "sha256": "230817071319779f5c29173f2ea54225040230959b8b177332445dc7e3670755"
+    },
+    {
+      "file": "attorney-b/thinking_talk/000.webp",
+      "source": "Edgeworth",
+      "pose": "e-thinking",
+      "sha256": "230817071319779f5c29173f2ea54225040230959b8b177332445dc7e3670755"
+    },
+    {
+      "file": "attorney-b/thinking_talk/001.webp",
+      "source": "Edgeworth",
+      "pose": "e-thinking-open",
+      "sha256": "e7f40f983059e5c0ab995ac301859491340f55386d126543fd5a821c41686b08"
+    },
+    {
+      "file": "attorney-b/thinking_talk/002.webp",
+      "source": "Edgeworth",
+      "pose": "e-thinking-small",
+      "sha256": "27f9927561e6741ced55b3bab2c18f7ca9fb291893ea5a310de280506bd25995"
+    },
+    {
+      "file": "attorney-b/thinking_talk/003.webp",
+      "source": "Edgeworth",
+      "pose": "e-thinking-open",
+      "sha256": "e7f40f983059e5c0ab995ac301859491340f55386d126543fd5a821c41686b08"
+    },
+    {
+      "file": "attorney-b/thinking_talk/004.webp",
+      "source": "Edgeworth",
+      "pose": "e-thinking",
+      "sha256": "230817071319779f5c29173f2ea54225040230959b8b177332445dc7e3670755"
+    },
+    {
+      "file": "attorney-b/thinking_talk/005.webp",
+      "source": "Edgeworth",
+      "pose": "e-thinking-small",
+      "sha256": "27f9927561e6741ced55b3bab2c18f7ca9fb291893ea5a310de280506bd25995"
+    },
+    {
+      "file": "judge/frames/r01_c02.webp",
+      "source": "Grey-bearded Judge",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "cfb8795a130b91ef13ad6941b3c2ae18cfe2d091f98e4831976fa27cbde69bfc"
+    },
+    {
+      "file": "judge/frames/r01_c03.webp",
+      "source": "Grey-bearded Judge",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "b7eb6007ffb833098dbf44fc3304fbb4f5cc29284ac7382d50a110492830c5c0"
+    },
+    {
+      "file": "judge/frames/r01_c06.webp",
+      "source": "Grey-bearded Judge",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "cfb8795a130b91ef13ad6941b3c2ae18cfe2d091f98e4831976fa27cbde69bfc"
+    },
+    {
+      "file": "judge/frames/r01_c08.webp",
+      "source": "Grey-bearded Judge",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "e6ab2401fba93e9255d9c90f0aa8b55ed80ab6b2ac60763e65afa4919093b4be"
+    },
+    {
+      "file": "judge/frames/r03_c06.webp",
+      "source": "Grey-bearded Judge",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "cfb8795a130b91ef13ad6941b3c2ae18cfe2d091f98e4831976fa27cbde69bfc"
+    },
+    {
+      "file": "judge/frames/r04_c05.webp",
+      "source": "Grey-bearded Judge",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "b7eb6007ffb833098dbf44fc3304fbb4f5cc29284ac7382d50a110492830c5c0"
+    },
+    {
+      "file": "judge/frames/r04_c07.webp",
+      "source": "Grey-bearded Judge",
+      "pose": "j-left",
+      "sha256": "44a5c588e98786a6a5f32ad764f1c5c904560231530f15a5e9d2291159349f6d"
+    },
+    {
+      "file": "judge/frames/r05_c01.webp",
+      "source": "Grey-bearded Judge",
+      "pose": "j-right",
+      "sha256": "ebb53481999be8880fa4c97f8f530be85dddb6e424f96aada3f2fe5f30272f8a"
+    },
+    {
+      "file": "judge/frames/r05_c02.webp",
+      "source": "Grey-bearded Judge",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "cfb8795a130b91ef13ad6941b3c2ae18cfe2d091f98e4831976fa27cbde69bfc"
+    },
+    {
+      "file": "judge/frames/r05_c03.webp",
+      "source": "Grey-bearded Judge",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "e6ab2401fba93e9255d9c90f0aa8b55ed80ab6b2ac60763e65afa4919093b4be"
+    },
+    {
+      "file": "judge/frames/r05_c05.webp",
+      "source": "Grey-bearded Judge",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "190ccfda0751e9c2fd0fb213de312eb68dd9112a5cbddf5c6eaa9f8e315a1ff6"
+    },
+    {
+      "file": "judge/frames/r06_c03.webp",
+      "source": "Grey-bearded Judge",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "e6ab2401fba93e9255d9c90f0aa8b55ed80ab6b2ac60763e65afa4919093b4be"
+    },
+    {
+      "file": "judge/frames/r06_c08.webp",
+      "source": "Grey-bearded Judge",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "b7eb6007ffb833098dbf44fc3304fbb4f5cc29284ac7382d50a110492830c5c0"
+    },
+    {
+      "file": "judge/frames/r07_c03.webp",
+      "source": "Grey-bearded Judge",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "cfb8795a130b91ef13ad6941b3c2ae18cfe2d091f98e4831976fa27cbde69bfc"
+    },
+    {
+      "file": "judge/frames/r07_c07.webp",
+      "source": "Grey-bearded Judge",
+      "pose": "j-neutral",
+      "sha256": "258544f5bab4286e6b817c51ddb3278dca5462a8380285d3d7bfc083975f7b7a"
+    },
+    {
+      "file": "judge/frames/r07_c08.webp",
+      "source": "Grey-bearded Judge",
+      "pose": "j-surprise-closed",
+      "sha256": "b220e7cb4b3c8b2664add353c53e85f34cf845ea14eb04289b5eb479f6089e6f"
+    },
+    {
+      "file": "judge/frames/r08_c01.webp",
+      "source": "Grey-bearded Judge",
+      "pose": "j-surprise-wide",
+      "sha256": "858627dd1f400652a3cc0f143e2c4bde49bffd9d85f28bd4ce6c18f4a046969d"
+    },
+    {
+      "file": "judge/frames/r08_c02.webp",
+      "source": "Grey-bearded Judge",
+      "pose": "j-surprise-mouth",
+      "sha256": "ea978bfade06d94fc8aa10f1ecf31410869616d4c12e76c53903f39140722723"
+    },
+    {
+      "file": "judge/frames/r08_c03.webp",
+      "source": "Grey-bearded Judge",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "cfb8795a130b91ef13ad6941b3c2ae18cfe2d091f98e4831976fa27cbde69bfc"
+    },
+    {
+      "file": "judge/frames/r08_c04.webp",
+      "source": "Grey-bearded Judge",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "cfb8795a130b91ef13ad6941b3c2ae18cfe2d091f98e4831976fa27cbde69bfc"
+    },
+    {
+      "file": "judge/frames/r08_c05.webp",
+      "source": "Grey-bearded Judge",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "e6ab2401fba93e9255d9c90f0aa8b55ed80ab6b2ac60763e65afa4919093b4be"
+    },
+    {
+      "file": "judge/frames/r08_c06.webp",
+      "source": "Grey-bearded Judge",
+      "pose": "previously verified PC atlas reconstruction",
+      "sha256": "190ccfda0751e9c2fd0fb213de312eb68dd9112a5cbddf5c6eaa9f8e315a1ff6"
+    }
+  ]
+}

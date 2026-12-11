@@ -1,0 +1,150 @@
+{
+  "policy": "Keep all 51 named clips, every source manifest frame reference, duration, and loop setting. Only verified native PC artwork is rendered. Repeated or substitute frames are explicitly listed.",
+  "substitutions": [
+    {
+      "actor": "Phoenix",
+      "clips": [
+        "desk_slam",
+        "desk_talk"
+      ],
+      "frames": "desk_slam/001–002 and desk_talk hand intervals",
+      "substitution": "Actual planted-hands desk pose with verified mouth variants; hold that pose through unverified tiny hand shifts.",
+      "reason": "The isolated intermediate hand geometry could not be matched with a verified placement."
+    },
+    {
+      "actor": "Phoenix",
+      "clips": [
+        "evidence_talk"
+      ],
+      "frames": "000–001",
+      "substitution": "Actual vertical paper/hand pose with verified neutral/open mouth; horizontal guide gesture is used in the evidence clip.",
+      "reason": "The simultaneous horizontal hand gesture and talking facial tile were not verified as a full combined pose."
+    },
+    {
+      "actor": "Edgeworth",
+      "clips": [
+        "point_idle",
+        "point_talk",
+        "objection"
+      ],
+      "frames": "Neutral point/blink intervals",
+      "substitution": "Authentic PC pointing hand with neutral and verified mouth tiles; repeat the nearest neutral expression.",
+      "reason": "The guide's minor blink transitions are not available as verified complete joins."
+    },
+    {
+      "actor": "Edgeworth",
+      "clips": [
+        "confident"
+      ],
+      "frames": "000–002",
+      "substitution": "Hold the authentic open-eyed, open-palms smirk.",
+      "reason": "The alternate closed-eye holds are simplified to the verified full PC head."
+    },
+    {
+      "actor": "Phoenix",
+      "clips": [
+        "thinking",
+        "thinking_talk"
+      ],
+      "frames": "thinking/001–002; thinking_talk mouth/eye intervals",
+      "substitution": "Authentic chin-in-hand PC pose and verified small-mouth patch; repeat the closest neutral pose at blink/large-mouth intervals.",
+      "reason": "The packed blink/large-mouth and hand tiles could not be joined with a verified facial alignment."
+    },
+    {
+      "actor": "Phoenix",
+      "clips": [
+        "concede"
+      ],
+      "frames": "001–004",
+      "substitution": "Full authentic downcast PC standing pose (eyes shut).",
+      "reason": "The guide uses multiple bowed-head/torso transitions; a complete aligned equivalent for each transitional head is not available."
+    },
+    {
+      "actor": "Phoenix",
+      "clips": [
+        "embarrassed",
+        "embarrassed_talk"
+      ],
+      "frames": "001–004 and mouth intervals",
+      "substitution": "Authentic hand-behind-head neutral, grin and open-mouth variants; repeat the nearest expression.",
+      "reason": "Some isolated blink/half-mouth tiles have no verified fit."
+    },
+    {
+      "actor": "Phoenix",
+      "clips": [
+        "coffee"
+      ],
+      "frames": "003",
+      "substitution": "Authentic mug-held pose instead of the drinking transition.",
+      "reason": "The drinking upper-body atlas tile has no verified full lower-torso join."
+    },
+    {
+      "actor": "Phoenix",
+      "clips": [
+        "coffee_spill"
+      ],
+      "frames": "000–007",
+      "substitution": "Reconstructed PC spill/cup tile with the original open-eye tile and eyeless blink variation.",
+      "reason": "Individual drip and intermediate eye expressions are simplified; timing is unchanged."
+    },
+    {
+      "actor": "Phoenix",
+      "clips": [
+        "hair_reaction"
+      ],
+      "frames": "001, 003–007",
+      "substitution": "Isolated authentic PC hair clumps at the guide's approximate rise/fall positions.",
+      "reason": "The old guide's temporary hair/face overlay layout is not available as complete PC frames."
+    },
+    {
+      "actor": "Edgeworth",
+      "clips": [
+        "thinking"
+      ],
+      "frames": "001–003",
+      "substitution": "Hold the authentic finger-at-temple pose; the talking clip uses separate verified facial patches.",
+      "reason": "No verified alternate blink/eye geometry for every guide interval."
+    },
+    {
+      "actor": "Edgeworth",
+      "clips": [
+        "desk_slam"
+      ],
+      "frames": "001",
+      "substitution": "Repeat the authentic raised-fist frame before the planted-hand frame.",
+      "reason": "The isolated open-palm transition cannot be joined cleanly to the raised sleeve."
+    },
+    {
+      "actor": "Edgeworth",
+      "clips": [
+        "shocked"
+      ],
+      "frames": "000",
+      "substitution": "Authentic wide-eyed standing PC reaction, followed by the gritted-teeth recoil pose.",
+      "reason": "The full extended-arm shouting transition has no verified complete PC assembly."
+    },
+    {
+      "actor": "Edgeworth",
+      "clips": [
+        "concede"
+      ],
+      "frames": "000",
+      "substitution": "Authentic confident open-palms gesture before the actual bowed concession.",
+      "reason": "The isolated extended-palm/conceding arm cannot be matched cleanly to the head and torso."
+    },
+    {
+      "actor": "Judge (grey beard)",
+      "clips": [
+        "approve",
+        "approve_talk",
+        "reject",
+        "reject_talk",
+        "verdict",
+        "verdict_talk"
+      ],
+      "frames": "Specialized ruling intervals",
+      "substitution": "Actual grey-bearded neutral, blink and mouth variants.",
+      "reason": "The grey-bearded atlas does not provide distinct complete gesture frames for every guide ruling."
+    }
+  ]
+}

@@ -34,13 +34,14 @@ export class CourtRuntime {
   private disposed = false;
   private ready = false;
   private started = false;
+  private courtroomMusic = false;
   constructor(canvas: HTMLCanvasElement, initial: Perspective = "judge") {
     this.state = initialCourtState(initial);
     this.sprites = Object.fromEntries(actors.map(actor => [actor, new SpritePlayer(actor, animations[actor], warning => this.warn(warning))])) as Record<Actor, SpritePlayer>;
     this.camera.cut(initial);
     this.scene = new SceneManager(canvas, this.images, this.camera, this.sprites);
     const measurement = document.createElement("canvas").getContext("2d");
-    if (measurement) measurement.font = "bold 28px Georgia, serif"; // bold gives a conservative wrap bound
+    if (measurement) measurement.font = '50px "Ace Attorney", Georgia, "Times New Roman", serif';
     this.dialogue = new DialogueEngine({
       view: view => this.patch({ dialogue: view }),
       talking: (speaker, pose) => this.talk(speaker, pose),
@@ -63,9 +64,11 @@ export class CourtRuntime {
   async initialize() {
     if (this.started) return; this.started = true;
     this.clock.start();
-    await this.images.preload(essentialImages, (loaded, total) => {
+    // The same locally bundled font must be ready before dialogue pagination.
+    const fontReady = document.fonts.load('50px "Ace Attorney"').catch(() => { this.warn("Courtroom font could not load; using the local serif fallback."); });
+    await Promise.all([fontReady, this.images.preload(essentialImages, (loaded, total) => {
       if (!this.disposed) this.patch({ loaded, total, progress: loaded / total });
-    });
+    })]);
     if (this.disposed) return;
     for (const warning of this.images.warnings) this.warn(warning);
     this.ready = true; this.patch({ phase: "ready", progress: 1 });
@@ -98,9 +101,9 @@ export class CourtRuntime {
   }
   startTrial(withOffice = false) {
     if (!this.ready || this.disposed) return Promise.resolve(false);
-    return this.runScript(withOffice ? [...officePrologue, ...mockTrial] : mockTrial, { reset: true, endPhase: "ended" });
+    return this.runScript(withOffice ? [...officePrologue, ...mockTrial] : mockTrial, { reset: true, endPhase: "ended", courtroomMusic: true });
   }
-  async runScript(input: ScriptStepInput[], options: { reset?: boolean; endPhase?: "ready" | "ended"; onComplete?: (event: CourtEvent) => void } = {}) {
+  async runScript(input: ScriptStepInput[], options: { reset?: boolean; endPhase?: "ready" | "ended"; courtroomMusic?: boolean; onComplete?: (event: CourtEvent) => void } = {}) {
     if (!this.ready || this.disposed) return false;
     const parsed = TrialScriptSchema.safeParse(input);
     if (!parsed.success) { this.warn("Invalid courtroom script payload."); this.patch({ phase: "error" }); return false; }
@@ -110,7 +113,12 @@ export class CourtRuntime {
       this.controller?.abort(); this.dialogue.reset(); this.clock.paused = false; this.audio.stopAll(); this.audio.pause(false);
       this.camera.cancelMotion(); this.scene.clearEffects(); this.patch({ phase: "playing", dramatic: false, verdict: null });
     }
-    // Called from the user interaction; create the audio context immediately.
+    // Set scene intent after the reset (which stops the old source), and
+    // unlock synchronously from the Start / Office prologue user gesture.
+    this.courtroomMusic = options.courtroomMusic ?? false;
+    const first = parsed.data[0];
+    const startsInOffice = "type" in first && first.type === "SCENE_CHANGE" && first.payload.scene === "office";
+    this.audio.requestMusic(this.courtroomMusic && !startsInOffice);
     void this.audio.unlock();
     const controller = this.controller = new AbortController();
     const signal = controller.signal;
@@ -146,7 +154,9 @@ export class CourtRuntime {
         const { to, duration, scene } = event.payload;
         if ((scene === "office") !== (to === "office")) throw new Error("Scene and camera perspective mismatch");
         this.dialogue.hide(); await camera.fadeTo(1, duration / 2, signal); void this.audio.play("transition");
-        camera.cut(to); this.patch({ perspective: to, shownEvidence: null }); await camera.fadeTo(0, duration / 2, signal); break;
+        camera.cut(to); this.patch({ perspective: to, shownEvidence: null });
+        if (this.courtroomMusic) this.audio.requestMusic(scene === "courtroom");
+        await camera.fadeTo(0, duration / 2, signal); break;
       }
       case "CAMERA_CUT": {
         this.dialogue.hide(); camera.cut(event.payload.to, event.payload.crossfadeMs); this.patch({ perspective: event.payload.to });
@@ -212,6 +222,10 @@ export class CourtRuntime {
   stopPreview() {
     this.generation++; this.controller?.abort(); this.dialogue.reset(); this.audio.stopAll();
     this.clock.paused = false; this.audio.pause(false); this.camera.cancelMotion(); this.scene.clearEffects(); this.patch({ phase: this.ready ? "ready" : "loading", dialogue: null, dramatic: false, verdict: null, shownEvidence: null });
+  }
+  returnToTitle() {
+    this.generation++; this.reset(); this.audio.requestMusic(false);
+    this.patch({ phase: "ready", steps: 0, step: 0 });
   }
   dispose() {
     this.disposed = true; this.generation++; this.controller?.abort(); this.dialogue.reset();

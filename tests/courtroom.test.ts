@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import native from "../public/assets/pc/characters/native-pc-frames.json";
+import origins from "../public/assets/pc/characters/origins.json";
 import { animations, actors, essentialImages } from "../lib/courtroom/assets";
 import { SpritePlayer } from "../lib/courtroom/sprite";
 import { FrameClock } from "../lib/courtroom/clock";
@@ -16,6 +19,28 @@ describe("courtroom asset contract", () => {
       expect(clip.durationMs.every(ms => ms > 0)).toBe(true);
     }
     for (const image of essentialImages) expect(existsSync("public" + image), image).toBe(true);
+  });
+  it("uses exclusively source-atlas-derived character frames with verifiable provenance", () => {
+    const actual = [...new Set(actors.flatMap(actor => Object.values(animations[actor]).flatMap(clip => clip.frames)))];
+    expect(actual).toHaveLength(150);
+    expect(native.frames.slice().sort()).toEqual(actual.map(frame=>frame.replace("/assets/pc/characters/","")).sort());
+    expect(native.sources).toHaveLength(3);
+    expect(native.provenance).toHaveLength(150);
+    for(const entry of native.provenance){
+      const asset="/assets/pc/characters/"+entry.file;
+      expect(createHash("sha256").update(readFileSync("public"+asset)).digest("hex"),asset).toBe(entry.sha256);
+      expect((origins as Record<string,number[]>)[asset][2]).toBe(2);
+      if(entry.file.startsWith("judge/"))expect(entry.source).toBe("Grey-bearded Judge");
+    }
+  });
+  it("registers every cropped PC frame with a positive density and keeps Edgeworth’s closed-mouth idle distinct from talk", () => {
+    for (const actor of actors) for (const clip of Object.values(animations[actor])) for (const frame of clip.frames) {
+      const origin = (origins as Record<string, number[]>)[frame];
+      expect(origin, frame).toBeDefined();
+      expect(origin[0]).toBeGreaterThanOrEqual(0); expect(origin[1]).toBeGreaterThanOrEqual(0);
+      expect(origin[2] ?? 1).toBeGreaterThan(0);
+    }
+    expect(animations.edgeworth.idle.frames).not.toEqual(animations.edgeworth.talking.frames);
   });
   it("plays every clip in sequence and holds one-shots rather than looping them", async () => {
     for (const actor of actors) for (const [name, clip] of Object.entries(animations[actor])) {
@@ -75,6 +100,16 @@ describe("dialogue playback", () => {
     expect(pages.length).toBeGreaterThan(2);
     expect(pages.map(p=>p.text).join("")).toBe(text);
     expect(text.slice(emphasis[0].start,emphasis[0].end)).toBe("important evidence.");
+  });
+  it("reserves the complete line breaks before text reveal and preserves explicit newlines", () => {
+    const text = "One two three four five six seven eight\nNine ten";
+    const pages = paginate(text, value => value.length, 14, 3);
+    expect(pages.map(p=>p.text).join("")).toBe(text);
+    for(const page of pages) {
+      expect(page.lines.length).toBeLessThanOrEqual(3);
+      for(const line of page.lines) expect(page.text.slice(line.start,line.end).length).toBeLessThanOrEqual(14);
+    }
+    expect(pages[0].lines.map(l=>pages[0].text.slice(l.start,l.end))).toEqual(["One two three ","four five six ","seven eight"]);
   });
   it("types progressively, skips without audio, and completes a line only on the next advance", async () => {
     const {engine, views, history, talking, resting, blip} = harness();

@@ -1,0 +1,752 @@
+{
+  "/assets/pc/characters/attorney-a/coffee/000.webp": [
+    162,
+    103,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/coffee/001.webp": [
+    162,
+    103,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/coffee/002.webp": [
+    162,
+    103,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/coffee/003.webp": [
+    162,
+    103,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/coffee_spill/000.webp": [
+    233,
+    99,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/coffee_spill/001.webp": [
+    233,
+    99,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/coffee_spill/002.webp": [
+    233,
+    99,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/coffee_spill/003.webp": [
+    233,
+    99,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/coffee_spill/004.webp": [
+    233,
+    99,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/coffee_spill/005.webp": [
+    233,
+    99,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/coffee_spill/006.webp": [
+    233,
+    99,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/coffee_spill/007.webp": [
+    233,
+    99,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/concede/000.webp": [
+    229,
+    107,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/concede/001.webp": [
+    220,
+    107,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/concede/002.webp": [
+    220,
+    107,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/concede/003.webp": [
+    220,
+    107,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/concede/004.webp": [
+    220,
+    107,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/confident/000.webp": [
+    204,
+    107,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/confident_talk/001.webp": [
+    215,
+    107,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/desk_slam/000.webp": [
+    187,
+    139,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/desk_slam/001.webp": [
+    138,
+    129,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/desk_slam/002.webp": [
+    138,
+    129,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/desk_talk/000.webp": [
+    137,
+    129,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/desk_talk/001.webp": [
+    137,
+    129,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/desk_talk/002.webp": [
+    137,
+    129,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/desk_talk/003.webp": [
+    137,
+    129,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/desk_talk/004.webp": [
+    137,
+    129,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/embarrassed/000.webp": [
+    139,
+    99,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/embarrassed/001.webp": [
+    139,
+    99,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/embarrassed/002.webp": [
+    139,
+    99,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/embarrassed/003.webp": [
+    139,
+    99,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/embarrassed/004.webp": [
+    139,
+    99,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/embarrassed_talk/001.webp": [
+    139,
+    99,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/embarrassed_talk/002.webp": [
+    139,
+    99,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/embarrassed_talk/003.webp": [
+    139,
+    99,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/evidence/000.webp": [
+    163,
+    107,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/evidence/001.webp": [
+    164,
+    107,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/evidence/002.webp": [
+    163,
+    107,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/evidence/003.webp": [
+    164,
+    107,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/evidence_talk/000.webp": [
+    164,
+    107,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/evidence_talk/001.webp": [
+    164,
+    107,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/hair_reaction/000.webp": [
+    229,
+    107,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/hair_reaction/001.webp": [
+    229,
+    107,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/hair_reaction/002.webp": [
+    229,
+    107,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/hair_reaction/003.webp": [
+    229,
+    107,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/hair_reaction/004.webp": [
+    229,
+    107,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/hair_reaction/005.webp": [
+    229,
+    107,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/hair_reaction/006.webp": [
+    229,
+    107,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/hair_reaction/007.webp": [
+    229,
+    107,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/hair_reaction/008.webp": [
+    229,
+    107,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/idle/000.webp": [
+    229,
+    107,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/idle/001.webp": [
+    229,
+    107,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/idle/002.webp": [
+    229,
+    107,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/intense_talk/000.webp": [
+    276,
+    265,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/intense_talk/001.webp": [
+    270,
+    265,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/intense_talk/002.webp": [
+    274,
+    265,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/nervous/000.webp": [
+    243,
+    119,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/nervous/001.webp": [
+    243,
+    119,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/nervous/002.webp": [
+    243,
+    119,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/nervous/003.webp": [
+    243,
+    119,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/nervous/004.webp": [
+    243,
+    119,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/nervous/005.webp": [
+    243,
+    119,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/objection/000.webp": [
+    157,
+    101,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/objection/001.webp": [
+    124,
+    103,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/objection/002.webp": [
+    124,
+    103,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/objection/003.webp": [
+    124,
+    103,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/point_idle/001.webp": [
+    124,
+    103,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/point_talk/002.webp": [
+    124,
+    103,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/point_talk/003.webp": [
+    124,
+    103,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/shocked/000.webp": [
+    244,
+    121,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/shocked/001.webp": [
+    244,
+    121,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/shocked/002.webp": [
+    183,
+    156,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/talking/001.webp": [
+    229,
+    107,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/talking/002.webp": [
+    229,
+    107,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/thinking/000.webp": [
+    222,
+    111,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/thinking/001.webp": [
+    222,
+    111,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/thinking/002.webp": [
+    222,
+    111,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/thinking_talk/000.webp": [
+    222,
+    111,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/thinking_talk/001.webp": [
+    222,
+    111,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/thinking_talk/002.webp": [
+    222,
+    111,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/thinking_talk/003.webp": [
+    222,
+    111,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/thinking_talk/004.webp": [
+    222,
+    111,
+    2
+  ],
+  "/assets/pc/characters/attorney-a/thinking_talk/005.webp": [
+    222,
+    111,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/concede/000.webp": [
+    146,
+    109,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/concede/001.webp": [
+    168,
+    197,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/confident/000.webp": [
+    146,
+    109,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/confident/001.webp": [
+    146,
+    109,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/confident/002.webp": [
+    146,
+    109,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/confident_talk/000.webp": [
+    146,
+    109,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/confident_talk/001.webp": [
+    146,
+    109,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/confident_talk/002.webp": [
+    146,
+    109,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/confident_talk/003.webp": [
+    146,
+    109,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/desk_slam/000.webp": [
+    193,
+    131,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/desk_slam/001.webp": [
+    193,
+    131,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/desk_slam/002.webp": [
+    188,
+    119,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/desk_talk/000.webp": [
+    188,
+    119,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/desk_talk/001.webp": [
+    188,
+    119,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/desk_talk/002.webp": [
+    188,
+    119,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/desk_talk/003.webp": [
+    188,
+    119,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/desk_talk/004.webp": [
+    188,
+    119,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/evidence/000.webp": [
+    212,
+    121,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/evidence/001.webp": [
+    212,
+    121,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/evidence_talk/002.webp": [
+    212,
+    121,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/idle/000.webp": [
+    256,
+    125,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/idle/001.webp": [
+    256,
+    125,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/idle/002.webp": [
+    256,
+    125,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/idle/003.webp": [
+    256,
+    125,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/nervous/000.webp": [
+    182,
+    205,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/nervous/001.webp": [
+    182,
+    205,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/nervous/002.webp": [
+    182,
+    205,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/objection/001.webp": [
+    293,
+    119,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/objection/002.webp": [
+    293,
+    119,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/point_talk/000.webp": [
+    293,
+    119,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/point_talk/001.webp": [
+    293,
+    119,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/point_talk/002.webp": [
+    293,
+    119,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/point_talk/003.webp": [
+    293,
+    119,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/shocked/000.webp": [
+    257,
+    125,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/shocked/001.webp": [
+    223,
+    131,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/thinking/000.webp": [
+    199,
+    129,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/thinking/001.webp": [
+    199,
+    129,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/thinking/002.webp": [
+    199,
+    129,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/thinking/003.webp": [
+    199,
+    129,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/thinking_talk/000.webp": [
+    199,
+    129,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/thinking_talk/001.webp": [
+    199,
+    129,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/thinking_talk/002.webp": [
+    199,
+    129,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/thinking_talk/003.webp": [
+    199,
+    129,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/thinking_talk/004.webp": [
+    199,
+    129,
+    2
+  ],
+  "/assets/pc/characters/attorney-b/thinking_talk/005.webp": [
+    199,
+    129,
+    2
+  ],
+  "/assets/pc/characters/judge/frames/r01_c02.webp": [
+    143,
+    37,
+    2
+  ],
+  "/assets/pc/characters/judge/frames/r01_c03.webp": [
+    143,
+    37,
+    2
+  ],
+  "/assets/pc/characters/judge/frames/r01_c06.webp": [
+    143,
+    37,
+    2
+  ],
+  "/assets/pc/characters/judge/frames/r01_c08.webp": [
+    143,
+    37,
+    2
+  ],
+  "/assets/pc/characters/judge/frames/r03_c06.webp": [
+    143,
+    37,
+    2
+  ],
+  "/assets/pc/characters/judge/frames/r04_c05.webp": [
+    143,
+    37,
+    2
+  ],
+  "/assets/pc/characters/judge/frames/r04_c07.webp": [
+    143,
+    37,
+    2
+  ],
+  "/assets/pc/characters/judge/frames/r05_c01.webp": [
+    143,
+    37,
+    2
+  ],
+  "/assets/pc/characters/judge/frames/r05_c02.webp": [
+    143,
+    37,
+    2
+  ],
+  "/assets/pc/characters/judge/frames/r05_c03.webp": [
+    143,
+    37,
+    2
+  ],
+  "/assets/pc/characters/judge/frames/r05_c05.webp": [
+    143,
+    37,
+    2
+  ],
+  "/assets/pc/characters/judge/frames/r06_c03.webp": [
+    143,
+    37,
+    2
+  ],
+  "/assets/pc/characters/judge/frames/r06_c08.webp": [
+    143,
+    37,
+    2
+  ],
+  "/assets/pc/characters/judge/frames/r07_c03.webp": [
+    143,
+    37,
+    2
+  ],
+  "/assets/pc/characters/judge/frames/r07_c07.webp": [
+    143,
+    37,
+    2
+  ],
+  "/assets/pc/characters/judge/frames/r07_c08.webp": [
+    143,
+    37,
+    2
+  ],
+  "/assets/pc/characters/judge/frames/r08_c01.webp": [
+    143,
+    37,
+    2
+  ],
+  "/assets/pc/characters/judge/frames/r08_c02.webp": [
+    143,
+    37,
+    2
+  ],
+  "/assets/pc/characters/judge/frames/r08_c03.webp": [
+    143,
+    37,
+    2
+  ],
+  "/assets/pc/characters/judge/frames/r08_c04.webp": [
+    143,
+    37,
+    2
+  ],
+  "/assets/pc/characters/judge/frames/r08_c05.webp": [
+    143,
+    37,
+    2
+  ],
+  "/assets/pc/characters/judge/frames/r08_c06.webp": [
+    143,
+    37,
+    2
+  ]
+}

@@ -3,10 +3,11 @@ import type { DialoguePayload, Interruption } from "./events";
 import { abortError } from "./clock";
 
 export interface Emphasis { start: number; end: number }
-export interface Page { start: number; end: number; text: string }
+export interface LineRange { start: number; end: number }
+export interface Page { start: number; end: number; text: string; lines: LineRange[] }
 export interface DialogueView {
   speaker: Speaker; text: string; revealed: number; emphasis: Emphasis[];
-  page: number; pages: number; complete: boolean; interrupted: boolean;
+  page: number; pages: number; complete: boolean; interrupted: boolean; lines: LineRange[];
 }
 export interface HistoryEntry { speaker: Speaker; text: string; interrupted: boolean }
 export function parseEmphasis(input: string) {
@@ -17,27 +18,37 @@ export function parseEmphasis(input: string) {
 }
 // Measure actual font width in the browser; a deterministic approximation is
 // used in unit tests. Pages preserve source offsets for interruption/resumption.
-export function paginate(text: string, measure: (text: string) => number = value => value.length * 14, maxWidth = 1115, maxLines = 3): Page[] {
+export function paginate(text: string, measure: (text: string) => number = value => value.length * 21, maxWidth = 878, maxLines = 3): Page[] {
   const pages: Page[] = [];
-  let start = 0, line = "", lines = 1, end = 0;
+  let start = 0, lineStart = 0, line = "", end = 0;
+  let lines: LineRange[] = [];
   const tokens = text.match(/\S+[^\S\n]*|\n|[^\S\n]+/gu) ?? [];
-  const addPage = () => { if (end > start) pages.push({ start, end, text: text.slice(start, end) }); start = end; line = ""; lines = 1; };
+  const addPage = () => {
+    if (end > start) pages.push({ start, end, text: text.slice(start, end), lines: lines.map(r => ({start:r.start-start,end:r.end-start})) });
+    start = end; lines = [];
+  };
+  const finishLine = (lineEnd = end) => {
+    lines.push({ start: lineStart, end: lineEnd });
+    lineStart = end; line = "";
+    if (lines.length >= maxLines) addPage();
+  };
   for (const token of tokens) {
     const parts = measure(token) > maxWidth && token !== "\n" ? Array.from(token) : [token];
     for (const part of parts) {
       if (part === "\n") {
         end += part.length;
-        if (lines >= maxLines) addPage(); else { lines++; line = ""; }
+        finishLine(end - part.length);
         continue;
       }
       if (line && measure(line + part) > maxWidth) {
-        if (lines >= maxLines) addPage(); else { lines++; line = ""; }
+        finishLine();
       }
       end += part.length; line += part;
     }
   }
-  addPage();
-  return pages.length ? pages : [{ start: 0, end: text.length, text }];
+  if (end > lineStart) finishLine();
+  if (lines.length) addPage();
+  return pages.length ? pages : [{ start: 0, end: text.length, text, lines:[{start:0,end:text.length}] }];
 }
 export function interruptionIndex(text: string, trigger: Interruption) {
   if (trigger.kind === "character") return Math.min(text.length, trigger.value);
@@ -80,7 +91,7 @@ export class DialogueEngine {
     this.callbacks.view({
       speaker: a.payload.speaker, text: p.text, revealed: Math.max(0, a.index - p.start),
       emphasis: a.emphasis.filter(e => e.end > p.start && e.start < p.end).map(e => ({ start: Math.max(0, e.start - p.start), end: Math.min(p.end, e.end) - p.start })),
-      page: a.page + 1, pages: a.pages.length, complete: a.complete, interrupted,
+      lines: p.lines, page: a.page + 1, pages: a.pages.length, complete: a.complete, interrupted,
     });
   }
   start(payload: DialoguePayload, signal?: AbortSignal, resume?: { page: number; index: number; elapsed: number }): Promise<"advanced" | "interrupted"> {

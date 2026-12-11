@@ -1,0 +1,14 @@
+{
+  "clips": 51,
+  "frameReferences": 200,
+  "uniqueFrames": 150,
+  "repairedPixels": 2064,
+  "mattePixels": 0,
+  "warnings": [
+    "All 150 runtime character images are PC-atlas-derived; no legacy/mobile character pixel is rendered.",
+    "Some packed intermediate expressions/gestures use the nearest verified PC equivalent. See characters/pose-substitutions.json."
+  ],
+  "nativePcFrames": 150,
+  "newlyRebuiltPcFrames": 90,
+  "legacyRenderedFrames": 0
+}

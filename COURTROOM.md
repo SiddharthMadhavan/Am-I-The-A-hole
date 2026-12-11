@@ -20,11 +20,11 @@ The first three routes are static Next.js pages with client-side rendering engin
 
 ## Playing the trial
 
-Click **Start trial**. Dialogue auto-advances by default at 24 characters per second, including punctuation pauses and a short reading hold. Click the stage, press Space/Enter, or use **Next** to complete a page instantly; advance again to go to the next page/line. Pause/resume, restart, and automatic advancement are available in the bottom transport bar. The top-right tools open the court record, dialogue history, audio settings and fullscreen. Opening a drawer temporarily pauses active proceedings.
+Click **Start trial**. The active stage contains the original supplied PC textures, a blue short-name plate, serif typewriter dialogue and the advance chevron; no persistent case header or progress strip covers the artwork. Dialogue auto-advances by default at 24 characters per second, including punctuation pauses and a short reading hold. Click the stage, press Space/Enter, or use the chevron to complete a page instantly; advance again to go to the next page/line. Open **Options** (or press Escape) for pause/resume, restart, playback, court record, dialogue history, mute, settings, fullscreen and return to title. Opening a drawer temporarily pauses active proceedings.
 
 The record contains five fictional messages and two explicitly labeled disputed interpretations. The script presents and highlights individual exhibits, challenges interpretations, accepts the actual messages, rejects unsupported claims, and produces a reasoned fictional verdict. The judge intervenes at relevant evidence disputes rather than after every exchange.
 
-Audio initializes only after an interaction. The supplied dialogue blip has a different playback rate and interval for each speaker; a short synthesized electronic tone is the fallback. Music is optional and initially off. Master, dialogue, effect, and music gain controls are independent.
+Audio initializes only after an interaction. The supplied dialogue blip has a different playback rate and interval for each speaker; a short synthesized electronic tone is the fallback. The supplied OST, `public/assets/audio/trial-music.mp3`, is enabled by default and loops once beneath dialogue in court. It begins only after interaction (on Start trial, or when the office prologue enters court). Master, dialogue, effects, and music gain controls are independent. Muting changes the master gain, rather than restarting the track. The original silence was caused by the music preference defaulting off and reset/scene transitions not explicitly requesting the track. Scene intent is now separate from preference; a generation guard prevents stale decode completions from stacking loops on restart. Returning to the title or leaving the route stops the source.
 
 ## Engine architecture
 
@@ -44,33 +44,34 @@ The rendering flow is: **validated script → event runner → scene/camera/spri
 | `lib/courtroom/mock-trial.ts` | Original case, fictional evidence, optional office prologue and scripted proceedings. |
 | `components/courtroom/` | Thin React stage and playback controls; dialogue/evidence are DOM overlays. Debug routes use the same engines. |
 
-The stage is always **1280 × 720** internally. A ResizeObserver proportionally scales the whole stage and letterboxes at other aspect ratios. Each sprite image retains its original 384 × 240 registered canvas and is drawn at a character-specific anchor and uniform scale. Desk poses have a fixed pose-level hand-contact offset, not per-frame automatic cropping. The dedicated Phoenix face clip is deliberately framed as a close-up. Panoramic shots render the supplied wall as a continuous world with the attorneys and their benches at fixed world positions; judge, office and evidence shots use separate background layers. Crossfades use an offscreen snapshot. React never advances a frame timer or re-renders the Canvas per animation frame.
+The stage is always **1280 × 720** internally. A ResizeObserver proportionally scales the whole stage and letterboxes at other aspect ratios. Cropped PC sprites retain a 768 × 480 logical registered canvas (equivalent to the previous 384 × 240 playfield), with source origins and optional density in `origins.json`. Each is drawn at a character-specific anchor and uniform scale; the 2× density of selected native crops does not change their on-screen proportions. Desk poses have a fixed pose-level hand-contact offset, not per-frame automatic cropping. The dedicated Phoenix face clip is deliberately framed as a close-up. Panoramic shots render the supplied wall as a continuous world with the attorneys and their benches at fixed world positions; judge, office and evidence shots use separate background layers. Crossfades use an offscreen snapshot. React never advances a frame timer or re-renders the Canvas per animation frame.
 
 ## Assets and inspection
 
-The supplied manifest contains **51 clips / 201 references / 173 distinct frame PNGs**. All existing extracted animations are reused, including the Phoenix-only coffee, hair reaction, embarrassment and face close-up clips. The judge's approval, rejection and verdict motions are the supplied approximate pose sequences, not newly invented poses. The gavel graphic is a separate supplied effect.
+The runtime uses **51 clips / 200 frame references / 150 distinct transparent WebP files**. All 150 character assets are reconstructed exclusively from the supplied original PC character atlases (Phoenix Wright, Miles Edgeworth and the **grey-bearded** judge). This revision replaced the remaining 90 legacy-derived files and kept the 60 previously verified native crops. No mobile/legacy character image contributes pixels to the runtime. The historical asset directories and original PC-update guides remain unchanged.
+
+The rebuilt sprites retain the original per-frame durations, clip order, loop flags and logical 768 × 480 registration. Source assemblies use actual atlas heads, facial overlays, sleeves, hands, hair, cups, evidence paper and robe tiles. Frame hashes and the three source-atlas hashes are recorded in `characters/native-pc-frames.json`. Verified source-derived frames retain a 2× density, independently of their logical registered size. Where a complete source assembly was not verified, the nearest authentic PC pose replaces the original guide interval (see the explicit substitution list below).
 
 The browser-ready assets live in:
 
 ```text
 public/assets/
-  characters/           # extracted frame PNGs and adapted animations.json
-  backgrounds/          # panorama, judge, witness, office
-  foreground/           # left/right/center desks and exact judge bench crop
-  effects/              # supplied exclamations, speed lines and gavel
-  audio/                # supplied dialogue/sound/music files
-  asset-report.json
+  pc/
+    characters/       # registered WebP crops, animations.json and origins.json
+    backgrounds/      # 6400 × 1080 panorama, judge, witness and wide views
+    foreground/       # supplied attorney desks and judge bench
+    ui/               # talk_bg.png, name_bg.png, select_arrow.png and menu textures
+    fonts/            # locally bundled Ace-Attorney.ttf
+    effects/          # supplied Objection!, Hold it!, Take that!, and gavel
+    evidence/         # supplied evidence imagery
+    asset-report.json
+  backgrounds/office.webp
+  audio/              # supplied dialogue/sound/music files, including trial-music.mp3
 ```
 
-The original sprite sheets/frames remain unchanged in `assets/`. The preparation script validates dimensions, transparency, missing frames and duration counts. It copies only referenced PNGs, repairs only tiny fully enclosed Edgeworth alpha holes, removes identified green sheet-matte fringe on foreground and outer background edges, and extracts the exact matching judge bench from the supplied judge-view image. It does not reprocess the source sprite sheets. The originals are still the source of truth. The panorama's intermediate blur and Edgeworth's lower source resolution are inherent in the supplied materials; the renderer never stretches assets to hide them.
+The renderer uses the source textures with nine-slice dialogue-panel borders, a restrained navy tint, and proportional placement. The supplied `Ace-Attorney.ttf` is bundled locally under `public/assets/pc/fonts/`; it is a retro pixel-style typeface rather than the serif face in the HD screenshot reference. The dialogue uses the supplied font at 50px with a 49px line height and the nameplate uses it at 35px. The runtime waits for it to load before calculating pagination; Georgia is only a load-failure fallback. Text line ranges are measured using the same family, weight and size as the panel and fixed before the typewriter starts. The original art, audio and previous extraction assets are preserved.
 
-The generated browser-ready files are included in the project and do not require image processing at runtime. To regenerate after adding approved assets (uses the optional Sharp dependency installed with Next.js):
-
-```sh
-node scripts/prepare-courtroom-assets.mjs
-```
-
-To add a clip, put transparent registered PNGs under the appropriate actor directory in the source pack and extend its `animations.json` with:
+To add a clip, put transparent registered WebP or PNG crops under the appropriate actor directory in `public/assets/pc/characters` and extend its `animations.json` with:
 
 ```json
 {
@@ -80,7 +81,35 @@ To add a clip, put transparent registered PNGs under the appropriate actor direc
 }
 ```
 
-Regenerate the public assets. The typed registry automatically discovers clips, and the playground lists them. Use the playground checkerboard with the bench hidden to inspect transparency; then restore the desired background and bench and tune X, Y and scale. Copy the placement JSON, update `placements` in `scene.ts` and `cameraPositions` in `camera.ts`. Add a mapping to `restingPose` or `defaultFollow` in `sprite.ts` when the new clip has a meaningful resting or follow-up pose. Unavailable poses fall back to idle or talking rather than inventing a frame.
+Add a corresponding origin entry keyed by the complete public URL in `origins.json`: `[left, top, density]` (density defaults to 1). The typed registry automatically discovers clips, and the playground lists them. Use the playground checkerboard with the bench hidden to inspect transparency; then restore the desired background and bench and tune X, Y and scale. Copy the placement JSON, update `placements` in `scene.ts` and `cameraPositions` in `camera.ts`. Add a mapping to `restingPose` or `defaultFollow` in `sprite.ts` when the new clip has a meaningful resting or follow-up pose. Unavailable poses fall back to idle or talking rather than inventing a frame.
+
+## PC pose substitutions
+
+The complete machine-readable list is [pose-substitutions.json](public/assets/pc/characters/pose-substitutions.json). Replacements preserve the authored duration; no non-PC pixels are used.
+
+| Actor / motion | Nearest verified PC pose |
+| --- | --- |
+| Phoenix desk / paper talking | Actual planted-hands and vertical-paper speaking poses; verified native hand motion used in desk/evidence action clips. |
+| Phoenix thinking | Actual finger-at-chin pose and small-mouth tile; neutral holds replace unverified blink or large-mouth intervals. |
+| Phoenix conceding | Actual downcast standing pose instead of isolated bowed-head transitions. |
+| Phoenix embarrassed | Actual hand-behind-head neutral, grin and speaking variants. |
+| Phoenix coffee drinking | Actual mug-held pose instead of the incomplete drinking torso transition. |
+| Phoenix coffee spill | Actual spill/cup pixels and open/eyeless variants; intermediate drips/eye tiles simplified. |
+| Phoenix hair reaction | Actual isolated hair clumps placed at the guide's approximate positions; native idle body. |
+| Edgeworth pointing / confident | Actual pointing and open-palms smirk; repeated neutral holds where blink tiles were not verified. |
+| Edgeworth thinking | Actual finger-at-temple pose and verified mouth tiles; alternate blink intervals repeat the hold. |
+| Edgeworth desk slam | Authentic raised fist repeated for the unverified open-palm transition, then planted hand. |
+| Edgeworth shocked | Authentic wide-eyed reaction followed by the gritted recoil; extended-arm intermediate replaced. |
+| Edgeworth concede | Actual open-palms pose before authentic bow, instead of an incomplete extended-arm tile. |
+| Grey-bearded judge rulings | Authentic grey-bearded neutral/blink/speaking variants when distinct ruling gestures are unavailable. |
+
+To re-run the extraction of the 90 newly rebuilt frames, use the original atlas PNGs as arguments (the previously verified 60 are checked-in native crops):
+
+```sh
+node scripts/rebuild-pc-sprites.mjs "/path/Phoenix Wright.png" "/path/Miles Edgeworth.png" "/path/The Judges.png" --apply
+```
+
+Without `--apply`, the script produces a source-variant review board in the ignored `.tmp-court/pc-rebuild/` directory. The old frame files are sampled only for position matching, never composited into a sprite. The generated runtime files and complete provenance map are included with the project.
 
 ## Add a trial event
 
@@ -124,7 +153,7 @@ npx playwright install chromium
 npm run test:e2e -- tests/e2e/courtroom.spec.ts
 ```
 
-The browser suite launches the production build on port 3100. It validates every manifest clip through the playground, frame-stepping, scene changes, interruption/rulings/verdict, restart/pause, keyboard advance, effect controls, letterboxing, fullscreen, and the office route. It checks actual Web Audio blip playback/skip synchronization and decodes the supplied sound assets. It records visual checkpoints in `test-results/courtroom/`. A default-speed walkthrough reached the verdict in about **3 minutes 59 seconds**, and the accelerated walkthrough covered the entire same event sequence. For default-speed real-time playback on Windows:
+The browser suite launches the production build on port 3100. It validates every manifest clip through the playground, frame-stepping, scene changes, interruption/rulings/verdict, restart/pause, keyboard advance, effect controls, letterboxing, fullscreen, and the office route. It checks actual Web Audio blip playback/skip synchronization, MP3 decoding and nonzero sample energy, a running AudioContext clock under dialogue, mute/unmute, volume, restart and office entry, and the locally rendered supplied Ace Attorney font and fixed line ranges. It records visual checkpoints in `test-results/courtroom/`; selected final captures are in [artifacts/courtroom-pc/rebuilt](artifacts/courtroom-pc/rebuilt/). The latest unit suite verifies all 150 file hashes and source registrations in addition to the event tests. Chrome confirmed the actual custom font family Ace Attorney and PostScript name Ace-Attorney, and decode the OST at 115.009 seconds with nonzero PCM samples and a continuously advancing playback clock. The headless environment does not provide physical speaker monitoring. The accelerated walkthrough covers the entire scripted event sequence. The prior default-speed walkthrough reached the verdict in about **3 minutes 59 seconds**. For default-speed real-time playback on Windows:
 
 ```powershell
 $env:PLAYWRIGHT_CHANNEL = "chrome" # optionally use installed Chrome

@@ -2,7 +2,7 @@ import type { FrameClock } from "./clock";
 export const perspectives = ["phoenix", "edgeworth", "judge", "wide", "evidence", "office"] as const;
 export type Perspective = typeof perspectives[number];
 export const WIDTH = 1280, HEIGHT = 720;
-export const PANORAMA_WIDTH = 1229 * HEIGHT / 163;
+export const PANORAMA_WIDTH = 6400 * HEIGHT / 1080;
 export interface CameraPosition { perspective: Perspective; x: number; zoom: number }
 export const cameraPositions: Record<Perspective, CameraPosition> = {
   phoenix: { perspective: "phoenix", x: WIDTH / 2, zoom: 1 },

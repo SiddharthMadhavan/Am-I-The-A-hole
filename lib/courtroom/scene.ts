@@ -1,13 +1,17 @@
+import sourceOrigins from "../../public/assets/pc/characters/origins.json";
 import { backgrounds, effects, foregrounds, type Actor, type Graphic, type ImageLibrary } from "./assets";
 import { HEIGHT, PANORAMA_WIDTH, WIDTH, type Camera, type Perspective } from "./camera";
 import type { SpritePlayer } from "./sprite";
 
+const origins: Record<string, number[]> = sourceOrigins;
+
 export interface Placement { x: number; y: number; scale: number }
 export const placements: Record<Actor, Placement> = {
-  phoenix: { x: 612, y: 618, scale: 2.78 },
-  edgeworth: { x: 675, y: 630, scale: 2.96 },
-  judge: { x: 640, y: 525, scale: 2.30 },
+  phoenix: { x: 447, y: 661, scale: 3.50 },
+  edgeworth: { x: 765, y: 632, scale: 3.39 },
+  judge: { x: 640, y: 585, scale: 2.54 },
 };
+const ATTORNEY_DESK_Y = 610;
 export type BackgroundKey = keyof typeof backgrounds;
 export type ForegroundKey = keyof typeof foregrounds | "none";
 export interface DebugPlacement {
@@ -39,14 +43,16 @@ export class SceneManager {
   }
   private sprite(actor: Actor, place: Placement) {
     const player = this.players[actor];
-    const im = this.images.get(player.frame) ?? this.images.get(player.clips.idle?.frames[0]);
+    const frame = this.images.get(player.frame) ? player.frame : player.clips.idle.frames[0];
+    const im = this.images.get(frame);
     if (!im) return;
     const { x, scale } = place;
     // The extracted desk poses are anchored to the hand contact plane rather
     // than the torso crop. Keep a constant pose-level offset for the full clip.
     const deskPose = player.name === "desk_slam" || player.name === "desk_talk";
     const y = place.y - (deskPose ? 3 * scale : 0);
-    this.ctx.drawImage(im, x - 192 * scale, y - 240 * scale, 384 * scale, 240 * scale);
+    const [left, top, density = 1] = origins[frame] ?? [0, 0, 1];
+    this.ctx.drawImage(im, x + (left / 2 - 192) * scale, y + (top / 2 - 240) * scale, im.width * scale / (2*density), im.height * scale / (2*density));
   }
   private bench(key: ForegroundKey, center: number, y: number, width: number) {
     if (key === "none") return;
@@ -63,7 +69,7 @@ export class SceneManager {
       const size = 750 * ratio;
       const offsetX = placement ? placement.x - placements.phoenix.x : 0;
       const offsetY = placement ? placement.y - placements.phoenix.y : 0;
-      this.ctx.drawImage(im, 137, 132, 108, 108, (WIDTH-size)/2 + offsetX, (HEIGHT-size)/2 + offsetY, size, size);
+      this.ctx.drawImage(im, (WIDTH-size)/2 + offsetX, (HEIGHT-size)/2 + offsetY, size, size * im.height / im.width);
     }
   }
   private panorama(x: number) {
@@ -77,15 +83,12 @@ export class SceneManager {
       this.cover(backgrounds.judge, 1);
       this.sprite("judge", placements.judge);
       // Exact source crop aligned with the covered judge-view image.
-      this.bench("judge", WIDTH / 2, HEIGHT - (40 * WIDTH / 246), WIDTH);
+      this.bench("judge", WIDTH / 2, HEIGHT - (270 * WIDTH / 1920), WIDTH);
       return;
     }
-    if (perspective === "evidence") { this.cover(backgrounds.witness, 1); this.bench("center", WIDTH / 2, 548, 1000); return; }
+    if (perspective === "evidence") { this.cover(backgrounds.witness, 1); return; }
     if (perspective === "wide") {
-      this.panorama(x);
-      this.sprite("phoenix", { x: 260, y: 595, scale: 1.7 });
-      this.sprite("edgeworth", { x: 1020, y: 601, scale: 1.82 });
-      this.bench("left", 245, 548, 610); this.bench("right", 1035, 548, 610);
+      this.cover(backgrounds.wide);
       return;
     }
     if (perspective === "phoenix" && this.players.phoenix.name === "intense_talk" && Math.abs(x - WIDTH / 2) < 20) { this.closeUp(); return; }
@@ -94,11 +97,11 @@ export class SceneManager {
     const a = WIDTH / 2 + shift, b = PANORAMA_WIDTH - WIDTH / 2 + shift;
     if (a > -650 && a < WIDTH + 650) {
       this.sprite("phoenix", { ...placements.phoenix, x: a + placements.phoenix.x - WIDTH / 2 });
-      this.bench("left", a, 544, WIDTH);
+      this.bench("left", a, ATTORNEY_DESK_Y, WIDTH);
     }
     if (b > -650 && b < WIDTH + 650) {
       this.sprite("edgeworth", { ...placements.edgeworth, x: b + placements.edgeworth.x - WIDTH / 2 });
-      this.bench("right", b, 544, WIDTH);
+      this.bench("right", b, ATTORNEY_DESK_Y, WIDTH);
     }
   }
   private debugScene(settings: DebugPlacement) {
@@ -110,7 +113,7 @@ export class SceneManager {
     else this.cover(backgrounds[settings.background], settings.background === "judge" ? 1 : .5);
     if (settings.actor === "phoenix" && this.players.phoenix.name === "intense_talk" && !settings.checker) { this.closeUp(settings.placement); return; }
     this.sprite(settings.actor, settings.placement);
-    this.bench(settings.foreground, WIDTH / 2, settings.foreground === "judge" ? HEIGHT - (40 * WIDTH / 246) : 544, WIDTH);
+    this.bench(settings.foreground, WIDTH / 2, settings.foreground === "judge" ? HEIGHT - (270 * WIDTH / 1920) : ATTORNEY_DESK_Y, WIDTH);
   }
   render() {
     const ctx = this.ctx, { position, transition, fade, flashOpacity, shakeOffset } = this.camera;
@@ -120,11 +123,7 @@ export class SceneManager {
     ctx.translate(WIDTH / 2 + shakeOffset.x, focusY + shakeOffset.y); ctx.scale(zoom, zoom); ctx.translate(-WIDTH / 2, -focusY);
     if (this.debug) this.debugScene(this.debug); else this.courtroom(position.perspective, position.x);
     ctx.restore();
-    // Subtle lighting, not a separate bitmap that can drift from the scene.
-    if (!this.debug?.checker) {
-      const shade = ctx.createLinearGradient(0, 0, 0, HEIGHT); shade.addColorStop(0, "#11090016"); shade.addColorStop(.6, "#00000000"); shade.addColorStop(1, "#1c090033");
-      ctx.fillStyle = shade; ctx.fillRect(0, 0, WIDTH, HEIGHT);
-    }
+    // Retain the source PC artwork's lighting, with no artificial colour grade.
     if (transition > 0) { ctx.save(); ctx.globalAlpha = transition; ctx.drawImage(this.oldFrame, 0, 0); ctx.restore(); }
     if (this.graphic) {
       const im = this.images.get(effects[this.graphic]);
