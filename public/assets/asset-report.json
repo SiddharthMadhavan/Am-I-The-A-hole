@@ -1,0 +1,14 @@
+{
+  "clips": 51,
+  "frameReferences": 201,
+  "uniqueFrames": 173,
+  "repairedPixels": 3,
+  "mattePixels": 1064,
+  "warnings": [
+    "The provided panorama contains intentionally motion-blurred intermediate regions; use the crisp ends for attorney shots.",
+    "The judge's named poses and frame timings are approximations from the supplied manifest. No dedicated gavel pose is present.",
+    "Phoenix intense_talk is a cropped face image and must use a dedicated close-up placement.",
+    "Edgeworth's source is lower-resolution than Phoenix; small enclosed transparency holes were repaired, with the original unchanged.",
+    "Green sheet-matte fringe was removed from the foreground objects and outer background edges."
+  ]
+}

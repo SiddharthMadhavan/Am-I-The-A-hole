@@ -1,6 +1,8 @@
 # Am I the A-hole?
 
-Created for the CSEA Induction Tasks. Phase 01 turns conversation screenshots into a reviewed, structured evidence record. The future multi-agent courtroom is intentionally outside this module.
+Created for the CSEA Induction Tasks. Phase 01 turns conversation screenshots into a reviewed, structured evidence record. The standalone, scripted Phase 02 courtroom is available at `/courtroom` and is **not connected** to this module.
+
+**Courtroom prototype:** [The Projector Promise](COURTROOM.md) documents the playable mock trial, `/debug/assets`, `/debug/office`, supplied assets, event engine, and independent testing workflow.
 
 ## Run locally
 
@@ -150,4 +152,4 @@ The unit tests exercise pure reconstruction, multiline grouping, missing timesta
 
 ## Phase boundary
 
-No attorney agents, behavioural classification, courtroom animation or verdict generation is implemented. The verified JSON export is the only integration output of this phase. The original GPL license is unchanged.
+The evidence extraction module has no attorney agents or behavioural classification. Its verified JSON export remains its only integration output. The separate Phase 02 courtroom is scripted and uses fictional evidence, without consuming OCR output or calling an LLM. The original GPL license is unchanged.

@@ -8,4 +8,5 @@ public/ocr/
 !.env.example
 playwright-report/
 test-results/
+.tmp-court/
 *.log
