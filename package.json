@@ -1,0 +1,55 @@
+{
+  "name": "am-i-the-a-hole",
+  "version": "1.0.0",
+  "description": "Created for the CSEA Induction Tasks",
+  "scripts": {
+    "test": "vitest run",
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "node scripts/run-e2e.mjs",
+    "pretest:e2e": "npm run build",
+    "postinstall": "node scripts/prepare-ocr.mjs",
+    "predev": "npm run prepare:ocr",
+    "prebuild": "npm run prepare:ocr",
+    "prepare:ocr": "node scripts/prepare-ocr.mjs",
+    "fixtures": "node scripts/generate-fixtures.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SiddharthMadhavan/Am-I-The-A-hole.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/SiddharthMadhavan/Am-I-The-A-hole/issues"
+  },
+  "homepage": "https://github.com/SiddharthMadhavan/Am-I-The-A-hole#readme",
+  "dependencies": {
+    "@tesseract.js-data/eng": "^1.0.0",
+    "image-size": "^2.3.0",
+    "lucide-react": "^1.90.0",
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tesseract.js": "^7.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.12"
+  },
+  "private": true
+}
