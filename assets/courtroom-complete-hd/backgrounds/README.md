@@ -1,0 +1,1 @@
+Use courtroom-panorama.png as a horizontally panning background, with the desks drawn separately in front of the character sprites. judge-view.png and witness-view.png are separate camera cuts. Keep original aspect ratios; avoid stretching the panoramic wall into a 16:9 frame. Source: user-supplied courtroom sheet, original art Capcom.

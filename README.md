@@ -1,4 +1,4 @@
-# Evidence Desk — Am I the A-hole?
+# Am I the A-hole?
 
 Created for the CSEA Induction Tasks. Phase 01 turns conversation screenshots into a reviewed, structured evidence record. The future multi-agent courtroom is intentionally outside this module.
 
