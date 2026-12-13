@@ -90,6 +90,8 @@ export default function Review({ state, conversation: c, view, show, available, 
   }
   const originalSpeaker = message ? speakerName(message.speakerId, c) : "Phoenix";
   return <>
+    {message && <button className="office-start-trial" disabled={state.uploading}
+      onClick={verified ? () => show("trial") : checkRecord}>Start Trial</button>}
     <OfficeDialogue speaker={originalSpeaker} next={next} label={index + 1 < c.messages.length ? "Next message" : verified ? "Prepare trial" : message ? "Review verification" : "Add message"}>
       {message ? displayText(message) || (message.unreadable ? "[Unreadable]" : "[Empty message]") : "I couldn’t read any messages. Can you enter the first one?"}
     </OfficeDialogue>
@@ -100,7 +102,7 @@ export default function Review({ state, conversation: c, view, show, available, 
         </select>
         <button aria-label={isUncertain(message) ? "Review message" : "Edit message"} onClick={() => show("edit")}>{isUncertain(message) ? "Review" : "Edit"}{message.userModified && " *"}</button>
       </>}
-      {!message ? <button onClick={add}>Add missing message</button> : verified ? <button onClick={() => show("trial")}>Enter court</button> : <button aria-label="Verify conversation" onClick={checkRecord}>Verify</button>}
+      {!message ? <button onClick={add}>Add missing message</button> : !verified && <button aria-label="Verify conversation" onClick={checkRecord}>Verify</button>}
     </div>
     <OfficeDialog title="Edit message" open={view === "edit"} close={close}>
       {message && <>

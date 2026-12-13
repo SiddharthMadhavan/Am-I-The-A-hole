@@ -22,6 +22,21 @@
 .office-page-picker option, .office-dialog option { background: #142333; color: #fff; }
 .office-tools button:hover:enabled, .office-options:hover, .office-text-action:hover { color: #ffe294; }
 .office-exhibit { position: absolute; inset: 3% 6% 38%; display: grid; place-items: center; container-type: size; }
+.office-exhibit:has(+ .office-start-trial) { inset-inline: 23%; }
+.office-start-trial {
+  position: absolute;
+  right: 4%;
+  top: 32.5%;
+  transform: translateY(-50%);
+  width: 17%;
+  min-height: 36px;
+  padding: .35em 0;
+  background: url('/assets/pc/ui/name_bg.png') center / 100% 100% no-repeat;
+  font: 400 clamp(17px, 2.65cqw, 48px)/1 var(--game-font);
+  text-shadow: 0 1px 2px #13263c;
+  filter: drop-shadow(0 2px 4px #0009);
+}
+.office-scene .office-start-trial:is(:hover, :focus-visible) { color: #ffe294; }
 .office-print { position: relative; display: block; padding: 0; cursor: zoom-in; box-shadow: 0 0 0 1px #dae0e6d9, 0 3px 18px #0009; }
 .office-print img { display: block; width: auto; height: auto; max-width: 100cqw; max-height: 100cqh; }
 .office-box { position: absolute; pointer-events: none; outline: 2px solid #ffcb46; background: #ffcb4624; }
@@ -67,6 +82,8 @@
   .office-line { inset: 26px 14% 12px 8%; font-size: clamp(25px, 6.3vw, 40px); line-height: 1.12; }
   .office-arrow { right: 3%; width: 9%; }
   .office-exhibit { inset: 5% 7% 40%; }
+  .office-exhibit:has(+ .office-start-trial) { inset: 5% 7% calc(42% + 48px); }
+  .office-start-trial { top: auto; bottom: 41%; right: 50%; transform: translateX(50%); width: 150px; min-height: 44px; font-size: 24px; padding: 0; }
   .office-tools, .office-options { bottom: 1%; min-height: 5.8%; font-size: 14px; }
   .office-tools { max-width: calc(96% - 5.85em); flex-wrap: wrap; align-content: center; gap: 3px; }
   .office-tools button, .office-page-picker { min-height: 30px; padding: 2px .4em; }

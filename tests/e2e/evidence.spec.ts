@@ -170,8 +170,15 @@ test("mobile office handles source ordering, removal and dark-mode OCR", async (
   expect(texts.some(t=>/misunderstood/i.test(t))).toBeTruthy();
   expect(texts.some(t=>/clarifying/i.test(t))).toBeTruthy();
   await expect(page.getByRole("button",{name:"Verify conversation"})).toBeInViewport();
+  const start = page.getByRole("button",{name:"Start Trial",exact:true});
+  await expect(start).toBeInViewport();
+  await start.click();
+  await expect(page.getByRole("dialog",{name:"Verify conversation?"})).toBeVisible();
+  await page.getByRole("button",{name:"Keep reviewing"}).click();
   for (const [width,height] of [[390,844],[844,390],[1024,768],[1440,900]]) {
     await page.setViewportSize({width,height});
+    await start.click({trial:true});
+    await page.screenshot({path:`test-results/start-trial-${width}.png`});
     expect(await page.evaluate(()=>{
       const tools=document.querySelector(".office-tools")!.getBoundingClientRect();
       const options=document.querySelector(".office-options")!.getBoundingClientRect();

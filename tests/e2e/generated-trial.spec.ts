@@ -13,6 +13,8 @@ test("local OCR through three server agents, episode, cited verdict and free rep
   });
   await page.goto("/");
   await option(page,"Try a sample conversation");
+  const startTrial = page.getByRole("button",{name:"Start Trial",exact:true});
+  await expect(startTrial).toHaveCount(0);
   await page.getByRole("button",{name:"Extract conversation",exact:true}).click();
   await page.getByLabel("Speaker A",{exact:true}).fill("Jo");
   await page.getByLabel("Speaker B",{exact:true}).fill("Sam");
@@ -32,7 +34,7 @@ test("local OCR through three server agents, episode, cited verdict and free rep
   await editor.getByRole("combobox",{name:"Speaker",exact:true}).selectOption("speaker-a");
   await editor.locator("textarea").fill("Can we meet at the library?");
   await editor.getByRole("button",{name:"Done"}).click();
-  await page.getByRole("button",{name:"Verify conversation"}).click();
+  await startTrial.click();
   await page.getByRole("checkbox",{name:/I have inspected/}).check();
   await page.getByRole("button",{name:"Confirm verification"}).click();
   const generate = page.getByRole("button",{name:"Generate trial"});
@@ -81,7 +83,7 @@ test("local OCR through three server agents, episode, cited verdict and free rep
   await page.getByRole("button",{name:"Close court record"}).click();
   await page.getByRole("button",{name:"Return to office",exact:true}).click();
   await expect(page.locator(".office-line")).toHaveText("Can we meet at the library?");
-  await page.getByRole("button",{name:"Enter court",exact:true}).click();
+  await startTrial.click();
   await page.getByRole("button",{name:"Replay generated trial"}).click();
   await expect(page.getByRole("heading",{name:"The Library Meeting"})).toBeVisible();
   expect(bodies).toHaveLength(1);
