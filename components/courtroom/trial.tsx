@@ -42,7 +42,7 @@ export default function Trial({ currentCase = spareKey, onReturn, audio }: { cur
       if((e.code==="Space"||e.code==="Enter")&&!drawer&&!options){e.preventDefault();if(state.phase==="ready")void runtime?.startTrial();else runtime?.advance();}
     };window.addEventListener("keydown",key);return()=>window.removeEventListener("keydown",key);
   },[runtime,drawer,options,state.phase,episode]);
-  return <div className="court-app" ref={shellRef} data-phase={state.phase} data-perspective={state.perspective} data-event={state.event} data-step={state.step} data-dramatic={state.dramatic}>
+  return <div className="court-app" ref={shellRef} data-phase={state.phase} data-pose={state.dialogue?.talkPose} data-perspective={state.perspective} data-event={state.event} data-step={state.step} data-dramatic={state.dramatic}>
     <StageFrame canvasRef={canvasRef} onAdvance={()=>{if(!drawer&&!options&&state.phase==="playing")runtime?.advance();}}>
       {initial&&<div className="court-intro" onClick={e=>e.stopPropagation()}><section className="court-start-card">
         <h1>{currentCase.title}</h1><p className="court-intro-subtitle">{currentCase.subtitle}</p>

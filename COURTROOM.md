@@ -52,25 +52,30 @@ The rendering flow is: **validated script → event runner → scene/camera/spri
 | `lib/courtroom/assets.ts` | Typed asset registry, manifest adapter, cast labels, and deduplicating image cache. |
 | `lib/courtroom/clock.ts` | Single requestAnimationFrame scheduler with pausable, cancellable waits. Deterministic manual advance is available for tests. |
 | `lib/courtroom/sprite.ts` | TypeScript adaptation of the supplied SpritePlayer's manifest/per-frame playback contract; duration-aware loops, one-shots, frame stepping, interruptions, fallbacks and automatic follow-up poses. |
-| `lib/courtroom/camera.ts` | Configurable camera presets, continuous panoramic pan, zoom, fades/crossfades, screen flash and decaying shake. |
+| `lib/courtroom/camera.ts` | Camera presets, bench pans, zoom, fades, crossfades, screen flash and decaying shake. |
 | `lib/courtroom/scene.ts` | Canvas stage compositor: background, character, foreground bench, lighting, snapshot transition and dramatic effects. |
 | `lib/courtroom/dialogue.ts` | Progressive text reveal, measured pagination, emphasis, punctuation/custom pauses, skip/advance, interruption/resumption and history. |
 | `lib/courtroom/audio.ts` | Lazy Web Audio context, cached decoded sounds, independent gain buses, character blip profiles, music and cleanup. |
 | `lib/courtroom/events.ts` | Zod-validated discriminated event payloads, evidence record and sequential/parallel script contract. |
 | `lib/courtroom/runtime.ts` | Shared state, cancellable event executor, playback settings, evidence rulings, objection sequencing and completion callback. |
 | `lib/courtroom/agents.ts` | Phoenix and Edgeworth each make an argument and answer two challenges. The judge weighs all six submissions against the verified record. |
+| `lib/courtroom/reactions.ts` | Each role has its own allowed reactions, prompt guidance and matching one-shot gestures and speaking poses. |
 | `lib/courtroom/generated-case.ts` | Compiles the submissions into local courtroom events and a perspective-specific verdict. |
 | `lib/courtroom/spare-key.ts` | Original Tess–Max text thread, office prologue and trial. |
 | `lib/courtroom/cases.ts` | Defines the playable case contract and local Spare Key case. Scripted and generated hearings use the event helpers in `script-cues.ts`. |
 | `components/courtroom/` | Thin React stage and playback controls; dialogue/evidence are DOM overlays. Debug routes use the same engines. |
 
-The stage is always **1280 × 720** internally. A ResizeObserver proportionally scales the whole stage and letterboxes at other aspect ratios. Cropped PC sprites retain a 768 × 480 logical registered canvas (equivalent to the previous 384 × 240 playfield), with source origins and optional density in `origins.json`. Each is drawn at a character-specific anchor and uniform scale; the 2× density of selected native crops does not change their on-screen proportions. Desk poses have a fixed pose-level hand-contact offset, not per-frame automatic cropping. The dedicated Phoenix face clip is deliberately framed as a close-up. Panoramic shots render the supplied wall as a continuous world with the attorneys and their benches at fixed world positions; judge, office and evidence shots use separate background layers. Crossfades use an offscreen snapshot. React never advances a frame timer or re-renders the Canvas per animation frame.
+The internal **1280 x 720** stage scales proportionally and letterboxes at other aspect ratios. The logical playfield is 768 x 480. Each WebP uses its registered origin and density in `origins.json`. During a bench pan the two ends of the panorama slide together, each with its own attorney and bench. A hand mask draws only the fingers, cuffs or resting forearm over the desktop. The judge, office and evidence use independent backgrounds. The frame clock updates Canvas directly.
 
 ## Assets and inspection
 
-The runtime uses **51 clips / 200 frame references / 150 distinct transparent WebP files**. All 150 character assets are reconstructed exclusively from the supplied original PC character atlases (Phoenix Wright, Miles Edgeworth and the **grey-bearded** judge). This revision replaced the remaining 90 legacy-derived files and kept the 60 previously verified native crops. No mobile/legacy character image contributes pixels to the runtime. The historical asset directories and original PC-update guides remain unchanged.
+The runtime uses **73 clips, 285 frame references and 174 distinct transparent character frames** reconstructed from the three PC sheets. Only the grey-bearded judge is used. The original PC update guides provide timing and placement.
 
-The manifest retains the original per-frame durations, clip order, loop flags and logical 768 × 480 registration for gesture playback. During dialogue, the player selects the registered mouth shapes for the current body on voiced text beats. The native atlas rectangles and their destinations are recorded in `scripts/register-dialogue-frames.mjs`. Each corrected variant shares its closed pose's origin and scale. Frame and source hashes are in `characters/native-pc-frames.json`.
+Run `node scripts/rebuild-pc-sprites.mjs Phoenix.png Edgeworth.png Judges.png --apply` with the three original sheets in that order. The base registration pass joins the speaking tiles. `scripts/pc-reactions.mjs` then assembles head turns, arms, gestures and the judge from native rectangles. The last pass packs 18 eyelid positions into `blinks.webp`. Source hashes, frame hashes and eyelid rectangles are recorded in `characters/native-pc-frames.json`.
+
+Speech pulses move the mouth and a separate clock briefly closes the eyes during speech and while waiting for input. Each lid stays registered to its own pose. Short gestures and close-ups keep their drawn expression. Pausing the trial freezes both clocks. The asset lab suppresses automatic blinks during manual frame stepping.
+
+To expose a gesture to the agents, add an entry under the appropriate actor in `directions` in `lib/courtroom/reactions.ts`. Set `when` to describe the intended dramatic context, `before` to a non-looping clip and `talk` to a registered speaking pose. The same list supplies the prompt and the validated reaction enum. The seven existing calls return these choices alongside the speeches. `perform` schedules silent gestures before dialogue and times impacts. Older replies without a reaction use the scripted pose for counsel or consideration for the judge.
 
 The browser-ready assets live in:
 
@@ -81,7 +86,7 @@ public/assets/
     backgrounds/      # 6400 × 1080 panorama, judge, witness and wide views
     foreground/       # supplied attorney desks and judge bench
     ui/               # talk_bg.png, name_bg.png, select_arrow.png and menu textures
-    fonts/            # locally bundled Ace-Attorney.ttf
+    fonts/            # local Shippori Mincho SemiBold and its OFL license
     effects/          # supplied Objection!, Hold it!, Take that!, and gavel
     evidence/         # supplied evidence imagery
     asset-report.json
@@ -89,7 +94,7 @@ public/assets/
   audio/              # supplied dialogue/sound/music files, including trial-music.mp3
 ```
 
-The renderer uses the source textures with nine-slice dialogue-panel borders, a restrained navy tint, and proportional placement. The supplied `Ace-Attorney.ttf` is bundled locally under `public/assets/pc/fonts/`; the office, courtroom, verdict, records and debug views all use this pixel-style typeface. The dialogue uses the supplied font at 50px with a 49px line height and the nameplate uses it at 35px. The runtime waits for it to load before calculating pagination; the canvas measures dialogue with the same font family as the stage. Text line ranges are measured using the same family, weight and size as the panel and fixed before the typewriter starts. The original art, audio and previous extraction assets are preserved.
+The stage uses the supplied nine-slice panel textures and local Shippori Mincho SemiBold. Dialogue is measured at 36px with 49px line spacing and the speaker plate uses 26px. The runtime loads the face before measuring line breaks and reserves the lines throughout the typewriter reveal.
 
 To add a clip, put transparent registered WebP or PNG crops under the appropriate actor directory in `public/assets/pc/characters` and extend its `animations.json` with:
 
@@ -105,23 +110,22 @@ Add a corresponding origin entry keyed by the complete public URL in `origins.js
 
 ## PC pose substitutions
 
-The complete machine-readable list is [pose-substitutions.json](public/assets/pc/characters/pose-substitutions.json). Replacements preserve the authored duration; no non-PC pixels are used.
+The remaining approximations are documented in [pose-substitutions.json](public/assets/pc/characters/pose-substitutions.json).
 
 | Actor / motion | Nearest verified PC pose |
 | --- | --- |
-| Phoenix desk / paper talking | Actual planted-hands and vertical-paper speaking poses; verified native hand motion used in desk/evidence action clips. |
-| Phoenix thinking | The finger stays on the chin; the PC teeth and parted-lip tiles provide the speaking frames. The neutral pose covers the unverified blink. |
+| Phoenix desk and paper | Planted fingers compress on impact. The speaking pose holds the paper upright and the gesture turns it. |
+| Phoenix thinking and pointing | The thinking pose has its own lid. The pointing pose shares the standing lid. |
 | Phoenix conceding | Actual downcast standing pose instead of isolated bowed-head transitions. |
 | Phoenix embarrassed | Actual hand-behind-head neutral, grin and speaking variants. |
-| Phoenix coffee drinking | Actual mug-held pose instead of the incomplete drinking torso transition. |
-| Phoenix coffee spill | Actual spill/cup pixels and open/eyeless variants; intermediate drips/eye tiles simplified. |
+| Phoenix coffee | The drinking tile joins the standing jacket at the lapel. The spill cycles four drip tiles and a blink. |
 | Phoenix hair reaction | Actual isolated hair clumps placed at the guide's approximate positions; native idle body. |
-| Edgeworth pointing / confident | Actual pointing and open-palms smirk; repeated neutral holds where blink tiles were not verified. |
-| Edgeworth thinking | Actual finger-at-temple pose and verified mouth tiles; alternate blink intervals repeat the hold. |
-| Edgeworth desk slam | Authentic raised fist repeated for the unverified open-palm transition, then planted hand. |
-| Edgeworth shocked | Authentic wide-eyed reaction followed by the gritted recoil; extended-arm intermediate replaced. |
+| Edgeworth pointing and confident | Registered speaking poses with independent lids. |
+| Edgeworth thinking | Finger at temple with an independent lid and separate mouth tiles. |
+| Edgeworth desk slam | Raised hand opens before the palm makes contact with the desk. |
+| Edgeworth taken aback | Startled expression, outburst, recoil and braced fist. |
 | Edgeworth concede | Actual open-palms pose before authentic bow, instead of an incomplete extended-arm tile. |
-| Grey-bearded judge rulings | Authentic grey-bearded neutral/blink/speaking variants when distinct ruling gestures are unavailable. |
+| Grey-bearded judge rulings | A nod or head shake settles into the neutral speaking head. The verdict uses the second grey speaking head. |
 
 To re-run the extraction of the 90 newly rebuilt frames, use the original atlas PNGs as arguments (the previously verified 60 are checked-in native crops):
 

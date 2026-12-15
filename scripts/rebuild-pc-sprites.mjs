@@ -241,4 +241,7 @@ console.log('Created',n,'PC-only source variants');
 if (process.argv.includes('--apply')) {
   await installPcFrames(variants, sources);
   execFileSync(process.execPath, [fileURLToPath(new URL('./register-dialogue-frames.mjs', import.meta.url)), pPath, ePath], { stdio: 'inherit' });
+  // Registration writes the base origins and provenance used by the gesture pass.
+  const { installReactions } = await import('./pc-reactions.mjs');
+  await installReactions({ "attorney-a": pPath, "attorney-b": ePath, judge: jPath });
 }

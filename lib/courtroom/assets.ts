@@ -1,4 +1,5 @@
 import sourceManifest from "../../public/assets/pc/characters/animations.json";
+import blinkRegions from "../../public/assets/pc/characters/blinks.json";
 import report from "../../public/assets/pc/asset-report.json";
 
 export const actors = ["phoenix", "edgeworth", "judge"] as const;
@@ -68,7 +69,12 @@ export const scores: Record<ScoreId, { path: string; intro: number; loopStart: n
 };
 export type Graphic = "objection" | "hold-it" | "take-that";
 export const assetReport = report;
+export const eyelids = pcAsset("characters/blinks.webp");
+export const eyeRegions: Record<Actor, Record<string, number[]>> = {
+  phoenix: blinkRegions[dirs.phoenix], edgeworth: blinkRegions[dirs.edgeworth], judge: blinkRegions.judge,
+};
 export const essentialImages = Array.from(new Set([
+  eyelids,
   ...Object.values(animations).flatMap(clips => Object.values(clips).flatMap(clip => clip.frames)),
   ...Object.values(backgrounds), ...Object.values(foregrounds), ...Object.values(effects), ...Object.values(uiTextures),
 ]));

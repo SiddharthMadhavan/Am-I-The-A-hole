@@ -67,15 +67,19 @@
     "objection": {
       "frames": [
         "attorney-a/objection/000.webp",
+        "attorney-a/gesture/fist.webp",
+        "attorney-a/gesture/thrust.webp",
         "attorney-a/objection/001.webp",
         "attorney-a/objection/002.webp",
         "attorney-a/objection/003.webp"
       ],
       "durationMs": [
+        70,
+        80,
+        65,
+        65,
         100,
-        100,
-        100,
-        100
+        90
       ],
       "loop": false
     },
@@ -345,6 +349,124 @@
         120
       ],
       "loop": true
+    },
+    "nod": {
+      "frames": [
+        "attorney-a/idle/000.webp",
+        "attorney-a/gesture/lower.webp",
+        "attorney-a/gesture/dip.webp",
+        "attorney-a/gesture/lower.webp",
+        "attorney-a/idle/000.webp"
+      ],
+      "durationMs": [
+        55,
+        80,
+        155,
+        85,
+        70
+      ],
+      "loop": false
+    },
+    "shake": {
+      "frames": [
+        "attorney-a/idle/001.webp",
+        "attorney-a/gesture/away.webp",
+        "attorney-a/idle/001.webp",
+        "attorney-a/gesture/inward.webp",
+        "attorney-a/idle/001.webp",
+        "attorney-a/idle/000.webp"
+      ],
+      "durationMs": [
+        65,
+        125,
+        70,
+        125,
+        75,
+        70
+      ],
+      "loop": false
+    },
+    "bow": {
+      "frames": [
+        "attorney-a/gesture/lower.webp",
+        "attorney-a/gesture/dip.webp",
+        "attorney-a/concede/001.webp",
+        "attorney-a/gesture/lower.webp",
+        "attorney-a/idle/000.webp"
+      ],
+      "durationMs": [
+        90,
+        175,
+        250,
+        80,
+        60
+      ],
+      "loop": false
+    },
+    "sheepish": {
+      "frames": [
+        "attorney-a/embarrassed/001.webp",
+        "attorney-a/embarrassed/000.webp",
+        "attorney-a/embarrassed/001.webp"
+      ],
+      "durationMs": [
+        90,
+        270,
+        105
+      ],
+      "loop": false
+    },
+    "stumped": {
+      "frames": [
+        "attorney-a/nervous/002.webp",
+        "attorney-a/shocked/002.webp",
+        "attorney-a/nervous/000.webp"
+      ],
+      "durationMs": [
+        95,
+        425,
+        160
+      ],
+      "loop": false
+    },
+    "surprised": {
+      "frames": [
+        "attorney-a/concede/001.webp",
+        "attorney-a/gesture/startled.webp"
+      ],
+      "durationMs": [
+        85,
+        330
+      ],
+      "loop": false
+    },
+    "taken_aback": {
+      "frames": [
+        "attorney-a/gesture/startled.webp",
+        "attorney-a/gesture/recoil.webp",
+        "attorney-a/gesture/startled.webp"
+      ],
+      "durationMs": [
+        85,
+        330,
+        145
+      ],
+      "loop": false
+    },
+    "paper_tap": {
+      "frames": [
+        "attorney-a/evidence/001.webp",
+        "attorney-a/evidence/000.webp",
+        "attorney-a/evidence/002.webp",
+        "attorney-a/evidence/003.webp"
+      ],
+      "durationMs": [
+        70,
+        135,
+        110,
+        100
+      ],
+      "loop": false
     }
   },
   "attorney-b": {
@@ -567,6 +689,189 @@
         550
       ],
       "loop": false
+    },
+    "nod": {
+      "frames": [
+        "attorney-b/gesture/smile.webp",
+        "attorney-b/gesture/dip.webp",
+        "attorney-b/gesture/smile.webp"
+      ],
+      "durationMs": [
+        90,
+        200,
+        120
+      ],
+      "loop": false
+    },
+    "shake": {
+      "frames": [
+        "attorney-b/gesture/smile.webp",
+        "attorney-b/gesture/away.webp",
+        "attorney-b/gesture/dip.webp",
+        "attorney-b/gesture/inward.webp",
+        "attorney-b/gesture/dip.webp",
+        "attorney-b/gesture/smile.webp"
+      ],
+      "durationMs": [
+        65,
+        125,
+        65,
+        120,
+        75,
+        80
+      ],
+      "loop": false
+    },
+    "shrug": {
+      "frames": [
+        "attorney-b/gesture/smile.webp",
+        "attorney-b/confident/000.webp"
+      ],
+      "durationMs": [
+        265,
+        130
+      ],
+      "loop": false
+    },
+    "bow": {
+      "frames": [
+        "attorney-b/gesture/smile.webp",
+        "attorney-b/gesture/dip.webp",
+        "attorney-b/concede/001.webp",
+        "attorney-b/gesture/dip.webp",
+        "attorney-b/gesture/smile.webp"
+      ],
+      "durationMs": [
+        65,
+        95,
+        440,
+        105,
+        90
+      ],
+      "loop": false
+    },
+    "surprised": {
+      "frames": [
+        "attorney-b/idle/000.webp",
+        "attorney-b/shocked/000.webp"
+      ],
+      "durationMs": [
+        65,
+        330
+      ],
+      "loop": false
+    },
+    "taken_aback": {
+      "frames": [
+        "attorney-b/shocked/000.webp",
+        "attorney-b/gesture/outburst.webp",
+        "attorney-b/shocked/001.webp",
+        "attorney-b/nervous/000.webp"
+      ],
+      "durationMs": [
+        125,
+        215,
+        160,
+        160
+      ],
+      "loop": false
+    },
+    "embarrassed": {
+      "frames": [
+        "attorney-b/shocked/000.webp",
+        "attorney-b/nervous/000.webp",
+        "attorney-b/concede/001.webp"
+      ],
+      "durationMs": [
+        105,
+        210,
+        325
+      ],
+      "loop": false
+    },
+    "folded": {
+      "frames": [
+        "attorney-b/folded/000.webp",
+        "attorney-b/folded/003.webp",
+        "attorney-b/folded/004.webp",
+        "attorney-b/folded/003.webp"
+      ],
+      "durationMs": [
+        1550,
+        65,
+        120,
+        85
+      ],
+      "loop": true
+    },
+    "folded_talk": {
+      "frames": [
+        "attorney-b/folded/000.webp",
+        "attorney-b/folded/001.webp",
+        "attorney-b/folded/002.webp",
+        "attorney-b/folded/001.webp"
+      ],
+      "durationMs": [
+        110,
+        100,
+        95,
+        110
+      ],
+      "loop": true
+    },
+    "finger_tap": {
+      "frames": [
+        "attorney-b/folded/000.webp",
+        "attorney-b/folded/003.webp",
+        "attorney-b/folded/004.webp",
+        "attorney-b/folded/003.webp",
+        "attorney-b/folded/000.webp"
+      ],
+      "durationMs": [
+        75,
+        70,
+        140,
+        75,
+        115
+      ],
+      "loop": false
+    },
+    "stunned": {
+      "frames": [
+        "attorney-b/gesture/face.webp",
+        "attorney-b/gesture/stare.webp",
+        "attorney-b/gesture/aghast.webp",
+        "attorney-b/gesture/stare.webp"
+      ],
+      "durationMs": [
+        85,
+        120,
+        240,
+        165
+      ],
+      "loop": false
+    },
+    "bracing": {
+      "frames": [
+        "attorney-b/gesture/brace.webp"
+      ],
+      "durationMs": [
+        425
+      ],
+      "loop": false
+    },
+    "skeptical": {
+      "frames": [
+        "attorney-b/gesture/glance.webp",
+        "attorney-b/gesture/face.webp",
+        "attorney-b/gesture/stern.webp"
+      ],
+      "durationMs": [
+        180,
+        120,
+        240
+      ],
+      "loop": false
     }
   },
   "judge": {
@@ -603,17 +908,17 @@
     "thinking": {
       "frames": [
         "judge/frames/r01_c02.webp",
-        "judge/frames/r04_c07.webp",
-        "judge/frames/r05_c01.webp",
+        "judge/frames/r04_c05.webp",
+        "judge/frames/r01_c06.webp",
         "judge/frames/r04_c05.webp",
         "judge/frames/r01_c02.webp"
       ],
       "durationMs": [
-        250,
-        350,
-        350,
-        180,
-        250
+        480,
+        115,
+        670,
+        110,
+        330
       ],
       "loop": true
     },
@@ -644,23 +949,23 @@
         "judge/frames/r01_c02.webp",
         "judge/frames/r01_c03.webp",
         "judge/frames/r01_c06.webp",
-        "judge/frames/r03_c06.webp",
+        "judge/frames/r01_c03.webp",
         "judge/frames/r01_c02.webp"
       ],
       "durationMs": [
-        140,
-        140,
-        140,
-        140,
-        140
+        60,
+        90,
+        170,
+        100,
+        85
       ],
       "loop": false
     },
     "approve_talk": {
       "frames": [
-        "judge/frames/r01_c03.webp",
+        "judge/frames/r05_c02.webp",
         "judge/frames/r01_c08.webp",
-        "judge/frames/r01_c06.webp",
+        "judge/frames/r05_c05.webp",
         "judge/frames/r01_c08.webp"
       ],
       "durationMs": [
@@ -674,17 +979,21 @@
     "reject": {
       "frames": [
         "judge/frames/r01_c02.webp",
+        "judge/frames/r04_c05.webp",
         "judge/frames/r06_c03.webp",
         "judge/frames/r06_c08.webp",
         "judge/frames/r07_c03.webp",
+        "judge/frames/r04_c05.webp",
         "judge/frames/r01_c02.webp"
       ],
       "durationMs": [
-        135,
-        135,
-        135,
-        135,
-        135
+        55,
+        70,
+        155,
+        85,
+        155,
+        75,
+        65
       ],
       "loop": false
     },
@@ -734,15 +1043,13 @@
     "verdict": {
       "frames": [
         "judge/frames/r08_c03.webp",
-        "judge/frames/r08_c04.webp",
-        "judge/frames/r08_c05.webp",
-        "judge/frames/r08_c06.webp"
+        "judge/frames/r04_c05.webp",
+        "judge/frames/r08_c04.webp"
       ],
       "durationMs": [
         300,
-        120,
-        160,
-        180
+        115,
+        200
       ],
       "loop": false
     },
@@ -760,6 +1067,23 @@
         115
       ],
       "loop": true
+    },
+    "consider": {
+      "frames": [
+        "judge/frames/r01_c02.webp",
+        "judge/frames/r04_c05.webp",
+        "judge/frames/r03_c06.webp",
+        "judge/frames/r04_c05.webp",
+        "judge/frames/r01_c02.webp"
+      ],
+      "durationMs": [
+        80,
+        100,
+        370,
+        105,
+        100
+      ],
+      "loop": false
     }
   }
 }

@@ -1,13 +1,13 @@
 @import "tailwindcss";
 
 @font-face {
-  font-family: "Ace Attorney";
-  src: url("/assets/pc/fonts/Ace-Attorney.ttf") format("truetype");
+  font-family: "Shippori Mincho";
+  src: url("/assets/pc/fonts/ShipporiMincho-SemiBold.ttf") format("truetype");
   font-style: normal;
   font-weight: 400;
   font-display: swap;
 }
-:root { --game-font: "Ace Attorney", Georgia, serif; }
+:root { --dialogue-size: 36px; --game-font: "Shippori Mincho", Georgia, serif; }
 * { box-sizing: border-box; }
 body { margin: 0; background: #08090b; color: white; font: 16px var(--game-font); }
 button, input, textarea, select { font: inherit; }

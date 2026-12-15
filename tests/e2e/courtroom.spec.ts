@@ -236,7 +236,7 @@ test("pause, resume, keyboard skip, restart, fullscreen and proportional scaling
   await expect(page.getByTestId("dialogue-text")).toBeVisible(); await page.getByRole("button",{name:"Skip dialogue"}).click(); await save(page, "10-mobile-letterbox");
 });
 
-test("asset playground renders all 51 sequences, steps frames and tests effects", async ({ page }) => {
+test("asset playground renders all registered sequences, steps frames and tests effects", async ({ page }) => {
   test.setTimeout(180000);
   const errors: string[] = [];
   page.on("pageerror", e => errors.push(e.message));
@@ -508,7 +508,7 @@ test("switching music during a crossfade retires the old loop before admitting t
   expect((await read()).fades).toHaveLength(2);
 });
 
-test("the rendered dialogue uses the supplied Ace Attorney font and reserves line breaks before revealing text",async({page})=>{
+test("the rendered dialogue uses the supplied Shippori Mincho font and reserves line breaks before revealing text",async({page})=>{
   await page.setViewportSize({width:1280,height:720});await ready(page);
   await option(page,"Settings");
   await expect(page.getByLabel("Automatically advance dialogue")).not.toBeChecked();

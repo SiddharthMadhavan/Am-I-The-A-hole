@@ -6,7 +6,7 @@ export interface Emphasis { start: number; end: number }
 export interface LineRange { start: number; end: number }
 export interface Page { start: number; end: number; text: string; lines: LineRange[] }
 export interface DialogueView {
-  speaker: Speaker; text: string; revealed: number; emphasis: Emphasis[];
+  speaker: Speaker; talkPose?: string; text: string; revealed: number; emphasis: Emphasis[];
   page: number; pages: number; complete: boolean; interrupted: boolean; lines: LineRange[];
 }
 export interface HistoryEntry { speaker: Speaker; text: string; interrupted: boolean }
@@ -91,7 +91,7 @@ export class DialogueEngine {
     if (!a) { this.callbacks.view(null); return; }
     const p = a.pages[a.page];
     this.callbacks.view({
-      speaker: a.payload.speaker, text: p.text, revealed: Math.max(0, a.index - p.start),
+      speaker: a.payload.speaker, talkPose: a.payload.talkPose, text: p.text, revealed: Math.max(0, a.index - p.start),
       emphasis: a.emphasis.filter(e => e.end > p.start && e.start < p.end).map(e => ({ start: Math.max(0, e.start - p.start), end: Math.min(p.end, e.end) - p.start })),
       lines: p.lines, page: a.page + 1, pages: a.pages.length, complete: a.complete, interrupted,
     });

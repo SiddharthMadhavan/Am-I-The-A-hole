@@ -36,6 +36,7 @@ export class CourtRuntime {
   private started = false;
   private episodeSkip?: AbortController;
   private courtroomMusic = false;
+  private readonly dialogueFont: string;
   constructor(canvas: HTMLCanvasElement, initial: Perspective = "judge", private readonly currentCase: PlayableCase = spareKey, private readonly sharedAudio?: CourtAudio) {
     this.audio = sharedAudio ?? new CourtAudio();
     this.state = initialCourtState(initial, currentCase);
@@ -44,7 +45,9 @@ export class CourtRuntime {
     this.camera.cut(initial);
     this.scene = new SceneManager(canvas, this.images, this.camera, this.sprites);
     const measurement = document.createElement("canvas").getContext("2d");
-    if (measurement) measurement.font = "50px " + getComputedStyle(canvas).fontFamily;
+    const style = getComputedStyle(canvas);
+    this.dialogueFont = style.getPropertyValue("--dialogue-size").trim() + " " + style.fontFamily;
+    if (measurement) measurement.font = this.dialogueFont;
     this.dialogue = new DialogueEngine({
       view: view => this.patch({ dialogue: view }),
       talking: (speaker, pose) => this.talk(speaker, pose),
@@ -71,7 +74,7 @@ export class CourtRuntime {
     if (this.started) return; this.started = true;
     this.clock.start();
     // The same locally bundled font must be ready before dialogue pagination.
-    const fontReady = document.fonts.load('50px "Ace Attorney"').catch(() => { this.warn("Courtroom font could not load; using the local serif fallback."); });
+    const fontReady = document.fonts.load(this.dialogueFont).catch(() => { this.warn("Courtroom font could not load; using the local serif fallback."); });
     await Promise.all([fontReady, this.images.preload(essentialImages, (loaded, total) => {
       if (!this.disposed) this.patch({ loaded, total, progress: loaded / total });
     })]);
@@ -136,6 +139,14 @@ export class CourtRuntime {
       for (let index = 0; index < script.length; index++) {
         if (signal.aborted) throw abortError();
         const step = script[index];
+        // Do not fade or pan into the last pose from a previous turn. Set the
+        // incoming actor before the camera samples the destination bench.
+        if ("type" in step && (step.type === "CAMERA_CUT" || step.type === "CAMERA_MOVE")) {
+          const to = step.payload.to;
+          if (to !== this.camera.position.perspective && (to === "phoenix" || to === "edgeworth" || to === "judge")) {
+            void this.sprites[to].play("idle", { restart: true });
+          }
+        }
         if ("type" in step && step.type === "DIALOGUE" && this.courtroomMusic) {
           const nextCue = script.slice(index + 1).find(next => "type" in next && (next.type === "SET_MUSIC" || next.type === "SCENE_CHANGE"));
           if (nextCue && "type" in nextCue) {
@@ -194,6 +205,7 @@ export class CourtRuntime {
       case "RESUME_DIALOGUE": await this.dialogue.resume(signal); break;
       case "ANIMATION": {
         const { actor, pose, follow, loop, wait } = event.payload;
+        if (wait && camera.position.perspective === actor) this.dialogue.hide();
         const play = this.sprites[actor].play(pose, { follow, loop, restart: true });
         if (wait) await play; break;
       }
@@ -203,11 +215,15 @@ export class CourtRuntime {
         this.dialogue.hide(); this.audio.stopBlips();
         this.patch({ dramatic: true, shownEvidence: null });
         await clock.wait(230, signal);
+        void this.sprites[actor].play("idle", { restart: true });
         camera.cut(actor); this.patch({ perspective: actor });
-        this.scene.showGraphic(graphic, duration); camera.screenFlash(180, .65); camera.screenShake(360, 14);
+        // The full-screen splash used to conceal the entire wind-up. Let it
+        // clear before the arm extends and finish on the pointing hold.
+        const splash = Math.max(200, duration - 240);
+        this.scene.showGraphic(graphic, splash); camera.screenFlash(180, .65); camera.screenShake(360, 14);
         void this.audio.play(actor + "-" + graphic as "phoenix-objection" | "phoenix-hold-it" | "phoenix-take-that" | "edgeworth-objection" | "edgeworth-hold-it" | "edgeworth-take-that");
-        const motion = this.sprites[actor].play("objection", { follow: "point_idle", restart: true });
-        await Promise.all([motion, clock.wait(duration, signal)]);
+        await clock.wait(splash - 40, signal);
+        await this.sprites[actor].play("objection", { follow: "point_idle", restart: true });
         this.patch({ dramatic: false }); break;
       }
       case "PRESENT_EVIDENCE": {

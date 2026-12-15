@@ -1,5 +1,5 @@
 import sourceOrigins from "../../public/assets/pc/characters/origins.json";
-import { backgrounds, effects, foregrounds, type Actor, type Graphic, type ImageLibrary } from "./assets";
+import { backgrounds, effects, eyelids, foregrounds, type Actor, type Graphic, type ImageLibrary } from "./assets";
 import { HEIGHT, PANORAMA_WIDTH, WIDTH, type Camera, type Perspective } from "./camera";
 import type { SpritePlayer } from "./sprite";
 
@@ -11,10 +11,10 @@ export const placements: Record<Actor, Placement> = {
   edgeworth: { x: 765, y: 632, scale: 3.39 },
   judge: { x: 640, y: 585, scale: 2.54 },
 };
-const ATTORNEY_DESK_Y = 610;
+const ATTORNEY_DESK_Y = 600;
 // The prosecution torso crops finish higher than the defense crops. The back
 // edge of its sloped foreground must cover the bottom-left corner of the coat.
-const PROSECUTION_DESK_Y = 582;
+const PROSECUTION_DESK_Y = 572;
 export type BackgroundKey = keyof typeof backgrounds;
 export type ForegroundKey = keyof typeof foregrounds | "none";
 export interface DebugPlacement {
@@ -44,18 +44,58 @@ export class SceneManager {
     const scale = Math.max(WIDTH / im.width, HEIGHT / im.height);
     this.ctx.drawImage(im, (WIDTH - im.width * scale) / 2, (HEIGHT - im.height * scale) * alignY, im.width * scale, im.height * scale);
   }
-  private sprite(actor: Actor, place: Placement) {
+  private sprite(actor: Actor, place: Placement, desk?: { center: number; key: "left" | "right" }) {
     const player = this.players[actor];
-    const frame = this.images.get(player.frame) ? player.frame : player.clips.idle.frames[0];
+    const frame = this.images.get(player.stageFrame) ? player.stageFrame : player.clips.idle.frames[0];
     const im = this.images.get(frame);
-    if (!im) return;
     const { x, scale } = place;
-    // The extracted desk poses are anchored to the hand contact plane rather
-    // than the torso crop. Keep a constant pose-level offset for the full clip.
-    const deskPose = player.name === "desk_slam" || player.name === "desk_talk";
-    const y = place.y - (deskPose ? 3 * scale : 0);
+    const leaning = frame.includes("/nervous/") && actor === "edgeworth";
+    const deskPose = frame.includes("/desk_slam/") || frame.includes("/desk_talk/");
+    const y = place.y + (deskPose || leaning ? 10 * scale : 0);
     const [left, top, density = 1] = origins[frame] ?? [0, 0, 1];
-    this.ctx.drawImage(im, x + (left / 2 - 192) * scale, y + (top / 2 - 240) * scale, im.width * scale / (2*density), im.height * scale / (2*density));
+    const dx = x + (left / 2 - 192) * scale, dy = y + (top / 2 - 240) * scale;
+    const unit = scale / (2 * density);
+    const draw = () => {
+      if (im) this.ctx.drawImage(im, dx, dy, im.width * unit, im.height * unit);
+    };
+    draw();
+    const region = player.blinkRegion, atlas = this.images.get(eyelids);
+    if (region && atlas && frame === player.stageFrame) {
+      const [eyeX, eyeY, width, height, sx, sy] = region;
+      this.ctx.drawImage(atlas, sx, sy, width, height, dx + eyeX * unit, dy + eyeY * unit, width * unit, height * unit);
+    }
+    if (!desk) return;
+    this.bench(desk.key, desk.center, desk.key === "left" ? ATTORNEY_DESK_Y : PROSECUTION_DESK_Y, WIDTH);
+    if ((!deskPose && !leaning) || !im) return;
+    if (frame.endsWith("/desk_slam/000.webp") || frame.endsWith("attorney-b/desk_slam/001.webp")) return;
+    // Only the hands can cross the back edge of the bench. The clip paths
+    // use native sheet coordinates, so debug scaling moves them with the body.
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.beginPath();
+    const w = actor === "phoenix" ? 1280 : leaning ? 1170 : 1080;
+    const h = actor === "phoenix" ? 918 : leaning ? 810 : 1026;
+    const X = (v: number) => dx + v * im.width * unit / w;
+    const Y = (v: number) => dy + v * im.height * unit / h;
+    if (actor === "phoenix") {
+      ctx.rect(X(808), Y(680), X(w) - X(808), Y(h) - Y(680));
+      ctx.moveTo(X(0), Y(680));
+      const contact = frame.endsWith("/desk_slam/001.webp");
+      ctx.lineTo(X(445), Y(680)); ctx.lineTo(X(445), Y(808));
+      ctx.lineTo(X(448), Y(839)); ctx.lineTo(X(439), Y(847)); ctx.lineTo(X(410), Y(849));
+      ctx.lineTo(X(371), Y(837)); ctx.lineTo(X(357), Y(846)); ctx.lineTo(X(330), Y(846));
+      ctx.lineTo(X(318), Y(837)); ctx.lineTo(X(310), Y(825)); ctx.lineTo(X(304), Y(835));
+      ctx.lineTo(X(290), Y(842)); ctx.lineTo(X(262), Y(843)); ctx.lineTo(X(248), Y(838));
+      ctx.lineTo(X(239), Y(contact ? 838 : 829)); ctx.lineTo(X(210), Y(842)); ctx.lineTo(X(0), Y(842));
+    } else {
+      ctx.rect(X(0), Y(600), X(leaning ? 382 : 340) - X(0), Y(h) - Y(600));
+      if (leaning) {
+        ctx.moveTo(X(923), Y(580)); ctx.lineTo(X(w), Y(580)); ctx.lineTo(X(w), Y(765));
+        ctx.lineTo(X(1008), Y(765)); ctx.lineTo(X(983), Y(734));
+        ctx.lineTo(X(960), Y(710)); ctx.lineTo(X(954), Y(680));
+      }
+    }
+    ctx.clip(); draw(); ctx.restore();
   }
   private bench(key: ForegroundKey, center: number, y: number, width: number) {
     if (key === "none") return;
@@ -94,18 +134,24 @@ export class SceneManager {
       this.cover(backgrounds.wide);
       return;
     }
-    if (perspective === "phoenix" && this.players.phoenix.name === "intense_talk" && Math.abs(x - WIDTH / 2) < 20) { this.closeUp(); return; }
-    this.panorama(x);
-    const shift = WIDTH / 2 - x;
-    const a = WIDTH / 2 + shift, b = PANORAMA_WIDTH - WIDTH / 2 + shift;
-    if (a > -650 && a < WIDTH + 650) {
-      this.sprite("phoenix", { ...placements.phoenix, x: a + placements.phoenix.x - WIDTH / 2 });
-      this.bench("left", a, ATTORNEY_DESK_Y, WIDTH);
+    // The middle of the PC atlas is a collection of disconnected scenery
+    // tiles. Slide the two complete views together, including their benches.
+    const progress = (x - WIDTH / 2) / (PANORAMA_WIDTH - WIDTH);
+    const shift = Math.round(progress * WIDTH);
+    if (shift < WIDTH) this.attorney("phoenix", -shift);
+    if (shift > 0) this.attorney("edgeworth", WIDTH - shift);
+  }
+  private attorney(actor: "phoenix" | "edgeworth", offset: number) {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.translate(offset, 0);
+    ctx.beginPath(); ctx.rect(0, 0, WIDTH, HEIGHT); ctx.clip();
+    if (actor === "phoenix" && this.players.phoenix.name === "intense_talk") this.closeUp();
+    else {
+      this.panorama(actor === "phoenix" ? WIDTH / 2 : PANORAMA_WIDTH - WIDTH / 2);
+      this.sprite(actor, placements[actor], { key: actor === "phoenix" ? "left" : "right", center: WIDTH / 2 });
     }
-    if (b > -650 && b < WIDTH + 650) {
-      this.sprite("edgeworth", { ...placements.edgeworth, x: b + placements.edgeworth.x - WIDTH / 2 });
-      this.bench("right", b, PROSECUTION_DESK_Y, WIDTH);
-    }
+    ctx.restore();
   }
   private debugScene(settings: DebugPlacement) {
     if (settings.checker) {
@@ -115,8 +161,12 @@ export class SceneManager {
     } else if (settings.background === "panorama") this.panorama(this.camera.position.x);
     else this.cover(backgrounds[settings.background], settings.background === "judge" ? 1 : .5);
     if (settings.actor === "phoenix" && this.players.phoenix.name === "intense_talk" && !settings.checker) { this.closeUp(settings.placement); return; }
+    if (settings.foreground === "left" || settings.foreground === "right") {
+      this.sprite(settings.actor, settings.placement, { key: settings.foreground, center: WIDTH / 2 });
+      return;
+    }
     this.sprite(settings.actor, settings.placement);
-    const benchY = settings.foreground === "right" ? PROSECUTION_DESK_Y : ATTORNEY_DESK_Y;
+    const benchY = ATTORNEY_DESK_Y;
     this.bench(settings.foreground, WIDTH / 2, settings.foreground === "judge" ? HEIGHT - (270 * WIDTH / 1920) : benchY, WIDTH);
   }
   render() {

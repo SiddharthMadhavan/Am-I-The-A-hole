@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import sharp from "sharp";
 import native from "../public/assets/pc/characters/native-pc-frames.json";
 import origins from "../public/assets/pc/characters/origins.json";
-import { animations, actors, essentialImages } from "../lib/courtroom/assets";
+import { animations, actors, essentialImages, eyelids, eyeRegions } from "../lib/courtroom/assets";
 import { SpritePlayer } from "../lib/courtroom/sprite";
 import { FrameClock } from "../lib/courtroom/clock";
 import { Camera, cameraPositions, WIDTH, PANORAMA_WIDTH } from "../lib/courtroom/camera";
@@ -14,8 +14,8 @@ import { CourtEventSchema, TrialScriptSchema } from "../lib/courtroom/events";
 import { freshEvidence, spareKey } from "../lib/courtroom/cases";
 
 describe("courtroom asset contract", () => {
-  it("has valid files and positive per-frame durations for all 51 clips", () => {
-    expect(actors.flatMap(actor => Object.keys(animations[actor]))).toHaveLength(51);
+  it("has valid files and positive per-frame durations for all registered clips", () => {
+    expect(actors.flatMap(actor => Object.keys(animations[actor]))).toHaveLength(73);
     for (const actor of actors) for (const clip of Object.values(animations[actor])) {
       expect(clip.frames.length).toBe(clip.durationMs.length);
       expect(clip.durationMs.every(ms => ms > 0)).toBe(true);
@@ -24,15 +24,45 @@ describe("courtroom asset contract", () => {
   });
   it("uses exclusively source-atlas-derived character frames with verifiable provenance", () => {
     const actual = [...new Set(actors.flatMap(actor => Object.values(animations[actor]).flatMap(clip => clip.frames)))];
-    expect(actual).toHaveLength(150);
+    expect(actual).toHaveLength(174);
     expect(native.frames.slice().sort()).toEqual(actual.map(frame=>frame.replace("/assets/pc/characters/","")).sort());
     expect(native.sources).toHaveLength(3);
-    expect(native.provenance).toHaveLength(150);
+    expect(native.provenance).toHaveLength(174);
     for(const entry of native.provenance){
       const asset="/assets/pc/characters/"+entry.file;
       expect(createHash("sha256").update(readFileSync("public"+asset)).digest("hex"),asset).toBe(entry.sha256);
       expect((origins as Record<string,number[]>)[asset][2]).toBe(2);
       if(entry.file.startsWith("judge/"))expect(entry.source).toBe("Grey-bearded Judge");
+    }
+  });
+  it("registers closed eyes on the actor without replacing the mouth or body", async () => {
+    const atlas = readFileSync("public" + eyelids);
+    expect(createHash("sha256").update(atlas).digest("hex")).toBe(native.eyelids.sha256);
+    const size = await sharp(atlas).metadata();
+    for (const actor of actors) {
+      for (const [pose, [x, y, w, h, sx, sy]] of Object.entries(eyeRegions[actor])) {
+        const frame = await sharp("public" + animations[actor][pose].frames[0]).metadata();
+        expect(x + w).toBeLessThanOrEqual(frame.width);
+        expect(y + h).toBeLessThanOrEqual(frame.height);
+        expect(sx + w).toBeLessThanOrEqual(size.width);
+        expect(sy + h).toBeLessThanOrEqual(size.height);
+      }
+      const player = new SpritePlayer(actor);
+      player.beginSpeech();
+      const closed = player.stageFrame;
+      for (let t = 0; t < 2500 && !player.blinkRegion; t += 30) player.tick(30);
+      expect(player.blinkRegion).toEqual(eyeRegions[actor].idle);
+      player.pulseSpeech();
+      expect(player.stageFrame).not.toBe(closed);
+      expect(player.blinkRegion).toEqual(eyeRegions[actor].idle);
+      player.settleSpeech();
+      expect(player.stageFrame).toBe(animations[actor].idle.frames[0]);
+      player.tick(150);
+      expect(player.blinkRegion).toBeUndefined();
+      for (let t = 0; t < 5000 && !player.blinkRegion; t += 30) player.tick(30);
+      expect(player.blinkRegion).toEqual(eyeRegions[actor].idle);
+      player.step(1);
+      expect(player.blinkRegion).toBeUndefined();
     }
   });
   it("registers every cropped PC frame with a positive density and keeps Edgeworth’s closed-mouth idle distinct from talk", () => {

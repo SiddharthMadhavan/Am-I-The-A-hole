@@ -41,5 +41,12 @@ globalThis.fetch = async function(input, init) {
       break;
     default: return new Response("Unexpected test request", {status:400});
   }
+  const reactions = {
+    defense: ["tap_paper", "nod"], opposition: ["shake", "impatient"],
+    defense_rebuttal: ["point", "think"], opposition_rebuttal: ["skeptical", "shrug"],
+    defense_final_reply: ["slam", "confident"], opposition_final_reply: ["bracing", "bow"],
+  };
+  if (role === "judge") answer.reaction = "consider";
+  else Object.values(answer).forEach((line, index) => { line.reaction = reactions[role][index]; });
   return Response.json({choices:[{finish_reason:"stop",message:{content:JSON.stringify(answer)}}]});
 };

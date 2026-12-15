@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { SpeakerIdSchema, type Conversation } from "../schema";
 import { VerdictCode } from "./verdict";
+import { reactionNames, type Reaction } from "./reactions";
 
 export const SideSchema = SpeakerIdSchema.exclude(["unknown"]);
 export type Side = z.infer<typeof SideSchema>;
@@ -49,18 +50,26 @@ export function prepareBrief(conversation: Conversation, subject: Side): Brief {
 // Apply house punctuation only to authored trial prose. The record stays verbatim.
 const trialProse = (max: number) => z.string()
   .overwrite(text => text.replace(/[ \t]*\u2014+[ \t]*/gu, ", ")).trim().min(1).max(max);
-const statement = z.object({ messageId: exhibitId, speech: trialProse(420) }).strict();
-export const CounselSchema = z.object({ opening: statement, argument: statement }).strict();
-export const RebuttalSchema = z.object({ challenge: statement, counter: statement }).strict();
+function submissions<A extends "phoenix" | "edgeworth">(actor: A) {
+  const reaction = z.enum(reactionNames(actor)).default("none" as Reaction<A>);
+  const statement = z.object({ messageId: exhibitId, speech: trialProse(420), reaction }).strict();
+  return {
+    opening: z.object({ opening: statement, argument: statement }).strict(),
+    reply: z.object({ challenge: statement, counter: statement }).strict(),
+  };
+}
+export const defenseSchemas = submissions("phoenix");
+export const oppositionSchemas = submissions("edgeworth");
 export const RulingSchema = z.object({
   caseTitle: trialProse(58), verdict: VerdictCode,
+  reaction: z.enum(reactionNames("judge")).default("consider"),
   explanation: trialProse(460),
   citations: z.array(exhibitId).min(1).max(3),
 }).strict();
 export const HearingSchema = z.object({
-  defense: CounselSchema, opposition: CounselSchema,
-  defenseRebuttal: RebuttalSchema, oppositionRebuttal: RebuttalSchema,
-  defenseFinalReply: RebuttalSchema, oppositionFinalReply: RebuttalSchema, ruling: RulingSchema,
+  defense: defenseSchemas.opening, opposition: oppositionSchemas.opening,
+  defenseRebuttal: defenseSchemas.reply, oppositionRebuttal: oppositionSchemas.reply,
+  defenseFinalReply: defenseSchemas.reply, oppositionFinalReply: oppositionSchemas.reply, ruling: RulingSchema,
 }).strict();
 export type Hearing = z.infer<typeof HearingSchema>;
 export function checkCitations(brief: Brief, ids: string[]) {
@@ -68,7 +77,7 @@ export function checkCitations(brief: Brief, ids: string[]) {
   if (!ids.every(id => readable.has(id))) throw new Error("Invalid evidence citation.");
 }
 
-export function checkRebuttal(brief: Brief, reply: Hearing["defenseRebuttal"], opposingLines: { messageId: string }[]) {
+export function checkRebuttal(brief: Brief, reply: Hearing["defenseRebuttal" | "oppositionRebuttal"], opposingLines: { messageId: string }[]) {
   checkCitations(brief, [reply.challenge.messageId, reply.counter.messageId]);
   if (!opposingLines.some(line => line.messageId === reply.challenge.messageId))
     throw new Error("The challenge must address a message cited by opposing counsel.");

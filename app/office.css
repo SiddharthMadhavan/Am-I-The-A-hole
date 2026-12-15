@@ -6,9 +6,9 @@
 .office-dialogue { position: absolute; inset: auto 0 4.86%; height: 29.72%; isolation: isolate; }
 .office-dialogue::before { content: ""; position: absolute; inset: 0; z-index: -1; border: .55cqw solid transparent; border-image: url('/assets/pc/ui/talk_bg.png') 10 fill stretch; opacity: .84; }
 .office-dialogue::after { content: ""; position: absolute; inset: 2px 0; z-index: -1; background: #101d3b38; }
-.office-name { position: absolute; left: 8.59%; top: -7%; width: 16.17%; height: 18.22%; display: grid; place-items: center; background: url('/assets/pc/ui/name_bg.png') center/100% 100% no-repeat; font: 400 2.73cqw/1 var(--game-font); text-shadow: 0 1px 2px #24536b; }
+.office-name { position: absolute; left: 8.59%; top: -7%; width: 16.17%; height: 18.22%; display: grid; place-items: center; background: url('/assets/pc/ui/name_bg.png') center/100% 100% no-repeat; font: 400 2.03cqw/1.15 var(--game-font); text-shadow: 0 1px 2px #24536b; }
 .office-name span { max-width: 85%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.office-line { position: absolute; inset: 14.5% 13% 8% 20%; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; color: #fff; font: 400 3.91cqw/.98 var(--game-font); text-shadow: 0 1px 2px #0009; scrollbar-width: thin; }
+.office-line { position: absolute; inset: 14.5% 13% 8% 20%; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; color: #fff; font: 400 2.75cqw/1.32 var(--game-font); text-shadow: 0 1px 2px #0009; scrollbar-width: thin; }
 .office-line small { display: block; font: 400 .6em/1.3 var(--game-font); margin-top: .5em; }
 .office-text-action { display: inline; padding: 0; font: inherit; text-decoration: underline; text-underline-offset: .12em; text-decoration-thickness: 1px; }
 .office-arrow { position: absolute; right: 6.25%; top: 34%; width: 4.5%; height: 30%; }
@@ -32,7 +32,7 @@
   min-height: 36px;
   padding: .35em 0;
   background: url('/assets/pc/ui/name_bg.png') center / 100% 100% no-repeat;
-  font: 400 clamp(17px, 2.65cqw, 48px)/1 var(--game-font);
+  font: 400 clamp(14px, 2.1cqw, 38px)/1.15 var(--game-font);
   text-shadow: 0 1px 2px #13263c;
   filter: drop-shadow(0 2px 4px #0009);
 }
@@ -47,7 +47,7 @@
 .office-dialog header { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: .75em; min-height: 2.4em; padding: .35em 1em; background: #121e2e; border-bottom: 1px solid #647c90; }
 .office-dialog h2 { margin: 0; overflow-wrap: anywhere; font: inherit; font-size: 1.12em; }
 .office-dialog header button { font: 24px/1 var(--game-font); min-width: 30px; min-height: 30px; }
-.office-dialog-body { display: grid; gap: .85em; padding: 1em; }
+.office-dialog-body { display: grid; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; gap: .85em; padding: 1em; }
 .office-dialog-body > label, .office-fields label { display: grid; gap: .22em; }
 .office-dialog p { margin: 0; }
 .office-dialog :is(select, textarea, input:not([type=checkbox])) { display: block; width: 100%; min-width: 0; border: 1px solid #7891a4; background: #0e1723; color: #fff; border-radius: 0; padding: .4em .55em; }
@@ -56,7 +56,7 @@
 .office-checks, .office-actions, .office-files li { display: flex; align-items: center; flex-wrap: wrap; gap: .5em; }
 .office-checks { gap: 1.2em; }
 .office-dialog .office-check { display: flex; align-items: flex-start; gap: .5em; }
-.office-fields { display: grid; grid-template-columns: 1fr 1fr; gap: .75em; }
+.office-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75em; }
 .office-extraction-form { display: grid; gap: .85em; }
 .office-dialog-body button { padding: .25em .65em; text-align: left; border: 1px solid #61798b; }
 .office-dialog-body button:enabled:hover, .office-dialog-body button:focus-visible { background: #235779; }
@@ -78,12 +78,12 @@
 @media (max-aspect-ratio: 1/1) {
   .office-scene { width: 100%; height: 100dvh; aspect-ratio: auto; background-position: 49% center; }
   .office-dialogue { bottom: 8%; height: 28%; min-height: 130px; }
-  .office-name { left: 6%; width: 34%; height: 30px; top: -11px; font-size: 25px; }
-  .office-line { inset: 26px 14% 12px 8%; font-size: clamp(25px, 6.3vw, 40px); line-height: 1.12; }
+  .office-name { left: 6%; width: 34%; height: 30px; top: -11px; font-size: clamp(15px, 4.4vw, 21px); }
+  .office-line { inset: 26px 14% 12px 8%; font-size: clamp(18px, 4.9vw, 32px); line-height: 1.32; }
   .office-arrow { right: 3%; width: 9%; }
   .office-exhibit { inset: 5% 7% 40%; }
   .office-exhibit:has(+ .office-start-trial) { inset: 5% 7% calc(42% + 48px); }
-  .office-start-trial { top: auto; bottom: 41%; right: 50%; transform: translateX(50%); width: 150px; min-height: 44px; font-size: 24px; padding: 0; }
+  .office-start-trial { top: auto; bottom: 41%; right: 50%; transform: translateX(50%); width: 150px; min-height: 44px; font-size: 20px; padding: 0; }
   .office-tools, .office-options { bottom: 1%; min-height: 5.8%; font-size: 14px; }
   .office-tools { max-width: calc(96% - 5.85em); flex-wrap: wrap; align-content: center; gap: 3px; }
   .office-tools button, .office-page-picker { min-height: 30px; padding: 2px .4em; }

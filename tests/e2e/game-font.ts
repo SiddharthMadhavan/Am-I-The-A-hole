@@ -12,7 +12,7 @@ export async function expectGameFont(page: Page, ...selectors: string[]) {
       await expect(page.locator(selector).first()).toBeVisible();
       const { nodeId } = await session.send("DOM.querySelector", { nodeId: root.nodeId, selector });
       const { fonts } = await session.send("CSS.getPlatformFontsForNode", { nodeId });
-      expect(fonts.some(f => f.postScriptName === "Ace-Attorney" && f.isCustomFont && f.glyphCount > 0), selector).toBe(true);
+      expect(fonts.some(f => f.postScriptName === "ShipporiMincho-SemiBold" && f.isCustomFont && f.glyphCount > 0), selector).toBe(true);
     }
   } finally {
     await session.detach();
