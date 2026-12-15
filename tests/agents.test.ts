@@ -23,8 +23,17 @@ const oppositionRebuttal = {
   counter:{messageId:"M02",speech:"Lou accepted a duty to return it. The thread ends before we know the outcome."},
 };
 const ruling = { caseTitle:"The Six O'Clock Return",verdict:"NAH",explanation:"The messages only establish an agreement.",citations:["M01","M02"] };
-const submissions = { defense, opposition, defenseRebuttal, oppositionRebuttal };
-const authorized = {consent:true, maxRequests:5, brief};
+const defenseFinalReply = {
+  challenge:{messageId:"M02",speech:"That thread ends with a promise. What proves the deadline passed?"},
+  counter:{messageId:"M01",speech:"The only timestamp we have puts the request three hours before six."},
+};
+const oppositionFinalReply = {
+  challenge:{messageId:"M01",speech:"That timestamp dates the request alone. You cannot date Lou's reply from it."},
+  counter:{messageId:"M02",speech:"Lou accepted the deadline, but we cannot tell when the reply arrived."},
+};
+const firstRound = { defense, opposition, defenseRebuttal, oppositionRebuttal };
+const submissions = { ...firstRound, defenseFinalReply, oppositionFinalReply };
+const authorized = {consent:true, maxRequests:7, brief};
 const request = (body: unknown = authorized, signal?: AbortSignal) => new Request("https://test.local/api/trial", { method:"POST", signal, headers:{"content-type":"application/json"},body:JSON.stringify(body) });
 function upstream(outputs: unknown[]) {
   return vi.fn<typeof fetch>(async () => Response.json({ choices:[{ finish_reason:"stop", message:{content:JSON.stringify(outputs.shift())} }] }));
@@ -45,8 +54,8 @@ describe("verified transcript trial", () => {
     same.headers.set("origin","http://unrelated.test");
     expect(matchesRequestOrigin(same)).toBe(false);
   });
-  it("makes five bounded calls and passes both rebuttals to the judge", async () => {
-    const fetcher = upstream([defense,opposition,defenseRebuttal,oppositionRebuttal,ruling]);
+  it("makes seven bounded calls and passes all six submissions to the judge", async () => {
+    const fetcher = upstream([...Object.values(submissions),ruling]);
     const res = await createTrialHandler("test-only",fetcher,()=>true)(request());
     expect(res.status).toBe(200);
     expect(res.headers.get("cache-control")).toBe("no-store");
@@ -56,19 +65,23 @@ describe("verified transcript trial", () => {
       expect(url).toBe(SARVAM_ENDPOINT);
       const data = JSON.parse(String(opts?.body));
       roles.push(data.response_format.json_schema.name);
+      if (roles.at(-1) !== "judge") {
+        expect(data.messages[0].content).toContain("Phoenix Wright");
+        expect(data.messages[0].content).toContain("Miles Edgeworth");
+      }
       expect(data.max_tokens).toBeLessThanOrEqual(384);
       expect(data.messages[0].content).not.toContain(brief.messages[1].text);
       expect(data.reasoning_effort).toBe("none");
       return JSON.parse(data.messages[1].content);
     });
-    expect(roles).toEqual(["defense", "opposition", "defense_rebuttal", "opposition_rebuttal", "judge"]);
-    expect(requests.map(r=>r.submissions)).toEqual([{}, {defense}, {defense,opposition}, {defense,opposition,defenseRebuttal}, submissions]);
+    expect(roles).toEqual(["defense", "opposition", "defense_rebuttal", "opposition_rebuttal", "defense_final_reply", "opposition_final_reply", "judge"]);
+    expect(requests.map(r=>r.submissions)).toEqual([{}, {defense}, {defense,opposition}, {defense,opposition,defenseRebuttal}, firstRound, {...firstRound, defenseFinalReply}, submissions]);
     expect(requests.every(r=>r.record.subject === "speaker-b")).toBe(true);
   });
   it("does not invoke a provider for missing consent, draft, oversize, rate limit or missing key", async () => {
     const fetcher=upstream([]);
     const handle=createTrialHandler("test",fetcher,()=>true);
-    for(const body of [{consent:true,brief},{...authorized,maxRequests:3},{...authorized,consent:false},{...authorized,brief:{...brief,verified:false}},{...authorized,brief:{...brief,messages:[]}}])
+    for(const body of [{consent:true,brief},{...authorized,maxRequests:5},{...authorized,consent:false},{...authorized,brief:{...brief,verified:false}},{...authorized,brief:{...brief,messages:[]}}])
       expect((await handle(request(body))).status).toBe(400);
     expect((await handle(request({consent:true,brief,padding:"x".repeat(128001)}))).status).toBe(413);
     expect((await createTrialHandler("test",fetcher,()=>false)(request())).status).toBe(429);
@@ -79,16 +92,17 @@ describe("verified transcript trial", () => {
     const invalidCitation=upstream([{...defense,opening:{...defense.opening,messageId:"M99"}}]);
     expect((await createTrialHandler("test",invalidCitation,()=>true)(request())).status).toBe(502);
     expect(invalidCitation).toHaveBeenCalledTimes(1);
-    const invalidVerdict=upstream([defense,opposition,defenseRebuttal,oppositionRebuttal,{...ruling,verdict:"GUILTY"}]);
+    const invalidVerdict=upstream([...Object.values(submissions),{...ruling,verdict:"GUILTY"}]);
     expect((await createTrialHandler("test",invalidVerdict,()=>true)(request())).status).toBe(502);
-    expect(invalidVerdict).toHaveBeenCalledTimes(5);
+    expect(invalidVerdict).toHaveBeenCalledTimes(7);
     expect(BriefSchema.safeParse({...brief,messages:brief.messages.map(m=>({...m,unreadable:true}))}).success).toBe(false);
   });
-  it("stops before spending another call if either rebuttal targets a message outside the opposing turn", async () => {
+  it("stops before spending another call if any rebuttal targets a message outside the opposing turn", async () => {
     const unrelated = {...defenseRebuttal, challenge:{messageId:"M03",speech:"That was later."}};
     const third = {...brief.messages[0],id:"M03",text:"Be careful with it."};
     const body = {...authorized, brief:{...brief,messages:[...brief.messages,third]}};
-    for (const replies of [[defense,opposition,unrelated],[defense,opposition,defenseRebuttal,unrelated]]) {
+    for (let turn = 2; turn < 6; turn++) {
+      const replies = [...Object.values(submissions).slice(0, turn), unrelated];
       const fetcher = upstream([...replies]);
       expect((await createTrialHandler("test",fetcher,()=>true)(request(body))).status).toBe(502);
       expect(fetcher).toHaveBeenCalledTimes(replies.length);
@@ -105,7 +119,7 @@ describe("verified transcript trial", () => {
     expect((await createTrialHandler("test",fetcher,()=>true)(request(authorized,controller.signal))).status).toBe(504);
     expect(fetcher).toHaveBeenCalledTimes(3);
   });
-  it("plays both rebuttals in order, challenges their exhibits, and preserves original punctuation in evidence", () => {
+  it("plays both rounds of rebuttals in order, challenges their exhibits, and preserves original punctuation in evidence", () => {
     const original = "Please bring it back\u2014by six.";
     const record = {...brief,messages:[{...brief.messages[0],text:original},brief.messages[1]]};
     const hearing = HearingSchema.parse({...submissions, defenseRebuttal:{
@@ -116,9 +130,11 @@ describe("verified transcript trial", () => {
     expect(result.title).toBe("The Key, Again");
     expect(JSON.stringify(result.trial)).not.toContain("\u2014");
     const heard = result.trial.flatMap(step=>"type" in step && step.type==="DIALOGUE" ? [step.payload.text] : []);
-    expect(heard.slice(1,-1)).toEqual([defense.opening.speech,defense.argument.speech,opposition.opening.speech,opposition.argument.speech,
-      "Lou agreed, where does that prove lateness?",defenseRebuttal.counter.speech,oppositionRebuttal.challenge.speech,oppositionRebuttal.counter.speech,"A deadline, yes. A breach? No."]);
-    expect(result.trial.flatMap(step=>"type" in step && step.type==="PRESENT_EVIDENCE" && step.payload.challenged ? [step.payload.id] : [])).toEqual(["M02","M01"]);
+    expect(heard.slice(0,4)).toEqual([expect.stringContaining("Lou"),expect.stringContaining("Ready, Your Honor"),expect.stringContaining("Mr. Wright"),expect.stringContaining("which words")]);
+    expect(heard.slice(4,-1)).toEqual([defense.opening.speech,defense.argument.speech,opposition.opening.speech,opposition.argument.speech,
+      "Wait a second, Edgeworth! Lou agreed, where does that prove lateness?",defenseRebuttal.counter.speech,"A moment, Mr. Wright. " + oppositionRebuttal.challenge.speech,oppositionRebuttal.counter.speech,
+      defenseFinalReply.challenge.speech, defenseFinalReply.counter.speech, oppositionFinalReply.challenge.speech, oppositionFinalReply.counter.speech, "A deadline, yes. A breach? No."]);
+    expect(result.trial.flatMap(step=>"type" in step && step.type==="PRESENT_EVIDENCE" && step.payload.challenged ? [step.payload.id] : [])).toEqual(["M02","M01","M02","M01"]);
   });
   it.each(VerdictCode.options)("the judge speaks %s relative to the selected participant", verdict=>{
     const trial=buildGeneratedCase(brief,HearingSchema.parse({...submissions,ruling:{...ruling,verdict}}));

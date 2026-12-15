@@ -6,7 +6,8 @@ export const SideSchema = SpeakerIdSchema.exclude(["unknown"]);
 export type Side = z.infer<typeof SideSchema>;
 export const MAX_MESSAGES = 100;
 export const MAX_TEXT = 16000;
-export const TRIAL_REQUEST_LIMIT = 5;
+export const TRIAL_REQUEST_LIMIT = 7;
+export const TRIAL_TIMEOUT_MS = 100_000;
 const exhibitId = z.string().regex(/^M(?:0[1-9]|[1-9][0-9]|100)$/);
 const label = z.string().trim().min(1).max(100);
 export const BriefSchema = z.object({
@@ -58,7 +59,8 @@ export const RulingSchema = z.object({
 }).strict();
 export const HearingSchema = z.object({
   defense: CounselSchema, opposition: CounselSchema,
-  defenseRebuttal: RebuttalSchema, oppositionRebuttal: RebuttalSchema, ruling: RulingSchema,
+  defenseRebuttal: RebuttalSchema, oppositionRebuttal: RebuttalSchema,
+  defenseFinalReply: RebuttalSchema, oppositionFinalReply: RebuttalSchema, ruling: RulingSchema,
 }).strict();
 export type Hearing = z.infer<typeof HearingSchema>;
 export function checkCitations(brief: Brief, ids: string[]) {

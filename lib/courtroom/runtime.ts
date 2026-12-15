@@ -2,7 +2,7 @@ import { actors, animations, essentialImages, ImageLibrary, type Actor, type Spe
 import { CourtAudio, defaultAudio, type AudioSettings } from "./audio";
 import { Camera, type Perspective } from "./camera";
 import { FrameClock, abortError } from "./clock";
-import { DialogueEngine, type DialogueView, type HistoryEntry } from "./dialogue";
+import { defaultDialogue, DialogueEngine, type DialogueView, type HistoryEntry } from "./dialogue";
 import { TrialScriptSchema, type CourtEvent, type Evidence, type ScriptStepInput } from "./events";
 import { freshEvidence, spareKey, type PlayableCase } from "./cases";
 import { SceneManager, type DebugPlacement } from "./scene";
@@ -17,7 +17,7 @@ export interface CourtState {
 }
 export function initialCourtState(perspective: Perspective = "judge", currentCase: PlayableCase = spareKey): CourtState {
   return { phase: "loading", progress: 0, loaded: 0, total: essentialImages.length, dialogue: null, history: [], evidence: freshEvidence(currentCase), shownEvidence: null,
-    perspective, step: 0, steps: 0, event: "", dramatic: false, speed: 24, autoplay: true, audio: { ...defaultAudio }, verdict: null, warnings: [] };
+    perspective, step: 0, steps: 0, event: "", dramatic: false, ...defaultDialogue, audio: { ...defaultAudio }, verdict: null, warnings: [] };
 }
 export class CourtRuntime {
   readonly clock = new FrameClock();

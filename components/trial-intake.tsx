@@ -1,7 +1,7 @@
 "use client";
 import { OfficeDialog } from "./office-controls";
 import { useEffect, useRef, useState } from "react";
-import { prepareBrief, HearingSchema, TRIAL_REQUEST_LIMIT, type Side } from "../lib/courtroom/brief";
+import { prepareBrief, HearingSchema, TRIAL_REQUEST_LIMIT, TRIAL_TIMEOUT_MS, type Side } from "../lib/courtroom/brief";
 import type { Conversation } from "../lib/schema";
 import type { PlayableCase } from "../lib/courtroom/cases";
 
@@ -27,7 +27,7 @@ export default function TrialIntake({ conversation, available, play, open, close
     try {
       const brief = prepareBrief(conversation, subject);
       const response = await fetch("/api/trial", { method:"POST", cache:"no-store", headers:{"content-type":"application/json"},
-        body: JSON.stringify({consent:true, maxRequests:TRIAL_REQUEST_LIMIT, brief}), signal:AbortSignal.any([controller.signal, AbortSignal.timeout(58_000)]) });
+        body: JSON.stringify({consent:true, maxRequests:TRIAL_REQUEST_LIMIT, brief}), signal:AbortSignal.any([controller.signal, AbortSignal.timeout(TRIAL_TIMEOUT_MS + 10_000)]) });
       const data = await response.json();
       if (!response.ok) throw new Error(typeof data.error === "string" ? data.error : "Trial generation failed.");
       const { buildGeneratedCase } = await import("../lib/courtroom/generated-case");
@@ -47,7 +47,7 @@ export default function TrialIntake({ conversation, available, play, open, close
     </label>
     {!available && <p>Trial generation needs a server API key. The Spare Key is available as a local example.</p>}
     {!cached && <label className="office-check"><input type="checkbox" checked={consent} disabled={busy || !available} onChange={e=>setConsent(e.target.checked)}/>
-      Send the verified messages, participant names and timestamps to Sarvam for this trial. Up to {TRIAL_REQUEST_LIMIT} AI requests, two per attorney and one for the judge.</label>}
+      Send the verified messages, participant names and timestamps to Sarvam for this trial. Up to {TRIAL_REQUEST_LIMIT} AI requests, three per attorney and one for the judge.</label>}
     <button type="button" className="office-primary" disabled={!subject || busy || (!cached && (!consent || !available))} onClick={enter}>
       {busy ? "Preparing the arguments and ruling…" : cached ? "Replay generated trial" : "Generate trial"}
     </button>

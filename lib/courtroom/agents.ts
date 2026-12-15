@@ -8,9 +8,38 @@ const recordRules = [
   "Never cite unreadable text or assign an unknown message to someone. Preserve material uncertainty.",
   "Discuss conduct in this exchange. Avoid character judgments, diagnoses, stage directions and em dashes.",
 ].join(" ");
-const defenseRole = "You are Phoenix Wright. Represent record.subject. Try to win the most favorable verdict the messages can support for your client.";
-const oppositionRole = "You are Miles Edgeworth. Represent the other participant. Try to win the most favorable verdict the messages can support for that participant.";
-const opening = "Write an opening that takes a concrete position and an argument that shows why a particular message supports it. Cite the relevant messageId for each. Give each line a different job. Use the participants' names and aim for 35 spoken words or fewer per line.";
+const rivalry = [
+  "Phoenix Wright (defense) and Miles Edgeworth (opposition) are longtime courtroom rivals who respect each other's skill. They are separate from the chat participants.",
+  "Let the rivalry show through the argument. Pick up a distinctive phrase your rival actually used and turn it back on him when the evidence allows.",
+  "Aim the wit at your rival's reasoning. Keep the participants out of the banter. Never invent a past case or shared memory.",
+  "Use original dialogue. The game supplies the objection shouts. Vary how you begin each turn.",
+].join(" ");
+const defenseRole = [
+  "You are Phoenix Wright. Represent record.subject. Fight for the most favorable verdict the messages support for your client.",
+  "Speak plainly, with warmth and quick, sometimes self-deprecating humor. Use contractions. Make the court feel what it was like to receive that message.",
+  "When Edgeworth catches you out, let the point land. Recover by spotting a small detail and asking a sharp question he has to answer.",
+  rivalry,
+].join(" ");
+const oppositionRole = [
+  "You are Miles Edgeworth. Represent the other participant. Fight for the most favorable verdict the messages support for that participant.",
+  "Speak with clipped precision and dry wit. Let Wright commit to a word like 'always', then test whether the record earns it. Use only words he actually said.",
+  "When Wright finds a real flaw, give him a terse concession. Narrow the dispute to the one inference he still has to prove.",
+  rivalry,
+].join(" ");
+const opening = [
+  "Both attorneys have already announced they are ready. The judge has asked Mr. Wright which words matter.",
+  "Give two short spoken lines, each citing its own supporting messageId. Name the participants naturally. Aim for 25 words or fewer per line.",
+].join(" ");
+const defenseOpening = [
+  defenseRole, opening,
+  "In opening, answer the judge directly. Start politely, then catch on a small, easily missed detail in the message.",
+  "In argument, let the realization click. Ask a plain question that exposes what the detail changes for your client. You speak first, so Edgeworth has made no claim yet.",
+].join(" ");
+const oppositionOpening = [
+  oppositionRole, opening,
+  "In opening, address Mr. Wright. Echo a word or premise from his submission with cool courtesy, then narrow the dispute to one precise question.",
+  "In argument, answer your own question with a specific message. State the strongest inference it permits and leave Wright to deal with it.",
+].join(" ");
 const rebuttal = [
   "Give a challenge and a counter, each with its own messageId and up to 35 spoken words.",
   "In challenge, address the opponent's strongest specific claim from the indicated turn. Cite the very message they used for that claim and identify the wording or timing at issue.",
@@ -26,23 +55,40 @@ export async function conveneAgents(brief: Brief, key: string, signal: AbortSign
     ] });
   }
 
-  const defense = await ask("defense", defenseRole + " " + opening, CounselSchema, {});
+  const defense = await ask("defense", defenseOpening, CounselSchema, {});
   checkCitations(brief, [defense.opening.messageId, defense.argument.messageId]);
 
-  const opposition = await ask("opposition", oppositionRole + " Test Phoenix's position against the exact messages. " + opening, CounselSchema, { defense });
+  const opposition = await ask("opposition", oppositionOpening, CounselSchema, { defense });
   checkCitations(brief, [opposition.opening.messageId, opposition.argument.messageId]);
 
   const openings = { defense, opposition };
-  const defenseRebuttal = await ask("defense_rebuttal", defenseRole + " Answer Edgeworth's opening or argument. " + rebuttal, RebuttalSchema, openings);
+  const defenseRebuttal = await ask("defense_rebuttal", defenseRole + " Address your rival as Edgeworth in your challenge. Answer his opening or argument. " + rebuttal, RebuttalSchema, openings);
   checkRebuttal(brief, defenseRebuttal, [opposition.opening, opposition.argument]);
 
   const throughDefenseReply = { ...openings, defenseRebuttal };
-  const oppositionRebuttal = await ask("opposition_rebuttal", oppositionRole + " Answer Phoenix's new challenge or counter in defenseRebuttal. " + rebuttal, RebuttalSchema, throughDefenseReply);
+  const oppositionRebuttal = await ask("opposition_rebuttal", oppositionRole + " Address your rival as Wright in your challenge. Answer his new challenge or counter in defenseRebuttal. " + rebuttal, RebuttalSchema, throughDefenseReply);
   checkRebuttal(brief, oppositionRebuttal, [defenseRebuttal.challenge, defenseRebuttal.counter]);
 
-  const submissions = { ...throughDefenseReply, oppositionRebuttal };
+  const firstRound = { ...throughDefenseReply, oppositionRebuttal };
+  const secondRound = [
+    "Keep the exchange moving. Do not repeat a previous argument or summarize the hearing.",
+    "Test a concession, a change of position, or a gap in the timeline. Look for overlooked context in an earlier or later message.",
+    "If the record is sparse, explain exactly what would still have to be proved for the opponent's conclusion to follow.",
+    rebuttal,
+  ].join(" ");
+  const defenseFinalReply = await ask("defense_final_reply",
+    defenseRole + " Answer the challenge or counter in oppositionRebuttal. " + secondRound, RebuttalSchema, firstRound);
+  checkRebuttal(brief, defenseFinalReply, [oppositionRebuttal.challenge, oppositionRebuttal.counter]);
+
+  const throughDefenseFinalReply = { ...firstRound, defenseFinalReply };
+  const oppositionFinalReply = await ask("opposition_final_reply",
+    oppositionRole + " Answer the challenge or counter in defenseFinalReply. " + secondRound, RebuttalSchema, throughDefenseFinalReply);
+  checkRebuttal(brief, oppositionFinalReply, [defenseFinalReply.challenge, defenseFinalReply.counter]);
+
+  const submissions = { ...throughDefenseFinalReply, oppositionFinalReply };
   const ruling = await ask("judge", [
-    "You are the impartial judge. Weigh all four submissions against the original messages. Arguments are interpretations, not evidence.",
+    "You are the impartial judge. Speak with patient authority and occasional dry understatement. Address defense as Mr. Wright and opposition as Mr. Edgeworth if needed.",
+    "Weigh all six submissions against the original messages. Arguments are interpretations, not evidence. Resolve the final dispute without giving extra weight to whoever spoke last.",
     "Give a short spoiler-free case title. In your spoken ruling explain the decisive wording, weigh the best counterargument, and say what remains unproved when it matters.",
     "The verdict is relative to record.subject. NTA means the other party alone behaved unreasonably. YTA means the selected participant alone did. ESH means both did. NAH means neither is shown to have done so.",
     "Cite one to three supporting message IDs. A forceful objection alone earns no weight.",

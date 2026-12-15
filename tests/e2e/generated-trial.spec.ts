@@ -41,13 +41,13 @@ test("local OCR through three server agents, episode, cited verdict and free rep
   await expect(generate).toBeDisabled();
   await page.getByLabel("Whose actions should the judge evaluate?").selectOption("speaker-a");
   await expect(generate).toBeDisabled();
-  await page.getByRole("checkbox",{name:/Send the verified messages.*Up to 5 AI requests/}).check();
+  await page.getByRole("checkbox",{name:/Send the verified messages.*Up to 7 AI requests/}).check();
   expect(bodies).toHaveLength(0);
   await generate.click();
   await expect(page.getByRole("heading",{name:"The Library Meeting"})).toBeVisible();
   expect(bodies).toHaveLength(1);
   const request = bodies[0] as {consent:boolean;maxRequests:number;brief:unknown};
-  expect(request).toMatchObject({consent:true,maxRequests:5});
+  expect(request).toMatchObject({consent:true,maxRequests:7});
   const brief=BriefSchema.parse(request.brief);
   expect(brief.names).toEqual({"speaker-a":"Jo","speaker-b":"Sam"});
   expect(brief.messages[0].text).toBe("Can we meet at the library?");
@@ -67,11 +67,13 @@ test("local OCR through three server agents, episode, cited verdict and free rep
     if(line.join("").includes("Jo is NAH")) heard=true;
     if(line.join("").includes("Read the word")) replies.add("Phoenix");
     if(line.join("").includes("A question can be a reminder")) replies.add("Edgeworth");
+    if(line.join("").includes("Look at the order")) replies.add("Phoenix final");
+    if(line.join("").includes("Even a reminder")) replies.add("Edgeworth final");
     await page.keyboard.press("Space");
     await page.waitForTimeout(100);
   }
   expect(heard).toBe(true);
-  expect([...replies]).toEqual(["Phoenix","Edgeworth"]);
+  expect([...replies]).toEqual(["Phoenix","Edgeworth","Phoenix final","Edgeworth final"]);
   await expect(page.getByRole("heading",{name:"NAH (No assholes here)"})).toBeVisible();
   await expect(page.locator(".court-verdict-card > p")).toContainText("(M01, M02)");
   await expectGameFont(page, ".court-verdict-card h2", ".court-verdict-card > p", ".court-verdict-card .court-gold");

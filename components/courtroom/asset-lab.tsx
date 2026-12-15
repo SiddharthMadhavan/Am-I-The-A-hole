@@ -8,6 +8,7 @@ import { placements, type BackgroundKey, type ForegroundKey, type Placement } fr
 import { DialoguePanel, StageFrame, useCourtRuntime } from "./stage";
 import { AudioControls } from "./trial";
 import { defaultAudio } from "../../lib/courtroom/audio";
+import { defaultDialogue } from "../../lib/courtroom/dialogue";
 
 const defaultLine = "The record gives us **a different answer.** Observe how dialogue pauses, wraps, and animates across this stage.";
 
@@ -43,7 +44,7 @@ export default function AssetLab() {
     setBackground(value === "judge" ? "judge" : "panorama"); setForeground(value === "judge" ? "judge" : value === "phoenix" ? "left" : "right"); setCamera(value);
     if (runtime) { runtime.playDebugClip(value, "idle", 1); runtime.debugCut(value); }
   };
-  const reset = () => { selectActor("phoenix"); setChecker(false); setDuration(850); setSound("desk-slam"); setCopied(false); setGraphic("objection"); setLine(defaultLine); runtime?.setSpeed(24); runtime?.setAutoplay(true); runtime?.setAudio(defaultAudio); };
+  const reset = () => { selectActor("phoenix"); setChecker(false); setDuration(850); setSound("desk-slam"); setCopied(false); setGraphic("objection"); setLine(defaultLine); runtime?.setSpeed(defaultDialogue.speed); runtime?.setAutoplay(defaultDialogue.autoplay); runtime?.setAudio(defaultAudio); };
   const playDialogue = () => {
     const pose = clip.endsWith("_talk") || clip === "nervous" ? clip : clip === "point_idle" || clip === "objection" ? "point_talk" : clip + "_talk";
     void runtime?.runScript([{ type: "DIALOGUE", payload: { speaker: actor, text: line, talkPose: animations[actor][pose] ? pose : "talking" } }], { reset: false });

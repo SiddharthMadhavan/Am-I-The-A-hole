@@ -68,9 +68,11 @@ type Active = {
   resolve: (value: "advanced" | "interrupted") => void;
   reject: (error: Error) => void; cleanup: () => void;
 };
+export const defaultDialogue = { speed: 16, autoplay: false };
+
 export class DialogueEngine {
-  speed = 24;
-  autoplay = true;
+  speed = defaultDialogue.speed;
+  autoplay = defaultDialogue.autoplay;
   private active?: Active;
   private saved?: Pick<Active, "payload" | "page" | "index" | "elapsed">;
   private pending?: { at: Interruption; preserve: boolean; resolve: (result: boolean) => void; cleanup: () => void };
@@ -155,8 +157,9 @@ export class DialogueEngine {
     a.elapsed += dt;
     if (this.checkInterrupt()) return;
     if (a.complete) {
+      if (!this.autoplay) return;
       a.held += dt;
-      if (this.autoplay && a.held >= (a.payload.holdMs ?? 1200)) this.advance();
+      if (a.held >= (a.payload.holdMs ?? 1200)) this.advance();
       return;
     }
     a.credit += dt;

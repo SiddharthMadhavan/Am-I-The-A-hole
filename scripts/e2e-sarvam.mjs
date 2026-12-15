@@ -27,8 +27,16 @@ globalThis.fetch = async function(input, init) {
       challenge:line(first, "A question can be a reminder, Mr. Wright. It does not erase an earlier agreement."),
       counter:line(second, "Sam names the same place. That helps explain the expectation, even if the agreement is uncertain."),
     }; break;
+    case "defense_final_reply": answer = {
+      challenge:line(second, "Look at the order. Sam names the library after Jo suggests it."),
+      counter:line(first, "Jo supplied the location. Repeating it cannot establish a prior agreement."),
+    }; break;
+    case "opposition_final_reply": answer = {
+      challenge:line(first, "Even a reminder can name the meeting place. Jo's wording leaves that possibility open."),
+      counter:line(second, "Sam could reasonably expect a meeting without claiming that Jo broke a promise."),
+    }; break;
     case "judge":
-      if (!submissions.defenseRebuttal || !submissions.oppositionRebuttal) return new Response("Missing rebuttals", {status:400});
+      if (!submissions.defenseFinalReply || !submissions.oppositionFinalReply) return new Response("Missing rebuttals", {status:400});
       answer = { caseTitle:"The Library Meeting", verdict:"NAH", explanation:"Sam expected the library, but Jo's question proves neither a broken promise nor an unreasonable demand.", citations:[first.id,second.id] };
       break;
     default: return new Response("Unexpected test request", {status:400});

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { BriefSchema, TRIAL_REQUEST_LIMIT } from "./brief";
+import { BriefSchema, TRIAL_REQUEST_LIMIT, TRIAL_TIMEOUT_MS } from "./brief";
 import { conveneAgents } from "./agents";
 import { matchesRequestOrigin, rateLimiter, readBody, reply } from "../request-limits";
 
@@ -18,7 +18,7 @@ export function createTrialHandler(key?: string, fetcher: typeof fetch = fetch, 
       return reply({ error: `Return to the office and confirm the verified transcript, participant and budget of up to ${TRIAL_REQUEST_LIMIT} requests.` }, 400);
     const client = process.env.VERCEL === "1" ? request.headers.get("x-vercel-forwarded-for")?.split(",")[0].slice(0,100) : "local";
     if (!limit("trial:" + (client ?? "unknown"), 1)) return reply({ error: "Trial limit reached. Try again in a minute." }, 429, {"Retry-After":"60"});
-    const signal = AbortSignal.any([request.signal, AbortSignal.timeout(52_000)]);
+    const signal = AbortSignal.any([request.signal, AbortSignal.timeout(TRIAL_TIMEOUT_MS)]);
     try { return reply(await conveneAgents(parsed.data.brief, key, signal, fetcher)); }
     catch { return reply({ error: signal.aborted ? "Trial generation timed out or was cancelled." : "The court could not complete the hearing. Your verified transcript is still available." }, signal.aborted ? 504 : 502); }
   };

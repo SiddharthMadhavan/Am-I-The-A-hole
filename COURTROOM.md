@@ -21,11 +21,11 @@ The example and debug routes use local assets. The generated courtroom is opened
 
 ## Playing the trial
 
-Click **Start trial**. Dialogue uses the supplied Ace Attorney font and auto-advances at 24 characters per second with punctuation pauses and a reading hold. Click the stage, press Space or Enter, or use the chevron to complete a page. Advance again to turn the page. **Options** (Escape) contains playback controls, the court record, dialogue history, mute and settings. Opening a drawer pauses active proceedings.
+Click **Start trial**. Dialogue appears at 16 characters per second with punctuation pauses. Each completed page waits for you. Click the stage, press Space or Enter, or use the chevron to finish typing early. Advance again to turn the page. **Options** (Escape) lets you enable autoplay, adjust text speed, and open the court record, dialogue history or audio settings. Opening a drawer pauses active proceedings.
 
 Choose **Options → Original conversation** to read both participants' complete text thread in timestamp order. The trial and soundtrack pause while you read. Close the conversation or press Escape to return to the same moment. A trial you paused manually stays paused.
 
-In **The Spare Key**, Tess authorizes Max to water her basil. On Saturday he texts from her home during a birthday dinner. Phoenix and Edgeworth examine what Tess allowed after the guests arrived and why Max expected her to let them stay. Default autoplay takes about **2 minutes 50 seconds** from the opening at the judge's bench. The judge cites the message IDs that support the ruling. Restarting restores that case's messages to their initial status.
+In **The Spare Key**, Tess authorizes Max to water her basil. On Saturday he texts from her home during a birthday dinner. Phoenix and Edgeworth examine what Tess allowed after the guests arrived and why Max expected her to let them stay. The judge cites the message IDs that support the ruling. Restarting restores that case's messages to their initial status.
 
 In Wright’s office, the first interaction starts *Beginning Overture*. It loops through screenshot intake and review. **Options → Mute** carries into court, and returning to the office restores its theme. On a direct courtroom visit, **Start trial** or **Office prologue** unlocks audio.
 
@@ -58,7 +58,7 @@ The rendering flow is: **validated script → event runner → scene/camera/spri
 | `lib/courtroom/audio.ts` | Lazy Web Audio context, cached decoded sounds, independent gain buses, character blip profiles, music and cleanup. |
 | `lib/courtroom/events.ts` | Zod-validated discriminated event payloads, evidence record and sequential/parallel script contract. |
 | `lib/courtroom/runtime.ts` | Shared state, cancellable event executor, playback settings, evidence rulings, objection sequencing and completion callback. |
-| `lib/courtroom/agents.ts` | Phoenix and Edgeworth each argue and rebut. The judge weighs all four submissions against the verified record. |
+| `lib/courtroom/agents.ts` | Phoenix and Edgeworth each make an argument and answer two challenges. The judge weighs all six submissions against the verified record. |
 | `lib/courtroom/generated-case.ts` | Compiles the submissions into local courtroom events and a perspective-specific verdict. |
 | `lib/courtroom/spare-key.ts` | Original Tess–Max text thread, office prologue and trial. |
 | `lib/courtroom/cases.ts` | Defines the playable case contract and local Spare Key case. Scripted and generated hearings use the event helpers in `script-cues.ts`. |

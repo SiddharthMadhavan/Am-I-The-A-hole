@@ -162,9 +162,11 @@ describe("dialogue playback", () => {
   });
   it("types progressively, skips without audio, and completes a line only on the next advance", async () => {
     const {engine, views, history, talking, resting, blip} = harness();
-    engine.autoplay=false; const promise=engine.start({speaker:"judge",text:"A b!"});
-    engine.tick(45); expect(views.at(-1)?.revealed).toBe(1); expect(blip).toHaveBeenCalledTimes(1);
+    const promise=engine.start({speaker:"judge",text:"A b!"});
+    engine.tick(50); expect(views.at(-1)?.revealed).toBe(0);
+    engine.tick(15); expect(views.at(-1)?.revealed).toBe(1); expect(blip).toHaveBeenCalledTimes(1);
     engine.advance(); expect(views.at(-1)?.complete).toBe(true); expect(blip).toHaveBeenCalledTimes(1);
+    engine.tick(60000); expect(history).toHaveLength(0); expect(engine.isActive).toBe(true);
     expect(resting).toHaveBeenCalledTimes(1); expect(talking).toHaveBeenCalledTimes(1); engine.advance();
     expect(await promise).toBe("advanced"); expect(history[0].text).toBe("A b!");
   });

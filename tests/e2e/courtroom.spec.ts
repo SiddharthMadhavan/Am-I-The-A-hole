@@ -38,13 +38,14 @@ test("the entire original mock trial plays, interrupts, rules on evidence and re
   await page.setViewportSize({width:1280,height:720}); await ready(page);
   await save(page, "01-title");
   // Normal CI accelerates typing through the same event runner. The optional
-  // real-time check measures the expanded case at the default 24 cps.
+  // real-time check measures the expanded case at the default speed.
   const realtime = process.env.COURTROOM_REALTIME === "1";
+  await option(page,"Settings");
+  await page.getByLabel("Automatically advance dialogue").check();
   if (!realtime) {
-    await option(page,"Settings");
     await page.getByRole("slider", { name: "Text speed" }).fill("80");
-    await page.getByRole("button", { name: "Close settings" }).click();
   }
+  await page.getByRole("button", { name: "Close settings" }).click();
   const started = Date.now();
   await page.getByRole("button", { name: "Start trial", exact: true }).click();
   const seen = new Set<string>();
@@ -154,7 +155,7 @@ test("The Spare Key plays from the office to a message-only verdict and resets i
   await expect(items.locator("b")).toHaveText(Array(10).fill(/^M\d\d · (Tess|Max)$/));
   await page.getByRole("button", { name: "Close court record" }).click();
   await page.getByRole("button", { name: "Restart trial" }).click();
-  await expect(page.getByTestId("dialogue-text")).toContainText("Tess and Max");
+  await expect(page.getByTestId("dialogue-text")).toContainText("Court is now in session", {timeout:10000});
   await option(page, "Court record");
   await expect(items.locator(".status-unreviewed")).toHaveCount(10);
   await page.getByRole("button", { name: "Close court record" }).click();
@@ -320,10 +321,13 @@ test("Web Audio dialogue blips start after interaction and stop on pause or skip
   const beforePause=await count(); await page.waitForTimeout(500); expect(await count()).toBe(beforePause);
   await page.locator(".court-paused").getByRole("button",{name:"Resume trial"}).click();
   await expect.poll(count).toBeGreaterThan(beforePause);
-  await option(page,"Autoplay"); await closeOptions(page); // disable automatic next line
   await page.getByRole("button",{name:"Skip dialogue"}).click();
   await expect(page.locator(".court-dialogue")).toHaveAttribute("data-complete","true");
-  const afterSkip=await count(); await page.waitForTimeout(550); expect(await count()).toBe(afterSkip);
+  const afterSkip=await count();
+  const completed = await page.getByTestId("dialogue-text").textContent();
+  await page.waitForTimeout(2200);
+  expect(await count()).toBe(afterSkip);
+  expect(await page.getByTestId("dialogue-text").textContent()).toBe(completed);
   await option(page,"Settings");
   await page.getByRole("slider",{name:"master volume",exact:true}).fill("0.33");
   await expect(page.getByRole("slider",{name:"master volume",exact:true})).toHaveValue("0.33");
@@ -506,7 +510,10 @@ test("switching music during a crossfade retires the old loop before admitting t
 
 test("the rendered dialogue uses the supplied Ace Attorney font and reserves line breaks before revealing text",async({page})=>{
   await page.setViewportSize({width:1280,height:720});await ready(page);
-  await option(page,"Settings");await page.getByLabel("Automatically advance dialogue").uncheck();await page.getByRole("button",{name:"Close settings"}).click();
+  await option(page,"Settings");
+  await expect(page.getByLabel("Automatically advance dialogue")).not.toBeChecked();
+  await expect(page.getByRole("slider",{name:"Text speed"})).toHaveValue("16");
+  await page.getByRole("button",{name:"Close settings"}).click();
   await page.getByRole("button",{name:"Start trial",exact:true}).click();
   const panel=page.locator(".court-dialogue"),lines=panel.locator(".court-dialogue-line");
   await expect(panel).toBeVisible();await expect.poll(()=>lines.count()).toBeGreaterThan(1);
