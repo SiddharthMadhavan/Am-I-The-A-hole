@@ -50,9 +50,12 @@ export function prepareBrief(conversation: Conversation, subject: Side): Brief {
 // Apply house punctuation only to authored trial prose. The record stays verbatim.
 const trialProse = (max: number) => z.string()
   .overwrite(text => text.replace(/[ \t]*\u2014+[ \t]*/gu, ", ")).trim().min(1).max(max);
-function submissions<A extends "phoenix" | "edgeworth">(actor: A) {
-  const reaction = z.enum(reactionNames(actor)).default("none" as Reaction<A>);
-  const statement = z.object({ messageId: exhibitId, speech: trialProse(420), reaction }).strict();
+function submissions<A extends "phoenix" | "edgeworth">(actor: A, source: "provider" | "replay" = "provider") {
+  const choices = z.enum(reactionNames(actor)).default("none" as Reaction<A>);
+  const reaction = source === "replay" && actor === "phoenix"
+    ? z.preprocess(value => value === "hair_reaction" ? "embarrassed" : value, choices)
+    : choices;
+  const statement = z.object({ messageId: exhibitId, speech: trialProse(source === "replay" ? 420 : 100), reaction }).strict();
   return {
     opening: z.object({ opening: statement, argument: statement }).strict(),
     reply: z.object({ challenge: statement, counter: statement }).strict(),
@@ -66,10 +69,15 @@ export const RulingSchema = z.object({
   explanation: trialProse(460),
   citations: z.array(exhibitId).min(1).max(3),
 }).strict();
+// New provider replies are short. Keep accepting saved cases from the
+// original, longer format so replay never requires a second generation.
+export const spokenRulingSchema = RulingSchema.extend({ explanation: trialProse(180) });
+const savedDefense = submissions("phoenix", "replay");
+const savedOpposition = submissions("edgeworth", "replay");
 export const HearingSchema = z.object({
-  defense: defenseSchemas.opening, opposition: oppositionSchemas.opening,
-  defenseRebuttal: defenseSchemas.reply, oppositionRebuttal: oppositionSchemas.reply,
-  defenseFinalReply: defenseSchemas.reply, oppositionFinalReply: oppositionSchemas.reply, ruling: RulingSchema,
+  defense: savedDefense.opening, opposition: savedOpposition.opening,
+  defenseRebuttal: savedDefense.reply, oppositionRebuttal: savedOpposition.reply,
+  defenseFinalReply: savedDefense.reply, oppositionFinalReply: savedOpposition.reply, ruling: RulingSchema,
 }).strict();
 export type Hearing = z.infer<typeof HearingSchema>;
 export function checkCitations(brief: Brief, ids: string[]) {

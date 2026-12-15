@@ -18,8 +18,7 @@ function reuseVerified(actor,clip,index,source){
   plan.set(file,{existing:actor+"/"+source});
 }
 
-// Every original file remains addressable; frame lists, durations, and loops
-// are unchanged. Neutral holds replace only unverified atlas transitions.
+// Build the active base frames before the gesture and timing passes.
 group(actorA,"thinking",["p-think","p-think","p-think"]);
 group(actorA,"thinking_talk",["p-think","p-think-small","p-think","p-think-small","p-think","p-think-small"],"thinking/000.webp");
 group(actorA,"objection",["p-bent"]);
@@ -34,8 +33,6 @@ group(actorA,"embarrassed",["p-emb-grin","p-emb","p-emb","p-emb-grin","p-emb"],"
 group(actorA,"embarrassed_talk",["p-emb-open","p-emb-grin","p-emb-open"],"embarrassed/000.webp",1);
 group(actorA,"coffee",["p-coffee","p-coffee-open","p-coffee","p-coffee"],"coffee/000.webp");
 group(actorA,"coffee_spill",["p-spill-eyes","p-spill-eyes","p-spill-eyes","p-spill-eyes","p-spill","p-spill","p-spill","p-spill"],"coffee_spill/000.webp");
-group(actorA,"hair_reaction",[null,"p-hair-1",null,"p-hair-3","p-hair-4","p-hair-5","p-hair-6","p-hair-7"],"idle/000.webp");
-for(const index of [0,2,8])reuseVerified(actorA,"hair_reaction",index,"idle/000.webp");
 
 group(actorB,"thinking",["e-thinking","e-thinking","e-thinking","e-thinking"]);
 group(actorB,"thinking_talk",["e-thinking","e-thinking-open","e-thinking-small","e-thinking-open","e-thinking","e-thinking-small"],"thinking/000.webp");
@@ -65,7 +62,6 @@ export const substitutions=[
  {actor:"Phoenix",clips:["embarrassed","embarrassed_talk"],frames:"001–004 and mouth intervals",substitution:"Authentic hand-behind-head neutral, grin and open-mouth variants; repeat the nearest expression.",reason:"Some isolated blink/half-mouth tiles have no verified fit."},
  {actor:"Phoenix",clips:["coffee"],frames:"003",substitution:"Authentic mug-held pose instead of the drinking transition.",reason:"The drinking upper-body atlas tile has no verified full lower-torso join."},
  {actor:"Phoenix",clips:["coffee_spill"],frames:"000–007",substitution:"Reconstructed PC spill/cup tile with the original open-eye tile and eyeless blink variation.",reason:"Individual drip and intermediate eye expressions are simplified; timing is unchanged."},
- {actor:"Phoenix",clips:["hair_reaction"],frames:"001, 003–007",substitution:"Isolated authentic PC hair clumps at the guide's approximate rise/fall positions.",reason:"The old guide's temporary hair/face overlay layout is not available as complete PC frames."},
  {actor:"Edgeworth",clips:["thinking"],frames:"001–003",substitution:"Hold the authentic finger-at-temple pose; the talking clip uses separate verified facial patches.",reason:"No verified alternate blink/eye geometry for every guide interval."},
  {actor:"Edgeworth",clips:["desk_slam"],frames:"001",substitution:"Repeat the authentic raised-fist frame before the planted-hand frame.",reason:"The isolated open-palm transition cannot be joined cleanly to the raised sleeve."},
  {actor:"Edgeworth",clips:["shocked"],frames:"000",substitution:"Authentic wide-eyed standing PC reaction, followed by the gritted-teeth recoil pose.",reason:"The full extended-arm shouting transition has no verified complete PC assembly."},
@@ -81,8 +77,7 @@ export async function installPcFrames(variants,sourcePaths){
   const manifest=JSON.parse(fs.readFileSync(root+"animations.json","utf8"));
   const all=[...new Set(Object.values(manifest).flatMap(clips=>Object.values(clips).flatMap(c=>c.frames)))].sort();
   const retained=all.filter(frame=>!plan.has(frame));
-  // The retained 60 frames were already rebuilt from these same three original
-  // PC atlases in the preceding revision, and are never taken from the guides.
+  // Retained frames come from the same three original PC atlases.
   for(const frame of retained)if(!current.frames.includes(frame)||!fs.existsSync(root+frame))throw Error("Missing verified native frame: "+frame);
   for(const frame of plan.keys())if(!all.includes(frame))throw Error("Unexpected planned frame: "+frame);
   for(const [frame,entry] of plan){
@@ -105,7 +100,7 @@ export async function installPcFrames(variants,sourcePaths){
   const provenance=all.map(frame=>({file:frame,source:frame.startsWith("attorney-a")?"Phoenix":frame.startsWith("attorney-b")?"Edgeworth":"Grey-bearded Judge",pose:plan.get(frame)?.pose??plan.get(frame)?.existing??"previously verified PC atlas reconstruction",sha256:createHash("sha256").update(fs.readFileSync(root+frame)).digest("hex")}));
   fs.writeFileSync(root+"origins.json",JSON.stringify(origins,null,2)+"\n");
   fs.writeFileSync(root+"native-pc-frames.json",JSON.stringify({description:"All runtime character sprites are made exclusively from supplied PC atlas pixels. The original frame rasters are used only as placement/timing guides, never as texture sources. Alpha masking and resampling retain the original character artwork.",sources,frames:all,provenance},null,2)+"\n");
-  fs.writeFileSync(root+"pose-substitutions.json",JSON.stringify({policy:"Keep all 51 named clips, every source manifest frame reference, duration, and loop setting. Only verified native PC artwork is rendered. Repeated or substitute frames are explicitly listed.",substitutions},null,2)+"\n");
+  fs.writeFileSync(root+"pose-substitutions.json",JSON.stringify({policy:"Only verified native PC artwork is rendered. Repeated or substitute frames are explicitly listed.",substitutions},null,2)+"\n");
   const report=JSON.parse(fs.readFileSync("public/assets/pc/asset-report.json","utf8"));
   report.nativePcFrames=all.length;
   report.newlyRebuiltPcFrames=plan.size;

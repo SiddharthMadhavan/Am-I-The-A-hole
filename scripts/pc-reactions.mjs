@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import { createHash } from "node:crypto";
 import sharp from "sharp";
+import { stageClips } from "./pc-staging.mjs";
 import { installBlinks } from "./pc-blinks.mjs";
 
 const root = "public/assets/pc/characters/";
@@ -258,6 +259,7 @@ export async function installReactions(sheets) {
       throw Error("Expected original PC sheet for " + names[actor]);
     await build(sheet);
   }
+  stageClips(manifest, origins);
   const files = [...new Set(Object.values(manifest).flatMap(clips => Object.values(clips).flatMap(c => c.frames)))].sort();
   const entries = new Map(native.provenance.map(item => [item.file, item]));
   for (const [path, { bytes, pose }] of updates) {

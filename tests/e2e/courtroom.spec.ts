@@ -62,21 +62,21 @@ test("the entire original mock trial plays, interrupts, rules on evidence and re
     if (current.event?.includes("DIALOGUE") && current.name) {
       expect(current.perspective).toBe(current.name.toLowerCase());
     }
-    if (current.event?.includes("DIALOGUE") && current.text.length > 65) {
+    if (current.event?.includes("DIALOGUE") && current.complete === "true" && current.text.length > 35) {
       const label = "perspective-" + current.perspective;
       if (!seen.has(label)) { seen.add(label); await save(page, "02-" + current.perspective); }
     }
-    if(current.perspective==="phoenix" && current.name==="Phoenix" && current.complete==="true" && current.text.length>65 && !seen.has("phoenix-complete")){seen.add("phoenix-complete");await save(page,"02-phoenix-complete");}
-    if(current.name==="Edgeworth" && current.text.includes("In fairness to Max") && current.complete==="true" && !seen.has("confident-complete")){seen.add("confident-complete");await save(page,"02-edgeworth-complete");}
+    if(current.perspective==="phoenix" && current.name==="Phoenix" && current.complete==="true" && current.text.length>35 && !seen.has("phoenix-complete")){seen.add("phoenix-complete");await save(page,"02-phoenix-complete");}
+    if(current.name==="Edgeworth" && current.text.includes("Max asked to host") && current.complete==="true" && !seen.has("confident-complete")){seen.add("confident-complete");await save(page,"02-edgeworth-complete");}
     if (current.event === "OBJECTION" && current.dramatic === "true" && !seen.has("objection-" + current.step)) {
       seen.add("objection-" + current.step); await page.waitForTimeout(390); await save(page, "03-objection-" + current.step);
     }
-    if(current.name==="Edgeworth" && current.text.length>60 && current.text.includes("In fairness to Max") && !seen.has("confident")){seen.add("confident");await save(page,"02-edgeworth-confident");}
-    if(current.name==="Judge" && current.text.length>60 && current.text.includes("accept the whole text") && !seen.has("judge-ruling")){seen.add("judge-ruling"); await save(page,"02-judge-ruling");}
+    if(current.name==="Edgeworth" && current.text.length>60 && current.text.includes("Max asked to host") && !seen.has("confident")){seen.add("confident");await save(page,"02-edgeworth-confident");}
+    if(current.name==="Judge" && current.complete==="true" && current.text.includes("draw the line") && !seen.has("judge-ruling")){seen.add("judge-ruling"); await save(page,"02-judge-ruling");}
     if (current.evidence && current.status && !seen.has(current.evidence + "-" + current.status)) {
       seen.add(current.evidence + "-" + current.status); await save(page, "04-" + current.evidence + "-" + current.status);
     }
-    if (current.event === "CAMERA_MOVE" && !seen.has("pan")) { seen.add("pan"); await page.waitForTimeout(370); await save(page, "05-mid-pan"); }
+    if (current.event === "CAMERA_MOVE" && !seen.has("pan")) { seen.add("pan"); await page.waitForTimeout(120); await save(page, "05-mid-pan"); }
     if (current.event === "VERDICT" && current.dramatic === "true" && !seen.has("gavel")) {
       seen.add("gavel"); await page.waitForTimeout(400);
       const png = await page.locator("canvas").evaluate((canvas:HTMLCanvasElement)=>canvas.toDataURL("image/png"));

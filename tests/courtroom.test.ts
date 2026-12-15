@@ -6,6 +6,8 @@ import native from "../public/assets/pc/characters/native-pc-frames.json";
 import origins from "../public/assets/pc/characters/origins.json";
 import { animations, actors, essentialImages, eyelids, eyeRegions } from "../lib/courtroom/assets";
 import { SpritePlayer } from "../lib/courtroom/sprite";
+import { gavelAt, gavelImpactMs } from "../lib/courtroom/gavel";
+import { reactionNames, perform } from "../lib/courtroom/reactions";
 import { FrameClock } from "../lib/courtroom/clock";
 import { Camera, cameraPositions, WIDTH, PANORAMA_WIDTH } from "../lib/courtroom/camera";
 import { DialogueEngine, interruptionIndex, paginate, parseEmphasis, type DialogueView, type HistoryEntry } from "../lib/courtroom/dialogue";
@@ -15,7 +17,7 @@ import { freshEvidence, spareKey } from "../lib/courtroom/cases";
 
 describe("courtroom asset contract", () => {
   it("has valid files and positive per-frame durations for all registered clips", () => {
-    expect(actors.flatMap(actor => Object.keys(animations[actor]))).toHaveLength(73);
+    expect(actors.flatMap(actor => Object.keys(animations[actor]))).toHaveLength(74);
     for (const actor of actors) for (const clip of Object.values(animations[actor])) {
       expect(clip.frames.length).toBe(clip.durationMs.length);
       expect(clip.durationMs.every(ms => ms > 0)).toBe(true);
@@ -24,10 +26,10 @@ describe("courtroom asset contract", () => {
   });
   it("uses exclusively source-atlas-derived character frames with verifiable provenance", () => {
     const actual = [...new Set(actors.flatMap(actor => Object.values(animations[actor]).flatMap(clip => clip.frames)))];
-    expect(actual).toHaveLength(174);
+    expect(actual).toHaveLength(165);
     expect(native.frames.slice().sort()).toEqual(actual.map(frame=>frame.replace("/assets/pc/characters/","")).sort());
     expect(native.sources).toHaveLength(3);
-    expect(native.provenance).toHaveLength(174);
+    expect(native.provenance).toHaveLength(165);
     for(const entry of native.provenance){
       const asset="/assets/pc/characters/"+entry.file;
       expect(createHash("sha256").update(readFileSync("public"+asset)).digest("hex"),asset).toBe(entry.sha256);
@@ -86,6 +88,82 @@ describe("courtroom asset contract", () => {
       expect(player.playing).toBe(clip.loop);
       expect(await complete).toBe(true);
     }
+  });
+  it("stages entrances without consuming gestures and settles every role's spoken reactions", async () => {
+    for (const actor of actors) {
+      const player = new SpritePlayer(actor);
+      for (const [name, clip] of Object.entries(animations[actor])) {
+        player.prime(name, false);
+        player.tick(900);
+        expect(player.stageFrame).toBe(clip.frames[0]);
+        const done = player.play(name, { restart: true, follow: null });
+        player.tick(player.duration);
+        expect(await done).toBe(true);
+      }
+      for (const name of reactionNames(actor)) {
+        const { pose } = perform(actor, name);
+        player.prime(pose, true);
+        const start = player.stageFrame;
+        player.beginSpeech(pose);
+        expect(player.stageFrame).toBe(start);
+        player.pulseSpeech();
+        player.settleSpeech();
+        // Several neutral files are byte-identical crops under different
+        // clip names. Compare what the player sees and where it is drawn.
+        const pixels = (file: string) => createHash("sha256").update(readFileSync("public" + file)).digest("hex");
+        expect(pixels(player.stageFrame), actor + " " + pose).toBe(pixels(start));
+        expect(origins[player.stageFrame as keyof typeof origins]).toEqual(origins[start as keyof typeof origins]);
+      }
+    }
+  });
+  it("holds the lowered bow, returns to level and keeps the pointing hand planted through speech", () => {
+    for (const actor of ["phoenix", "edgeworth"] as const) {
+      const player = new SpritePlayer(actor);
+      void player.play("bow");
+      expect(player.duration).toBeGreaterThan(1200);
+      expect(player.dip).toBe(0);
+      player.tick(player.duration * .2);
+      expect(actor === "phoenix" ? player.lean : -player.lean).toBeGreaterThan(0);
+      player.tick(player.duration * .23);
+      const lowest = player.dip;
+      expect(lowest).toBeGreaterThan(0);
+      player.tick(player.duration * .2);
+      expect(player.dip).toBe(lowest);
+      player.tick(player.duration * .37 + 1);
+      expect(player.dip).toBe(0);
+      expect(player.lean).toBe(0);
+    }
+    const player = new SpritePlayer("phoenix");
+    player.prime("point_talk", true);
+    expect(player.transitionTo("point_talk")).toBeUndefined();
+    void player.play("shake", { follow: null });
+    player.tick(player.duration);
+    expect(player.transitionTo("point_talk")).toBe("raise_point");
+    void player.play("raise_point", { follow: null });
+    player.tick(player.duration);
+    const hold = player.stageFrame;
+    player.beginSpeech("point_talk");
+    expect(player.stageFrame).toBe(hold);
+    player.pulseSpeech();
+    player.settleSpeech();
+    expect(player.stageFrame).toBe(hold);
+    expect(player.transitionTo("point_talk")).toBeUndefined();
+    for (const gesture of ["nod", "shake", "bow", "desk_slam", "thinking_talk"]) {
+      expect(player.transitionTo(gesture)).toBe("lower_point");
+    }
+    void player.play("lower_point", { follow: null });
+    player.tick(player.duration);
+    expect(player.transitionTo("shake")).toBeUndefined();
+  });
+  it("lands on the block at the sound cue and settles after a short rebound", () => {
+    const hit = gavelAt(gavelImpactMs);
+    expect(gavelAt(0).lift).toBeGreaterThan(250);
+    expect(gavelAt(gavelImpactMs - 1).lift).toBeGreaterThan(0);
+    expect(hit.lift).toBe(0);
+    expect(hit.contactY - hit.blockTop).toBeGreaterThan(100);
+    expect(hit.blockTop + 324 * hit.scale).toBeCloseTo(720);
+    expect(gavelAt(gavelImpactMs + 60).lift).toBeGreaterThan(0);
+    expect(gavelAt(gavelImpactMs + 150).lift).toBe(0);
   });
   it("changes only facial pixels during both pointing exchanges", async () => {
     for (const actor of ["phoenix", "edgeworth"] as const) {

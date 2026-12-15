@@ -1,6 +1,7 @@
 import sourceOrigins from "../../public/assets/pc/characters/origins.json";
 import { backgrounds, effects, eyelids, foregrounds, type Actor, type Graphic, type ImageLibrary } from "./assets";
 import { HEIGHT, PANORAMA_WIDTH, WIDTH, type Camera, type Perspective } from "./camera";
+import { drawGavel } from "./gavel";
 import type { SpritePlayer } from "./sprite";
 
 const origins: Record<string, number[]> = sourceOrigins;
@@ -48,22 +49,32 @@ export class SceneManager {
     const player = this.players[actor];
     const frame = this.images.get(player.stageFrame) ? player.stageFrame : player.clips.idle.frames[0];
     const im = this.images.get(frame);
-    const { x, scale } = place;
+    const { scale } = place;
+    const dip = player.dip * scale / placements[actor].scale;
+    const x = place.x + dip * (actor === "phoenix" ? .48 : actor === "edgeworth" ? -.7 : 0);
     const leaning = frame.includes("/nervous/") && actor === "edgeworth";
     const deskPose = frame.includes("/desk_slam/") || frame.includes("/desk_talk/");
-    const y = place.y + (deskPose || leaning ? 10 * scale : 0);
+    const y = place.y + dip + (deskPose || leaning ? 10 * scale : 0);
     const [left, top, density = 1] = origins[frame] ?? [0, 0, 1];
     const dx = x + (left / 2 - 192) * scale, dy = y + (top / 2 - 240) * scale;
     const unit = scale / (2 * density);
     const draw = () => {
       if (im) this.ctx.drawImage(im, dx, dy, im.width * unit, im.height * unit);
     };
+    const lean = player.lean;
+    if (lean) {
+      this.ctx.save();
+      this.ctx.translate(place.x, place.y);
+      this.ctx.rotate(lean);
+      this.ctx.translate(-place.x, -place.y);
+    }
     draw();
     const region = player.blinkRegion, atlas = this.images.get(eyelids);
     if (region && atlas && frame === player.stageFrame) {
       const [eyeX, eyeY, width, height, sx, sy] = region;
       this.ctx.drawImage(atlas, sx, sy, width, height, dx + eyeX * unit, dy + eyeY * unit, width * unit, height * unit);
     }
+    if (lean) this.ctx.restore();
     if (!desk) return;
     this.bench(desk.key, desk.center, desk.key === "left" ? ATTORNEY_DESK_Y : PROSECUTION_DESK_Y, WIDTH);
     if ((!deskPose && !leaning) || !im) return;
@@ -186,13 +197,7 @@ export class SceneManager {
         const entrance = Math.min(1, elapsed / 120);
         if (this.graphic === "gavel") {
           this.cover(backgrounds.gavel);
-          // The supplied effect has two separate transparent components.
-          // Keep the block stationary and animate only the hand/hammer crop.
-          const scale = .53, blockW = 1142 * scale, blockH = 324 * scale;
-          ctx.drawImage(im, 35, 1080, 1142, 324, (WIDTH - blockW) / 2, 548, blockW, blockH);
-          const hit = Math.max(0, Math.min(1, (elapsed - 95) / 165));
-          const hammerY = -150 + 145 * hit * hit;
-          ctx.drawImage(im, 27, 0, 892, 1049, 478 + shakeOffset.x, hammerY + shakeOffset.y, 892 * scale, 1049 * scale);
+          drawGavel(ctx, im, this.images.get(backgrounds.gavelRays), elapsed, shakeOffset);
         } else {
           ctx.save(); ctx.fillStyle = "#00000065"; ctx.fillRect(0, 0, WIDTH, HEIGHT);
           const streak = this.images.get(backgrounds.streaks); if (streak) ctx.drawImage(streak, 0, 0, WIDTH, HEIGHT);

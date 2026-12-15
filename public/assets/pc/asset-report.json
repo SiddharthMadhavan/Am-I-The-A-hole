@@ -1,14 +1,14 @@
 {
-  "clips": 73,
-  "frameReferences": 285,
-  "uniqueFrames": 174,
+  "clips": 74,
+  "frameReferences": 297,
+  "uniqueFrames": 165,
   "repairedPixels": 2064,
   "mattePixels": 0,
   "warnings": [
-    "All 174 runtime character images are PC-atlas-derived.",
+    "All 165 runtime character images are PC-atlas-derived.",
     "Some packed intermediate expressions/gestures use the nearest verified PC equivalent. See characters/pose-substitutions.json."
   ],
-  "nativePcFrames": 174,
-  "newlyRebuiltPcFrames": 90,
+  "nativePcFrames": 165,
+  "newlyRebuiltPcFrames": 81,
   "legacyRenderedFrames": 0
 }

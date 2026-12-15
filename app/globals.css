@@ -7,7 +7,7 @@
   font-weight: 400;
   font-display: swap;
 }
-:root { --dialogue-size: 36px; --game-font: "Shippori Mincho", Georgia, serif; }
+:root { --dialogue-size: 31px; --game-font: "Shippori Mincho", Georgia, serif; }
 * { box-sizing: border-box; }
 body { margin: 0; background: #08090b; color: white; font: 16px var(--game-font); }
 button, input, textarea, select { font: inherit; }

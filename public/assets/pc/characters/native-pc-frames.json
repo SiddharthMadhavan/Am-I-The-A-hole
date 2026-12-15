@@ -67,15 +67,6 @@
     "attorney-a/gesture/recoil.webp",
     "attorney-a/gesture/startled.webp",
     "attorney-a/gesture/thrust.webp",
-    "attorney-a/hair_reaction/000.webp",
-    "attorney-a/hair_reaction/001.webp",
-    "attorney-a/hair_reaction/002.webp",
-    "attorney-a/hair_reaction/003.webp",
-    "attorney-a/hair_reaction/004.webp",
-    "attorney-a/hair_reaction/005.webp",
-    "attorney-a/hair_reaction/006.webp",
-    "attorney-a/hair_reaction/007.webp",
-    "attorney-a/hair_reaction/008.webp",
     "attorney-a/idle/000.webp",
     "attorney-a/idle/001.webp",
     "attorney-a/idle/002.webp",
@@ -487,60 +478,6 @@
       "source": "Phoenix",
       "pose": "gesture/thrust",
       "sha256": "7062cf731870b93946d1fb290b659877da90f667f720081c6998d03b9593640b"
-    },
-    {
-      "file": "attorney-a/hair_reaction/000.webp",
-      "source": "Phoenix",
-      "pose": "attorney-a/idle/000.webp",
-      "sha256": "28fc2579a93ed836899d42a28883575fa2d7cce73c6eb9811ecfdfd17cab3c64"
-    },
-    {
-      "file": "attorney-a/hair_reaction/001.webp",
-      "source": "Phoenix",
-      "pose": "p-hair-1",
-      "sha256": "32390bfd16c0f46275ff86b74921839aa46e8bb8d7c09378a73ee374407e240d"
-    },
-    {
-      "file": "attorney-a/hair_reaction/002.webp",
-      "source": "Phoenix",
-      "pose": "attorney-a/idle/000.webp",
-      "sha256": "28fc2579a93ed836899d42a28883575fa2d7cce73c6eb9811ecfdfd17cab3c64"
-    },
-    {
-      "file": "attorney-a/hair_reaction/003.webp",
-      "source": "Phoenix",
-      "pose": "p-hair-3",
-      "sha256": "42171f6feb06eec32386fb51bf61f2d84b24c279cd923266b834ac309df3a0c2"
-    },
-    {
-      "file": "attorney-a/hair_reaction/004.webp",
-      "source": "Phoenix",
-      "pose": "p-hair-4",
-      "sha256": "8db26ca8d9d77872c482b06950540265df88b6a643e8c6956f413dec6a6ce230"
-    },
-    {
-      "file": "attorney-a/hair_reaction/005.webp",
-      "source": "Phoenix",
-      "pose": "p-hair-5",
-      "sha256": "dc85353cfaaebe9b391ced58abd751e79f7b7b69803c7907a731ce00f34245ef"
-    },
-    {
-      "file": "attorney-a/hair_reaction/006.webp",
-      "source": "Phoenix",
-      "pose": "p-hair-6",
-      "sha256": "c2a034eaafea0782884c30278a353cbf5567049a567319c4693bd2176626d264"
-    },
-    {
-      "file": "attorney-a/hair_reaction/007.webp",
-      "source": "Phoenix",
-      "pose": "p-hair-7",
-      "sha256": "dc85353cfaaebe9b391ced58abd751e79f7b7b69803c7907a731ce00f34245ef"
-    },
-    {
-      "file": "attorney-a/hair_reaction/008.webp",
-      "source": "Phoenix",
-      "pose": "attorney-a/idle/000.webp",
-      "sha256": "28fc2579a93ed836899d42a28883575fa2d7cce73c6eb9811ecfdfd17cab3c64"
     },
     {
       "file": "attorney-a/idle/000.webp",

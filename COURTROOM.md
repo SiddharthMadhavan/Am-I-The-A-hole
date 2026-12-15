@@ -69,13 +69,13 @@ The internal **1280 x 720** stage scales proportionally and letterboxes at other
 
 ## Assets and inspection
 
-The runtime uses **73 clips, 285 frame references and 174 distinct transparent character frames** reconstructed from the three PC sheets. Only the grey-bearded judge is used. The original PC update guides provide timing and placement.
+The runtime uses **74 clips, 297 frame references and 165 distinct transparent character frames** reconstructed from the three PC sheets. Only the grey-bearded judge is used. The original PC update guides provide timing and placement.
 
-Run `node scripts/rebuild-pc-sprites.mjs Phoenix.png Edgeworth.png Judges.png --apply` with the three original sheets in that order. The base registration pass joins the speaking tiles. `scripts/pc-reactions.mjs` then assembles head turns, arms, gestures and the judge from native rectangles. The last pass packs 18 eyelid positions into `blinks.webp`. Source hashes, frame hashes and eyelid rectangles are recorded in `characters/native-pc-frames.json`.
+Run `node scripts/rebuild-pc-sprites.mjs Phoenix.png Edgeworth.png Judges.png --apply` with the three original sheets in that order. The base registration pass joins the speaking tiles. `scripts/pc-reactions.mjs` then assembles head turns, arms, gestures and the judge from native rectangles. The rebuild also packs 18 eyelid positions into `blinks.webp`. `scripts/pc-staging.mjs` sets the final absolute origins, gesture sequences and frame durations. Adjust the gavel contact time in `lib/courtroom/gavel.ts` to move the sound, flash, camera shake and strike together. Source hashes, frame hashes and eyelid rectangles are recorded in `characters/native-pc-frames.json`.
 
 Speech pulses move the mouth and a separate clock briefly closes the eyes during speech and while waiting for input. Each lid stays registered to its own pose. Short gestures and close-ups keep their drawn expression. Pausing the trial freezes both clocks. The asset lab suppresses automatic blinks during manual frame stepping.
 
-To expose a gesture to the agents, add an entry under the appropriate actor in `directions` in `lib/courtroom/reactions.ts`. Set `when` to describe the intended dramatic context, `before` to a non-looping clip and `talk` to a registered speaking pose. The same list supplies the prompt and the validated reaction enum. The seven existing calls return these choices alongside the speeches. `perform` schedules silent gestures before dialogue and times impacts. Older replies without a reaction use the scripted pose for counsel or consideration for the judge.
+To expose a gesture to the agents, add an entry under the appropriate actor in `directions` in `lib/courtroom/reactions.ts`. Set `when` to describe the intended dramatic context, `before` to a non-looping clip and `talk` to a registered speaking pose. The same list supplies the prompt and the validated reaction enum. The seven existing calls return these choices alongside the speeches. New speeches are limited to 100 characters per attorney line and 180 for the ruling. Previously saved trials can still replay their full lines. `perform` schedules silent gestures before dialogue and times impacts. Older replies without a reaction use the scripted pose for counsel or consideration for the judge.
 
 The browser-ready assets live in:
 
@@ -94,7 +94,7 @@ public/assets/
   audio/              # supplied dialogue/sound/music files, including trial-music.mp3
 ```
 
-The stage uses the supplied nine-slice panel textures and local Shippori Mincho SemiBold. Dialogue is measured at 36px with 49px line spacing and the speaker plate uses 26px. The runtime loads the face before measuring line breaks and reserves the lines throughout the typewriter reveal.
+The stage uses the supplied nine-slice panel textures and local Shippori Mincho SemiBold. Dialogue is measured at 31px with 44px line spacing and the speaker plate uses 24px. The runtime loads the face before measuring line breaks and reserves the lines throughout the typewriter reveal.
 
 To add a clip, put transparent registered WebP or PNG crops under the appropriate actor directory in `public/assets/pc/characters` and extend its `animations.json` with:
 
@@ -119,7 +119,6 @@ The remaining approximations are documented in [pose-substitutions.json](public/
 | Phoenix conceding | Actual downcast standing pose instead of isolated bowed-head transitions. |
 | Phoenix embarrassed | Actual hand-behind-head neutral, grin and speaking variants. |
 | Phoenix coffee | The drinking tile joins the standing jacket at the lapel. The spill cycles four drip tiles and a blink. |
-| Phoenix hair reaction | Actual isolated hair clumps placed at the guide's approximate positions; native idle body. |
 | Edgeworth pointing and confident | Registered speaking poses with independent lids. |
 | Edgeworth thinking | Finger at temple with an independent lid and separate mouth tiles. |
 | Edgeworth desk slam | Raised hand opens before the palm makes contact with the desk. |

@@ -1,9 +1,10 @@
 import { actors, animations, essentialImages, ImageLibrary, type Actor, type Speaker } from "./assets";
 import { CourtAudio, defaultAudio, type AudioSettings } from "./audio";
 import { Camera, type Perspective } from "./camera";
+import { gavelDurationMs, gavelImpactMs } from "./gavel";
 import { FrameClock, abortError } from "./clock";
 import { defaultDialogue, DialogueEngine, type DialogueView, type HistoryEntry } from "./dialogue";
-import { TrialScriptSchema, type CourtEvent, type Evidence, type ScriptStepInput } from "./events";
+import { TrialScriptSchema, type CourtEvent, type Evidence, type ScriptStep, type ScriptStepInput } from "./events";
 import { freshEvidence, spareKey, type PlayableCase } from "./cases";
 import { SceneManager, type DebugPlacement } from "./scene";
 import { SpritePlayer } from "./sprite";
@@ -19,6 +20,23 @@ export function initialCourtState(perspective: Perspective = "judge", currentCas
   return { phase: "loading", progress: 0, loaded: 0, total: essentialImages.length, dialogue: null, history: [], evidence: freshEvidence(currentCase), shownEvidence: null,
     perspective, step: 0, steps: 0, event: "", dramatic: false, ...defaultDialogue, audio: { ...defaultAudio }, verdict: null, warnings: [] };
 }
+function performanceAt(step: ScriptStep, actor: Actor) {
+  for (const event of "parallel" in step ? step.parallel : [step]) {
+    if (event.type === "ANIMATION" && event.payload.actor === actor) return { pose: event.payload.pose, speech: false };
+    if (event.type === "DIALOGUE" && event.payload.speaker === actor) return { pose: event.payload.talkPose ?? "talking", speech: true };
+  }
+}
+
+function nextPerformance(script: ScriptStep[], index: number, actor: Actor) {
+  for (let i = index; i < script.length; i++) {
+    const step = script[i];
+    const action = performanceAt(step, actor);
+    if (action) return action;
+    const events = "parallel" in step ? step.parallel : [step];
+    if (events.some(e => !["PRESENT_EVIDENCE", "HIDE_EVIDENCE", "SET_MUSIC", "PLAY_SOUND"].includes(e.type))) return;
+  }
+}
+
 export class CourtRuntime {
   readonly clock = new FrameClock();
   readonly images = new ImageLibrary();
@@ -144,7 +162,22 @@ export class CourtRuntime {
         if ("type" in step && (step.type === "CAMERA_CUT" || step.type === "CAMERA_MOVE")) {
           const to = step.payload.to;
           if (to !== this.camera.position.perspective && (to === "phoenix" || to === "edgeworth" || to === "judge")) {
-            void this.sprites[to].play("idle", { restart: true });
+            const entrance = nextPerformance(script, index + 1, to);
+            if (entrance) this.sprites[to].prime(entrance.pose, entrance.speech);
+            else void this.sprites[to].play("idle", { restart: true });
+          }
+        }
+        // Finish the arm movement before scheduling speech and any parallel
+        // interruption. Its word/elapsed clock must start with the first line.
+        const actor = this.camera.position.perspective;
+        if (actor === "phoenix" || actor === "edgeworth" || actor === "judge") {
+          const player = this.sprites[actor];
+          const action = performanceAt(step, actor);
+          const transition = action && player.transitionTo(action.pose);
+          if (transition) {
+            this.dialogue.hide();
+            await player.play(transition, { follow: null, restart: true });
+            if (signal.aborted) throw abortError();
           }
         }
         if ("type" in step && step.type === "DIALOGUE" && this.courtroomMusic) {
@@ -243,9 +276,10 @@ export class CourtRuntime {
       case "WAIT": await clock.wait(event.payload.duration, signal); break;
       case "VERDICT":
         this.dialogue.hide(); this.patch({ dramatic: true });
-        this.scene.showGraphic("gavel", 1200);
-        await clock.wait(260, signal); camera.screenFlash(160, .5); camera.screenShake(260, 7); void this.audio.play("gavel");
-        await clock.wait(1000, signal); this.patch({ dramatic: false, verdict: event.payload, shownEvidence: null }); break;
+        this.scene.showGraphic("gavel", gavelDurationMs);
+        await clock.wait(gavelImpactMs, signal);
+        camera.screenFlash(105, .55); camera.screenShake(225, 9); void this.audio.play("gavel");
+        await clock.wait(gavelDurationMs - gavelImpactMs, signal); this.patch({ dramatic: false, verdict: event.payload, shownEvidence: null }); break;
       default: { const exhaustive: never = event; throw new Error("Unknown event " + exhaustive); }
     }
     if (signal.aborted) throw abortError();

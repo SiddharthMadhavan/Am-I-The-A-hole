@@ -10,9 +10,9 @@
 /* Nine-slice the original border so the texture isn't stretched at corners. */
 .court-dialogue:before{content:"";position:absolute;inset:0;z-index:-1;border:7px solid transparent;border-image:var(--court-texture) 10 fill stretch;opacity:.84;pointer-events:none}
 .court-dialogue:after{content:"";position:absolute;inset:3px 0;z-index:-1;background:#101d3b38;pointer-events:none}
-.court-nameplate{position:absolute;top:-15px;left:110px;width:207px;height:39px;background:url('/assets/pc/ui/name_bg.png') center/contain no-repeat;display:flex;align-items:center;justify-content:center;color:#fff;font:400 26px/1.15 var(--game-font);text-shadow:0 1px 2px #24536b;white-space:nowrap}
-.court-dialogue-text{position:absolute;left:256px;right:146px;top:31px;font:400 var(--dialogue-size)/49px var(--game-font);letter-spacing:0;color:#fff;text-shadow:0 1px 2px #0008;min-height:147px}
-.court-dialogue-line{display:block;height:49px;white-space:pre;overflow:visible}
+.court-nameplate{position:absolute;top:-15px;left:110px;width:207px;height:39px;background:url('/assets/pc/ui/name_bg.png') center/contain no-repeat;display:flex;align-items:center;justify-content:center;color:#fff;font:400 24px/1.15 var(--game-font);text-shadow:0 1px 2px #24536b;white-space:nowrap}
+.court-dialogue-text{position:absolute;left:256px;right:146px;top:31px;font:400 var(--dialogue-size)/44px var(--game-font);letter-spacing:0;color:#fff;text-shadow:0 1px 2px #0008;min-height:132px}
+.court-dialogue-line{display:block;height:44px;white-space:pre;overflow:visible}
 .court-dialogue-text strong{font-weight:inherit;color:#fff;text-shadow:0 0 1px #fff,0 1px 2px #000}
 .court-dialogue-meta{position:absolute;left:256px;right:146px;bottom:4px;height:14px;font:11px/14px var(--game-font);color:#c9d2df}
 .court-app .court-dialogue-meta{clip-path:inset(50%);width:1px;height:1px;overflow:hidden}

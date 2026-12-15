@@ -28,18 +28,19 @@ const shared = {
 export const directions = {
   phoenix: {
     ...shared,
-    shake: { ...shared.shake, talk: "thinking_talk" },
+    shake: { ...shared.shake, talk: "point_talk" },
     embarrassed: { when: "caught out or making a self-deprecating recovery", before: "sheepish", talk: "embarrassed_talk" },
     stumped: { when: "momentarily out of answers", before: "stumped", talk: "nervous" },
     tap_paper: { when: "flag overlooked wording", before: "paper_tap", talk: "evidence_talk" },
     coffee: { when: "allow yourself a relaxed pause after a minor victory", before: "coffee", talk: "confident_talk" },
     coffee_spill: { when: "a comic reversal after a coffee break, only in a lighthearted case", before: "coffee_spill", talk: "nervous" },
-    hair_reaction: { when: "a ludicrous twist in a lighthearted case, a rare visual gag", before: "hair_reaction", talk: "embarrassed_talk" },
     insight: { when: "suddenly spot the decisive clue", talk: "intense_talk" },
   },
   edgeworth: {
     ...shared,
-    shake: { ...shared.shake, talk: "folded_talk" },
+    shake: { ...shared.shake, talk: "confident_talk" },
+    nod: { ...shared.nod, talk: "confident_talk" },
+    bow: { ...shared.bow, talk: "confident_talk" },
     embarrassed: { when: "forced to retract an overstatement", before: "embarrassed", talk: "thinking_talk" },
     shrug: { when: "dryly dismiss an objection", before: "shrug", talk: "confident_talk" },
     skeptical: { when: "doubt a sweeping assertion", before: "skeptical", talk: "folded_talk" },
@@ -74,7 +75,7 @@ export function perform<A extends Actor>(actor: A, reaction: Reaction<A>, fallba
   if (before) {
     // With no follow clip, hold the last frame until the first speech pulse.
     const gesture: CourtEventInput = anim(actor, before, null);
-    if (before === "desk_slam") steps.push({ parallel: [gesture, sound("desk-slam", actor === "phoenix" ? 95 : 200)] });
+    if (before === "desk_slam") steps.push({ parallel: [gesture, sound("desk-slam", actor === "phoenix" ? 170 : 260)] });
     else if (before === "taken_aback" || before === "stunned") steps.push({ parallel: [gesture, sound("shock", 105)] });
     else steps.push(gesture);
   }

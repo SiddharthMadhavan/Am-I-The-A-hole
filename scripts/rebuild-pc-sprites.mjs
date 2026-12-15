@@ -166,16 +166,6 @@ const eyes=await rect('p',968,346,1002,366);
 const eyeLoc=await locate('p',eyes,'attorney-a/coffee_spill/000.webp',270,[85,38,150,92]);
 await add('p-spill-eyes',await clean(await compose('p',Math.max(spLoc.w,195),270,[[spill,0,0],[eyes,eyeLoc.x,eyeLoc.y]])));
 await add('p-spill',await clean(spill));
-// Original hair clump tiles. Guide coordinates preserve the authored movement.
-async function isolateHair(buf){const r=await raw(buf);for(let i=0;i<r.data.length;i+=4){const a=r.data[i],b=r.data[i+1],c=r.data[i+2],max=Math.max(a,b,c),min=Math.min(a,b,c);if(max>213 || (max-min>28 && (max>90||a>b+20)))r.data[i+3]=0;}return clean(await sharp(r.data,{raw:r.info}).png().toBuffer());}
-const hair=await isolateHair(await crop('p',[[70,371],[136,371],[136,446],[70,446]]));
-const hair2=await isolateHair(await crop('p',[[0,374],[68,374],[68,435],[0,435]]));
-for(const idx of [1,3,4,5,6,7]){
- const f=idx===3||idx===5||idx===7?hair2:hair;
- const q={1:[120,269],3:[141,152],4:[135,207],5:[132,48],6:[138,92],7:[132,48]}[idx];
- await add('p-hair-'+idx,await clean(await compose('p',241,289,[[pIdle,0,0],[f,q[0],q[1]]]),true,600));
-}
-
 // Edgeworth's complete native poses and split atlas fragments.
 const eIdle=await add('e-idle',await clean(await crop('e',[[42,0],[158,0],[161,118],[242,120],[242,339],[0,339],[0,155],[42,155]]),false));
 const eNervous=await add('e-nervous',await clean(await crop('e',[[1444,339],[1557,339],[1565,379],[1779,379],[1779,587],[1406,587],[1406,432]])));

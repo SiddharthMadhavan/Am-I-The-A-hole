@@ -6,9 +6,9 @@
 .office-dialogue { position: absolute; inset: auto 0 4.86%; height: 29.72%; isolation: isolate; }
 .office-dialogue::before { content: ""; position: absolute; inset: 0; z-index: -1; border: .55cqw solid transparent; border-image: url('/assets/pc/ui/talk_bg.png') 10 fill stretch; opacity: .84; }
 .office-dialogue::after { content: ""; position: absolute; inset: 2px 0; z-index: -1; background: #101d3b38; }
-.office-name { position: absolute; left: 8.59%; top: -7%; width: 16.17%; height: 18.22%; display: grid; place-items: center; background: url('/assets/pc/ui/name_bg.png') center/100% 100% no-repeat; font: 400 2.03cqw/1.15 var(--game-font); text-shadow: 0 1px 2px #24536b; }
+.office-name { position: absolute; left: 8.59%; top: -7%; width: 16.17%; height: 18.22%; display: grid; place-items: center; background: url('/assets/pc/ui/name_bg.png') center/100% 100% no-repeat; font: 400 1.875cqw/1.15 var(--game-font); text-shadow: 0 1px 2px #24536b; }
 .office-name span { max-width: 85%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.office-line { position: absolute; inset: 14.5% 13% 8% 20%; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; color: #fff; font: 400 2.75cqw/1.32 var(--game-font); text-shadow: 0 1px 2px #0009; scrollbar-width: thin; }
+.office-line { position: absolute; inset: 14.5% 13% 8% 20%; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; color: #fff; font: 400 2.42cqw/1.42 var(--game-font); text-shadow: 0 1px 2px #0009; scrollbar-width: thin; }
 .office-line small { display: block; font: 400 .6em/1.3 var(--game-font); margin-top: .5em; }
 .office-text-action { display: inline; padding: 0; font: inherit; text-decoration: underline; text-underline-offset: .12em; text-decoration-thickness: 1px; }
 .office-arrow { position: absolute; right: 6.25%; top: 34%; width: 4.5%; height: 30%; }

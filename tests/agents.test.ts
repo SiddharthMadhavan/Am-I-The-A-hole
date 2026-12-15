@@ -3,7 +3,7 @@ import { createTrialHandler } from "../lib/courtroom/trial-handler";
 import { actors, animations } from "../lib/courtroom/assets";
 import { perform, reactionNames } from "../lib/courtroom/reactions";
 import { buildGeneratedCase } from "../lib/courtroom/generated-case";
-import { BriefSchema, HearingSchema, prepareBrief, type Brief } from "../lib/courtroom/brief";
+import { BriefSchema, HearingSchema, prepareBrief, defenseSchemas, spokenRulingSchema, type Brief } from "../lib/courtroom/brief";
 import { stitch } from "../lib/reconstruction";
 import { confirmConversation, createManualMessage } from "../lib/verification";
 import { VerdictCode } from "../lib/courtroom/verdict";
@@ -73,7 +73,25 @@ describe("verified transcript trial", () => {
     const shake = trial.findIndex(step => "type" in step && step.type === "ANIMATION" && step.payload.pose === "shake");
     expect(shake).toBeGreaterThan(0);
     expect(trial[shake - 1]).toMatchObject({ type: "CAMERA_CUT", payload: { to: "edgeworth" } });
-    expect(trial[shake + 2]).toMatchObject({ type: "DIALOGUE", payload: { talkPose: "folded_talk" } });
+    expect(trial[shake + 2]).toMatchObject({ type: "DIALOGUE", payload: { talkPose: "confident_talk" } });
+  });
+  it("retires the hair gesture and maps old Phoenix cues to the sheepish reaction on replay", () => {
+    const old = { ...defense, opening: { ...defense.opening, reaction: "hair_reaction" } };
+    expect(animations.phoenix).not.toHaveProperty("hair_reaction");
+    expect(reactionNames("phoenix")).not.toContain("hair_reaction");
+    expect(defenseSchemas.opening.safeParse(old).success).toBe(false);
+    const saved = HearingSchema.parse({ ...submissions, defense: old, ruling });
+    expect(saved.defense.opening.reaction).toBe("embarrassed");
+    expect(buildGeneratedCase(brief, saved).trial).toContainEqual(expect.objectContaining({
+      type: "ANIMATION", payload: expect.objectContaining({ actor: "phoenix", pose: "sheepish" }),
+    }));
+  });
+  it("keeps new speeches brief while retaining replay of longer stored cases", () => {
+    const verbose = { ...defense, opening: { ...defense.opening, speech: "word ".repeat(24) } };
+    const longRuling = { ...ruling, explanation: "word ".repeat(40) };
+    expect(defenseSchemas.opening.safeParse(verbose).success).toBe(false);
+    expect(spokenRulingSchema.safeParse(longRuling).success).toBe(false);
+    expect(HearingSchema.safeParse({ ...submissions, defense: verbose, ruling: longRuling }).success).toBe(true);
   });
   it("makes seven bounded calls and passes all six submissions to the judge", async () => {
     const fetcher = upstream([...Object.values(submissions),ruling]);
@@ -153,9 +171,9 @@ describe("verified transcript trial", () => {
     expect(result.title).toBe("The Key, Again");
     expect(JSON.stringify(result.trial)).not.toContain("\u2014");
     const heard = result.trial.flatMap(step=>"type" in step && step.type==="DIALOGUE" ? [step.payload.text] : []);
-    expect(heard.slice(0,4)).toEqual([expect.stringContaining("Lou"),expect.stringContaining("Ready, Your Honor"),expect.stringContaining("Mr. Wright"),expect.stringContaining("which words")]);
-    expect(heard.slice(4,-1)).toEqual([defense.opening.speech,defense.argument.speech,opposition.opening.speech,opposition.argument.speech,
-      "Wait a second, Edgeworth! Lou agreed, where does that prove lateness?",defenseRebuttal.counter.speech,"A moment, Mr. Wright. " + oppositionRebuttal.challenge.speech,oppositionRebuttal.counter.speech,
+    expect(heard.slice(0,5)).toEqual([expect.stringContaining("Lou"),expect.stringContaining("Ready, Your Honor"),expect.stringContaining("Wright"),expect.stringContaining("opening line"),expect.stringContaining("Which words")]);
+    expect(heard.slice(5,-1)).toEqual([defense.opening.speech,defense.argument.speech,opposition.opening.speech,opposition.argument.speech,
+      "Edgeworth! Lou agreed, where does that prove lateness?",defenseRebuttal.counter.speech,"Mr. Wright. " + oppositionRebuttal.challenge.speech,oppositionRebuttal.counter.speech,
       defenseFinalReply.challenge.speech, defenseFinalReply.counter.speech, oppositionFinalReply.challenge.speech, oppositionFinalReply.counter.speech, "A deadline, yes. A breach? No."]);
     expect(result.trial.flatMap(step=>"type" in step && step.type==="PRESENT_EVIDENCE" && step.payload.challenged ? [step.payload.id] : [])).toEqual(["M02","M01","M02","M01"]);
   });

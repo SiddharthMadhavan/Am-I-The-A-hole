@@ -27,6 +27,7 @@ export const backgrounds = {
   witness: pcAsset("backgrounds/witness-view.png"),
   office: asset("backgrounds/office.webp"),
   gavel: pcAsset("effects/gavel-background.png"),
+  gavelRays: pcAsset("effects/gavel-rays.png"),
   streaks: pcAsset("effects/speed-lines.png"),
 } as const;
 export const foregrounds = {

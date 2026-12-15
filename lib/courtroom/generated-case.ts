@@ -28,7 +28,7 @@ export function buildGeneratedCase(brief: Brief, hearing: Hearing): PlayableCase
     const rival = actor === "phoenix" ? /\bEdgeworth\b/i : /\bWright\b/i;
     const { challenge, counter } = reply;
     const named = rival.test(challenge.speech) || rival.test(counter.speech);
-    const address = actor === "phoenix" ? "Wait a second, Edgeworth! " : "A moment, Mr. Wright. ";
+    const address = actor === "phoenix" ? "Edgeworth! " : "Mr. Wright. ";
     const speech = named ? challenge.speech : address + challenge.speech;
     return argue(actor, { ...challenge, speech }, "point_talk", true, actor === "phoenix" ? "objection" : "take-that");
   }
@@ -41,10 +41,11 @@ export function buildGeneratedCase(brief: Brief, hearing: Hearing): PlayableCase
   const summary = ruling.explanation + " (" + [...new Set(ruling.citations)].join(", ") + ")";
   const judge = perform("judge", ruling.reaction);
   const trial: ScriptStepInput[] = [
-    cut("judge", 240), dialogue("judge", "Court is now in session. We are here to decide whether " + subject + " acted unfairly. Are both sides ready?"),
-    cut("phoenix"), anim("phoenix", "nod", null), dialogue("phoenix", "Ready, Your Honor! I've been over these messages so many times I could recite them from memory."),
-    cut("edgeworth"), anim("edgeworth", "bow", null), dialogue("edgeworth", "The prosecution is prepared, Your Honor. For Mr. Wright's sake, I suggest we keep the original handy.", "confident_talk"),
-    cut("judge"), anim("judge", "look_left", null), dialogue("judge", "A sound precaution. Mr. Wright, which words should I be looking at?"),
+    cut("judge", 240), dialogue("judge", "Court is now in session. Did " + subject + " act unfairly?"),
+    cut("phoenix"), anim("phoenix", "nod", null), dialogue("phoenix", "Ready, Your Honor! I know these messages by heart."),
+    cut("edgeworth"), anim("edgeworth", "bow", null), dialogue("edgeworth", "Splendid. Then you won't need to peek, Wright.", "confident_talk"),
+    cut("phoenix"), anim("phoenix", "sheepish", null), dialogue("phoenix", "(There goes my opening line.)", "embarrassed_talk"),
+    cut("judge"), anim("judge", "look_left", null), dialogue("judge", "Mr. Wright? Which words matter?"),
     music("logic"), ...argue("phoenix", defense.opening, "evidence_talk"),
     ...argue("phoenix", defense.argument, "desk_talk"),
     music("crossExamine"), ...argue("edgeworth", opposition.opening, "point_talk", false, "hold-it"),

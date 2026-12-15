@@ -30,15 +30,6 @@
       "reason": "Some isolated blink/half-mouth tiles have no verified fit."
     },
     {
-      "actor": "Phoenix",
-      "clips": [
-        "hair_reaction"
-      ],
-      "frames": "001, 003–007",
-      "substitution": "Isolated authentic PC hair clumps at the guide's approximate rise/fall positions.",
-      "reason": "The old guide's temporary hair/face overlay layout is not available as complete PC frames."
-    },
-    {
       "actor": "Edgeworth",
       "clips": [
         "concede"
