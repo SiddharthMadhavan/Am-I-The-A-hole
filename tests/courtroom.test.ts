@@ -188,6 +188,49 @@ describe("courtroom asset contract", () => {
       }
     }
   });
+  it("anchors Edgeworth's pointing mouth to the resting upper lip", async () => {
+    // The folded-arms cells put the lip two pixels higher and flatten its slope.
+    const lip = async (file: string) => {
+      const pixels = await sharp("public" + file)
+        .extract({ left: 362, top: 184, width: 16, height: 16 }).greyscale().raw().toBuffer();
+      return Math.floor(pixels.findIndex(value => value < 100) / 16);
+    };
+    const rest = await lip(animations.edgeworth.point_idle.frames[0]);
+    expect(rest).toBeGreaterThan(0);
+    for (const file of new Set(animations.edgeworth.point_talk.frames)) {
+      expect(await lip(file), file).toBe(rest);
+    }
+  });
+  it("keeps speech tiles off the cheeks and the surprised judge's eyes", async () => {
+    // Sample the former rectangular joins in rendered WebP coordinates.
+    // A little variation is expected from compression around painted edges.
+    const patches = [
+      [animations.phoenix.talking, 436, 156, 22, 6],
+      [animations.phoenix.embarrassed_talk, 511, 157, 31, 6],
+      [animations.edgeworth.talking, 120, 150, 28, 5],
+      [animations.edgeworth.point_talk, 336, 190, 14, 32],
+      [animations.edgeworth.confident_talk, 505, 163, 15, 5],
+      [animations.judge.surprised_talk, 389, 157, 225, 144],
+    ] as const;
+    for (const [clip, left, top, width, height] of patches) {
+      // Include the jaw silhouette as it appears over a lit courtroom wall.
+      // Fully transparent texels may carry different invisible RGB values.
+      const samples = await Promise.all([...new Set(clip.frames)].map(file =>
+        sharp("public" + file).extract({ left, top, width, height }).flatten({ background: "#f7e6bf" }).raw().toBuffer()));
+      for (const frame of samples.slice(1)) {
+        const error = frame.reduce((sum, value, i) => sum + Math.abs(value - samples[0][i]), 0);
+        expect(error / frame.length, clip.frames[0]).toBeLessThan(1.5);
+      }
+    }
+  });
+  it("registers Phoenix's close-up on the same square canvas for every mouth shape", async () => {
+    const frames = animations.phoenix.intense_talk.frames;
+    for (const file of frames) {
+      const { width, height } = await sharp("public" + file).metadata();
+      expect(width).toBe(height);
+      expect(origins[file as keyof typeof origins]).toEqual(origins[frames[0] as keyof typeof origins]);
+    }
+  });
   it("interrupts an old animation and transitions a one shot to the requested pose", async () => {
     const player = new SpritePlayer("phoenix");
     const old = player.play("desk_slam", { restart: true });
@@ -324,6 +367,13 @@ describe("dialogue playback", () => {
   });
 });
 describe("typed trial script", () => {
+  it("keeps the judge facing the courtroom for the opening questions", () => {
+    const events = TrialScriptSchema.parse(spareKey.trial);
+    const firstExhibit = events.findIndex(e => "type" in e && e.type === "PRESENT_EVIDENCE");
+    expect(firstExhibit).toBeGreaterThan(0);
+    expect(events.slice(0, firstExhibit).some(e => "type" in e && e.type === "ANIMATION"
+      && e.payload.actor === "judge" && e.payload.pose.startsWith("look_"))).toBe(false);
+  });
   it("hears only the Tess–Max texts, in order, and cites them in the verdict", () => {
     const { evidence, prologue, trial } = spareKey;
     const events = TrialScriptSchema.parse([...prologue, ...trial]).flatMap(step => "parallel" in step ? step.parallel : [step]);

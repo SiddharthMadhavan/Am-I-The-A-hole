@@ -70,6 +70,10 @@ describe("verified transcript trial", () => {
     const bad = { ...submissions, ruling, defense: { ...defense, opening: { ...defense.opening, reaction: "impatient" } } };
     expect(HearingSchema.safeParse(bad).success).toBe(false);
     const trial = buildGeneratedCase(brief, HearingSchema.parse({ ...submissions, ruling })).trial;
+    const firstExhibit = trial.findIndex(e => "type" in e && e.type === "PRESENT_EVIDENCE");
+    expect(firstExhibit).toBeGreaterThan(0);
+    expect(trial.slice(0, firstExhibit).some(e => "type" in e && e.type === "ANIMATION"
+      && e.payload.actor === "judge" && e.payload.pose.startsWith("look_"))).toBe(false);
     const shake = trial.findIndex(step => "type" in step && step.type === "ANIMATION" && step.payload.pose === "shake");
     expect(shake).toBeGreaterThan(0);
     expect(trial[shake - 1]).toMatchObject({ type: "CAMERA_CUT", payload: { to: "edgeworth" } });

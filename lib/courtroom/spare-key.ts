@@ -31,7 +31,6 @@ export const spareKeyPrologue: ScriptStepInput[] = [
 export const spareKeyTrial: ScriptStepInput[] = [
   cut("judge", 360),
   dialogue("judge", "Court is now in session. Was Tess wrong to send Mae's birthday guests away?"),
-  anim("judge", "look_left", null),
   dialogue("judge", "Mr. Wright, you have the messages?"),
   cut("phoenix"),
   anim("phoenix", "nod", null),
@@ -42,7 +41,7 @@ export const spareKeyTrial: ScriptStepInput[] = [
   cut("phoenix"),
   anim("phoenix", "sheepish", null),
   dialogue("phoenix", "(...What did I miss in the sixth?)", "embarrassed_talk"),
-  cut("judge"), anim("judge", "look_right", null),
+  cut("judge"),
   dialogue("judge", "One moment. Why did Max have a key?"),
   cut("phoenix"),
   anim("phoenix", "paper_tap", null),

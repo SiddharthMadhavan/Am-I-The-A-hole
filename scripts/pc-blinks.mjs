@@ -8,14 +8,14 @@ import { createHash } from "node:crypto";
 
 const targets = {
   "attorney-a": {
-    idle: [54, 0, 54, 54, 427, 86, 38, 38],
-    thinking: [893, 409, 46, 39, 441, 87, 37, 34],
-    point_idle: [54, 0, 54, 54, 471, 101, 46, 41],
-    evidence_talk: [3030, 1482, 54, 54, 357, 92, 50, 46],
+    idle: [54, 0, 54, 54, 426, 87, 39, 38],
+    thinking: [893, 409, 46, 39, 440, 88, 37, 34],
+    point_idle: [54, 0, 54, 54, 470, 102, 46, 42],
+    evidence_talk: [3030, 1482, 54, 54, 354, 92, 53, 46],
     desk_talk: [3388, 2490, 108, 54, 568, 134, 84, 42],
-    confident: [1492, 0, 54, 54, 451, 116, 36, 37],
-    nervous: [4294, 108, 132, 108, 399, 84, 104, 85],
-    embarrassed: [3030, 1482, 54, 54, 558, 68, 46, 59],
+    confident: [1492, 0, 54, 48, 449, 116, 39, 34],
+    nervous: [4294, 108, 132, 108, 401, 85, 104, 85],
+    embarrassed: [3030, 1482, 54, 54, 554, 68, 55, 59],
   },
   "attorney-b": {
     idle: [4, 112, 108, 108, 119, 72, 80, 80],
@@ -27,7 +27,7 @@ const targets = {
     nervous: [3476, 1192, 216, 108, 193, 116, 155, 77],
     folded: [2442, 274, 108, 108, 281, 80, 80, 80],
   },
-  judge: { idle: [0, 540, 216, 54, 380, 190, 253, 63], verdict_talk: [324, 1242, 216, 54, 380, 190, 253, 63] },
+  judge: { idle: [0, 540, 216, 54, 380, 253, 253, 63], verdict_talk: [324, 1242, 216, 54, 380, 190, 253, 63] },
 };
 export async function installBlinks(sheets) {
   const base = "public/assets/pc/characters/";
@@ -38,17 +38,28 @@ export async function installBlinks(sheets) {
       const raw = { width:w, height:h, channels:4 };
       const input = await sharp(sheets[actor]).extract({ left, top, width, height })
         .resize(w, h, { fit:"fill" }).ensureAlpha().raw().toBuffer();
-      // Keep the standing brow and the hairline outside the lid tile.
+      // Mask just the eye. In particular, the shared lids have different
+      // eyebrows from the pointing and hand-behind-head expressions.
       const inset = actor === "attorney-a" ? ({
-        point_idle: [0, 10, 0, 0], thinking: [0, 3, 0, 0], idle: [0, 8, 0, 0],
-        evidence_talk: [0, 13, 0, 0], embarrassed: [0, 19, 0, 0],
-        desk_talk: [0, 0, 34, 0], confident: [0, 3, 0, 0],
+        point_idle: [0, 5, 0, 0], thinking: [0, 0, 0, 0], idle: [0, 8, 0, 0],
+        evidence_talk: [0, 13, 0, 0], embarrassed: [0, 20, 0, 0],
+        desk_talk: [0, 0, 34, 0], confident: [0, 0, 0, 0],
+      })[pose] : actor === "attorney-b" ? ({
+        idle: [4, 12, 7, 6], evidence: [4, 12, 7, 6],
+        thinking: [0, 6, 18, 25], confident: [10, 8, 12, 6],
       })[pose] : undefined;
       const [l, t, r, b] = inset ?? [0, 0, 0, 0];
       for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
         const k = (j*w+i)*4 + 3;
-        const edge = Math.max(0, Math.min(i-l, w-1-i-r, j-t, h-1-j-b));
-        input[k] = Math.round(input[k] * Math.min(1, edge / 3));
+        let top = t;
+        if (actor === "attorney-a") {
+          if (pose === "embarrassed") top = Math.max(t, 31 - i * .28);
+          if (pose === "point_idle") top = Math.max(t, i * .69 - 10);
+          if (pose === "thinking" || pose === "confident") top = Math.max(t, i * .57 - 9);
+        }
+        const edge = Math.max(0, Math.min(i-l, w-1-i-r, j-top, h-1-j-b));
+        const soften = actor === "attorney-a" ? 2 : 5;
+        input[k] = Math.round(input[k] * Math.min(1, edge / soften));
       }
       const sy = layers.length * 86;
       layers.push({ input, raw, left:0, top:sy });

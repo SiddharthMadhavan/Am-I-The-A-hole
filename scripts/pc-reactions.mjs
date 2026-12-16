@@ -64,6 +64,28 @@ async function phoenix(sheet) {
   clip(P, "surprised", ["concede/001", "gesture/startled"], [85, 330]);
   clip(P, "taken_aback", ["gesture/startled", "gesture/recoil", "gesture/startled"], [85, 330, 145]);
   clip(P, "paper_tap", ["evidence/001", "evidence/000", "evidence/002", "evidence/003"], [70, 135, 110, 100]);
+  // Each sweat pattern is a complete face, including transparent drops.
+  // Replace the whole cell so neither the old drops nor the next row of
+  // atlas artwork can show through the collar.
+  const nervousBody = await mask(await crop(3526, 0, 722, 918), "456,96 672,96 672,432 456,432", true);
+  const sweat = async x => patch(nervousBody, at(await crop(x, 324, 216, 336), 456, 96));
+  const tight = await sweat(4294);
+  // This lip tile also contains the next phase of the falling sweat.
+  // Keep the drops independent of the syllables and preserve the jawline.
+  const lip = await cut(sheet, [5075, 162, 180, 162], "48,27 180,27 180,103 55,103 55,65 48,61");
+  const tense = await patch(tight, at(lip, 456, 216));
+  const second = await sweat(4510), third = await sweat(4726);
+  for (const [i, pixels] of [second, third, tight, tense, tight, second].entries())
+    await frame(P, "nervous/00" + i, pixels, [243, 119], 722, "Sweat and mouth on the same face grid");
+  for (const i of [0, 1]) await frame(P, "shocked/00" + i, tense, [243, 119], 722);
+
+  // The mug sleeve starts immediately after the separate chin tiles.
+  const coat = await cut(sheet, [1438, 0, 1156, 1199],
+    "0,445 220,338 220,0 1156,0 1156,432 844,432 844,1199 0,1199");
+  const mug = await canvas(1415, 1199, at(coat), at(await crop(2921, 436, 571, 767), 844, 432));
+  const mugOpen = await patch(mug, at(await crop(1438, 54, 191, 158), 628, 220));
+  for (const [i, pixels] of [mug, mugOpen, mug].entries())
+    await frame(P, "coffee/00" + i, pixels, [162, 103], 754, "Coffee with registered sleeve");
   // The drinking head and arm terminate along the lapel of the standing suit.
   const drinking = await cut(sheet, [4508, 1430, 950, 708], "0,0 922,0 950,230 950,708 403,708 114,469 114,305 0,305");
   const jacket = await cut(sheet, [1430, 0, 938, 1198], "0,556 345,240 494,250 494,384 835,642 928,651 923,728 918,832 922,1000 938,1198 80,1198 80,861 0,735");
@@ -71,7 +93,7 @@ async function phoenix(sheet) {
   await frame(P, "coffee/003", sip, [162, 96], 774, "Sip with raised mug");
   const coated = await sharp(await crop(3526, 918, 508, 294)).resize(397).png().toBuffer();
   const pupils = await sharp(await crop(3560, 1274, 135, 74)).resize(104).png().toBuffer();
-  const suit = await mask(await sharp(root + file(P, "nervous/002")).png().toBuffer(), "0,260 301,142 460,100 560,152 560,722 0,722");
+  const suit = await mask(await sharp(tight).resize({height:722}).png().toBuffer(), "0,260 301,142 460,100 560,152 560,722 0,722");
   const baseSpill = await canvas(604, 762, at(suit, 0, 40), at(coated, 207));
   const drops = [];
   for (const [x, y] of [[4080,918], [4080,1134], [4350,918], [4350,1134]]) {
@@ -201,34 +223,28 @@ async function edgeworth(sheet) {
 async function judge(sheet) {
   const crop = (...args) => tile(sheet, ...args);
   const robe = await cut(sheet, [0, 1296, 831, 432], "270,0 585,0 585,44 705,114 831,166 831,432 0,432 0,178 108,108 241,54 270,24");
-  // The upper portrait and the robe each include a different section of
-  // beard. Blend the overlap away below the jaw, leaving the outline intact.
-  const fadeBeard = async (x, y, w, h, start) => {
-    const pixels = await sharp(sheet).extract({left:x, top:y, width:w, height:h}).ensureAlpha().raw().toBuffer();
-    for (let row = start; row < h; row++) for (let col = 0; col < w; col++) {
-      const alpha = (row * w + col) * 4 + 3;
-      pixels[alpha] = Math.round(pixels[alpha] * (h - 1 - row) / (h - 1 - start));
-    }
-    return sharp(pixels, { raw: { width:w, height:h, channels:4 } }).png().toBuffer();
-  };
-  const neutral = await fadeBeard(0, 0, 324, 409, 320);
-  const lid = await crop(0, 540, 216, 54);
-  const eyes = await crop(324, 378, 216, 108);
-  const mouth = await fadeBeard(324, 0, 216, 162, 103);
-  const small = await crop(324, 162, 216, 108);
-  const still = await canvas(831, 756, at(robe, 0, 324), at(neutral, 270));
-  const blink = await patch(still, at(lid, 324, 162));
-  const open = await patch(still, at(mouth, 324, 216));
-  const half = await patch(still, at(small, 324, 216));
-  const wide = await patch(still, at(eyes, 324, 108));
-  const gasp = await patch(wide, at(mouth, 324, 216));
-  const tilt = async (x, y) => {
-    const head = await cut(sheet, [x, y, 324, 540], "0,228 54,0 270,0 324,228 324,540 0,540");
-    const shoulders = await mask(robe, "270,0 594,0 594,216 270,216", true);
-    return canvas(831, 756, at(shoulders, 0, 324), at(head, 270, 54));
-  };
+  // All grey heads occupy the same six-by-ten tile area. The bottom five
+  // rows replace the upper robe. Keep the native overlap at the tie intact.
+  const shoulders = await mask(robe, "270,0 594,0 594,216 270,216", true);
+  const portrait = head => canvas(831, 756, at(shoulders, 0, 324), at(head, 270, 54));
+  const neutral = await cut(sheet, [0, 0, 324, 540],
+    "0,0 324,0 324,486 270,486 270,540 54,540 54,486 0,486");
+  const still = await portrait(neutral);
+  const blink = await patch(still, at(await crop(0, 540, 216, 54), 324, 216));
+  const open = await patch(still, at(await crop(324, 0, 216, 162), 324, 270));
+  const half = await patch(still, at(await crop(324, 162, 216, 108), 324, 270));
+
+  const tilt = async (x, y) => portrait(await cut(sheet, [x, y, 324, 540],
+    "0,228 54,0 270,0 324,228 324,540 0,540"));
   const right = await tilt(1080, 648), left = await tilt(1404, 648);
   const down = await tilt(1080, 1188), up = await tilt(1404, 1188);
+  // The wide eyes, startled blink and open jaw belong to the bowed head.
+  // The stern head has different cheek and eyebrow contours. Combining
+  // those two faces leaves a second brow and slices the nose in half.
+  const gasp = await patch(down, at(await crop(324, 378, 216, 108), 324, 108),
+    at(await crop(216, 594, 216, 216), 324, 216));
+  const wide = await patch(gasp, at(await crop(216, 918, 216, 108), 324, 270));
+  const startledBlink = await patch(wide, at(await crop(216, 540, 216, 54), 324, 162));
   // A second grey-bearded head is packed directly above the robe. Its
   // lower mouth tiles share the robe baseline, independent of the stern head.
   const solemn = await canvas(831, 756, at(robe, 0, 324),
@@ -238,10 +254,10 @@ async function judge(sheet) {
   const poses = {
     r01_c02: still, r04_c05: blink, r05_c02: still, r05_c03: open, r05_c05: half,
     r04_c07: right, r05_c01: left, r01_c03: blink, r01_c06: down, r03_c06: up, r01_c08: open,
-    r06_c03: left, r06_c08: blink, r07_c03: right, r07_c07: still, r07_c08: blink,
+    r06_c03: left, r06_c08: blink, r07_c03: right, r07_c07: still, r07_c08: startledBlink,
     r08_c01: wide, r08_c02: gasp, r08_c03: down, r08_c04: solemn, r08_c05: solemnOpen, r08_c06: solemnHalf,
   };
-  for (const [name, pixels] of Object.entries(poses)) await frame(J, "frames/" + name, pixels, [143, 37], 886, "Registered grey head and shared robe");
+  for (const [name, pixels] of Object.entries(poses)) await frame(J, "frames/" + name, pixels, [143, 23], 886, "Registered grey head and shared robe");
   const sequence = (name, ids, times, loop) => clip(J, name, ids.split(" ").map(id => "frames/" + id), times, loop);
   sequence("approve", "r01_c02 r01_c03 r01_c06 r01_c03 r01_c02", [60, 90, 170, 100, 85]);
   sequence("reject", "r01_c02 r04_c05 r06_c03 r06_c08 r07_c03 r04_c05 r01_c02", [55, 70, 155, 85, 155, 75, 65]);

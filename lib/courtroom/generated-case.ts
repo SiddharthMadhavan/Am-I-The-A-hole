@@ -45,7 +45,7 @@ export function buildGeneratedCase(brief: Brief, hearing: Hearing): PlayableCase
     cut("phoenix"), anim("phoenix", "nod", null), dialogue("phoenix", "Ready, Your Honor! I know these messages by heart."),
     cut("edgeworth"), anim("edgeworth", "bow", null), dialogue("edgeworth", "Splendid. Then you won't need to peek, Wright.", "confident_talk"),
     cut("phoenix"), anim("phoenix", "sheepish", null), dialogue("phoenix", "(There goes my opening line.)", "embarrassed_talk"),
-    cut("judge"), anim("judge", "look_left", null), dialogue("judge", "Mr. Wright? Which words matter?"),
+    cut("judge"), dialogue("judge", "Mr. Wright? Which words matter?"),
     music("logic"), ...argue("phoenix", defense.opening, "evidence_talk"),
     ...argue("phoenix", defense.argument, "desk_talk"),
     music("crossExamine"), ...argue("edgeworth", opposition.opening, "point_talk", false, "hold-it"),
